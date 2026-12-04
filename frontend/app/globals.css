@@ -1,26 +1,428 @@
-@import "tailwindcss";
+@import "../node_modules/tailwindcss/index.css";
+@import "../node_modules/tw-animate-css/dist/tw-animate.css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+	--breakpoint-nav: 850px;
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-destructive-foreground: var(--destructive-foreground);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+
+	/* Font Families: Poppins for headings & Inter for body, numeric data & UI controls */
+	--font-display: var(--font-poppins), "Poppins", sans-serif;
+	--font-primary: var(--font-inter), "Inter", sans-serif;
+	--font-accent: var(--font-poppins), "Poppins", sans-serif;
+	--font-sans: var(--font-inter), "Inter", sans-serif;
+	--font-serif: var(--font-poppins), "Poppins", sans-serif;
+
+	/* Border Radius */
+	--radius: 0.5rem;
+	--radius-sm: calc(var(--radius) - 0.25rem);
+	--radius-md: calc(var(--radius) - 0.125rem);
+	--radius-lg: var(--radius);
+	--radius-xl: calc(var(--radius) + 0.25rem);
+	--radius-2xl: calc(var(--radius) + 0.5rem);
+	--radius-premium: calc(var(--radius) + 0.5rem);
+
+	/* Expand the 7xl container to reduce excessive side spacing on large desktops */
+	--container-7xl: 96rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+	/* Core Colors (Adventure Accent Emerald Green) */
+	--primary: #059669;
+	--primary-foreground: #ffffff;
+
+	/* 60-30-10 Rule: 60% Clean White background, 30% Deep Charcoal text */
+	--background: #ffffff;
+	--foreground: #111827;
+
+	--card: #ffffff;
+	--card-foreground: #111827;
+
+	--popover: #ffffff;
+	--popover-foreground: #111827;
+
+	--secondary: #f3f4f6;
+	--secondary-foreground: #111827;
+
+	--muted: #f9fafb;
+	--muted-foreground: #4b5563;
+
+	--accent: #059669;
+	--accent-foreground: #ffffff;
+
+	--destructive: #ef4444;
+	--destructive-foreground: #a41313;
+
+	--border: #e5e7eb;
+	--input: #e5e7eb;
+	--ring: #059669;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.dark {
+	/* Dark Mode: Deep Charcoal / Slate with Emerald Accent */
+	--background: #0b131e;
+	--foreground: #f9fafb;
+
+	--card: #111c2a;
+	--card-foreground: #f9fafb;
+
+	--popover: #111c2a;
+	--popover-foreground: #f9fafb;
+
+	--secondary: #1a2736;
+	--secondary-foreground: #f9fafb;
+
+	--muted: #152232;
+	--muted-foreground: #9ca3af;
+
+	--accent: #059669;
+	--accent-foreground: #ffffff;
+
+	--destructive: #ef4444;
+	--destructive-foreground: #ffffff;
+
+	--border: #1f2f42;
+	--input: #1f2f42;
+	--ring: #059669;
+}
+
+@layer base {
+	* {
+		@apply border-border outline-ring/50;
+	}
+
+	body {
+		@apply bg-background text-foreground font-primary antialiased selection:bg-primary/20 selection:text-primary transition-colors duration-500;
+	}
+
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
+		@apply font-display font-medium text-foreground dark:text-white tracking-normal;
+		letter-spacing: 0;
+	}
+
+	/* Global Scaling for Inputs and Buttons */
+	button,
+	input,
+	select,
+	textarea {
+		@apply transition-all duration-200;
+	}
+
+	/* Ensure text colors match our premium palette */
+	.text-muted {
+		@apply text-muted-foreground;
+	}
+
+	/* Premium Card Styles Utility */
+	.premium-card {
+		@apply bg-card border border-border/50 rounded-2xl transition-all duration-300;
+		box-shadow:
+			0 4px 6px -1px oklch(15% 0.01 150 / 0.05),
+			0 12px 24px -4px oklch(15% 0.01 150 / 0.1);
+	}
+
+	.premium-card:hover {
+		@apply border-primary/30;
+		box-shadow:
+			0 8px 12px -2px oklch(15% 0.01 150 / 0.08),
+			0 24px 48px -8px oklch(15% 0.01 150 / 0.15);
+		transform: perspective(1000px) rotateX(1deg) scale(1.01);
+	}
+
+	.premium-card:active {
+		transform: scale(0.99);
+	}
+
+	/* Navigation Item Utility */
+	.nav-item {
+		@apply font-bold text-sm tracking-tight transition-all duration-300;
+	}
+
+	/* Dynamic Responsive Card Grid: eliminates artificial gaps and adapts fluidly across all viewports */
+	.responsive-card-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+		gap: 1.5rem;
+		width: 100%;
+	}
+}
+
+@layer components {
+	/* Accessible Gradient Mask for image overlays (AAA Compliance) */
+	.image-gradient-overlay {
+		background: linear-gradient(180deg, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.6) 100%);
+	}
+
+	/* Paragraph Geometry: 650px max width and 1.6 line height multiplier */
+	.reading-geometry {
+		max-width: 650px;
+		line-height: 1.6;
+	}
+
+	/* Category Pills Micro-typography: 12px bold Inter uppercase with 6% tracking */
+	.category-pill {
+		@apply text-xs font-bold font-primary uppercase tracking-[0.06em] rounded-full px-3 py-1 inline-flex items-center gap-1.5;
+	}
+
+	/* Primary CTA: minimum 48px height, solid Adventure Accent, white bold text */
+	.cta-primary {
+		@apply min-h-[48px] px-6 py-3 bg-primary hover:bg-primary/90 active:scale-[0.98] text-primary-foreground font-bold font-primary rounded-xl transition-all duration-200 inline-flex items-center justify-center gap-2 cursor-pointer shadow-sm hover:shadow-md;
+	}
+
+	.cta-secondary {
+		@apply min-h-[48px] px-6 py-3 bg-card hover:bg-muted active:scale-[0.98] text-foreground font-semibold font-primary border border-border rounded-xl transition-all duration-200 inline-flex items-center justify-center gap-2 cursor-pointer;
+	}
+
+	/* Glassmorphism Classes */
+	.glass {
+		@apply bg-white/40 dark:bg-black/40 backdrop-blur-xl border border-white/20 dark:border-white/10;
+	}
+
+	.glass-card {
+		@apply bg-white/60 dark:bg-black/40 backdrop-blur-3xl border-2 border-white/30 dark:border-white/10 shadow-2xl;
+	}
+}
+
+/* Custom Scrollbar for Premium Feel */
+::-webkit-scrollbar {
+	width: 8px;
+}
+
+::-webkit-scrollbar-track {
+	@apply bg-background;
+}
+
+::-webkit-scrollbar-thumb {
+	@apply bg-muted-foreground/20 rounded-full hover:bg-muted-foreground/40 transition-colors;
+}
+
+@keyframes spin-slow {
+	from {
+		transform: rotate(0deg);
+	}
+
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@keyframes spin-slow-reverse {
+	from {
+		transform: rotate(360deg);
+	}
+
+	to {
+		transform: rotate(0deg);
+	}
+}
+
+.animate-spin-slow {
+	animation: spin-slow 12s linear infinite;
+}
+
+.animate-spin-slow-reverse {
+	animation: spin-slow-reverse 15s linear infinite;
+}
+
+@keyframes bounce-subtle {
+	0%,
+	100% {
+		transform: translateY(0);
+	}
+
+	50% {
+		transform: translateY(-5px);
+	}
+}
+
+.animate-bounce-subtle {
+	animation: bounce-subtle 3s ease-in-out infinite;
+}
+
+@keyframes fadeUp {
+	from {
+		opacity: 0;
+		transform: translateY(40px);
+	}
+
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+.animate-fade-up {
+	opacity: 0;
+	animation: fadeUp 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.discover-indicator {
+	animation: discoverFade 1s ease forwards;
+	animation-delay: 1s;
+	opacity: 0;
+}
+
+@keyframes discoverFade {
+	from {
+		opacity: 0;
+	}
+
+	to {
+		opacity: 1;
+	}
+}
+
+:root {
+	--hero-parallax-y: 80px;
+}
+
+@media (min-width: 768px) {
+	:root {
+		--hero-parallax-y: 180px;
+	}
+}
+
+@keyframes hero-parallax {
+	from {
+		transform: translateY(0);
+	}
+	to {
+		transform: translateY(var(--hero-parallax-y, 160px));
+	}
+}
+
+@keyframes discover-scroll-fade {
+	from {
+		opacity: 1;
+	}
+	to {
+		opacity: 0;
+	}
+}
+
+@supports (animation-timeline: scroll()) {
+	.animate-hero-parallax {
+		animation: hero-parallax linear both;
+		animation-timeline: scroll(root);
+		animation-range: 0px 500px;
+	}
+
+	.animate-discover-scroll-fade {
+		animation: discover-scroll-fade linear both;
+		animation-timeline: scroll(root);
+		animation-range: 0px 500px;
+	}
+}
+
+@keyframes fadeUp {
+	from {
+		opacity: 0;
+		transform: translateY(20px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+.animate-fade-up {
+	opacity: 0;
+	animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes titleReveal {
+	0% {
+		opacity: 0;
+		transform: translateY(24px) scale(0.98);
+		filter: blur(4px);
+	}
+	100% {
+		opacity: 1;
+		transform: translateY(0) scale(1);
+		filter: blur(0);
+	}
+}
+
+.animate-title-reveal-1 {
+	opacity: 0;
+	animation: titleReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+}
+
+.animate-title-reveal-2 {
+	opacity: 0;
+	animation: titleReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.animate-title-reveal-1,
+	.animate-title-reveal-2,
+	.animate-fade-up {
+		animation: none !important;
+		opacity: 1 !important;
+		transform: none !important;
+		filter: none !important;
+	}
+}
+
+.post-card-wrapper {
+	content-visibility: auto;
+	contain-intrinsic-size: 500px; /* Approximate height of your card */
+}
+
+@keyframes navbar-scrolled-overlay {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+.navbar-scroll-glass::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	opacity: 0;
+	border-bottom: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+	background-color: color-mix(in oklab, var(--background) 35%, transparent);
+	box-shadow: 0 20px 50px rgb(0 0 0 / 0.1);
+}
+
+.dark .navbar-scroll-glass::before {
+	box-shadow: 0 20px 50px rgb(0 0 0 / 0.3);
+}
+
+@supports (animation-timeline: scroll()) {
+	.navbar-scroll-glass::before {
+		animation: navbar-scrolled-overlay linear both;
+		animation-timeline: scroll(root block);
+		animation-range: 0px 32px;
+	}
 }

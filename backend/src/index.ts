@@ -1,4 +1,3 @@
-// oxlint-disable typescript/no-unsafe-assignment
 import { migrateAll } from "@database/migrate";
 import { sortDirectionSchema } from "@database/search_filters/search_filter_builder";
 import { cors } from "@elysia/cors";
@@ -6,9 +5,9 @@ import openapi from "@elysia/openapi";
 import { Elysia } from "elysia";
 
 import {
-    auth,
-    betterAuthOpenApiComponents,
-    betterAuthParsedAuths,
+	auth,
+	betterAuthOpenApiComponents,
+	betterAuthParsedAuths,
 } from "./auth/better-auth-config";
 import { authModule } from "./auth/routes";
 import { globalErrorHandler } from "./error_handler";

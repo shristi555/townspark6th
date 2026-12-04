@@ -1,13 +1,4 @@
-import { boolean, integer, jsonArray, jsonb, pgEnum, text, timestamp, uuid } from "@database/core";
-import {
-	possiblePaymentMethods,
-	possiblePaymentStatus,
-} from "@database/typebox_types/enums_possible_values";
-import type {
-	DayWiseSchedule,
-	TripOverview,
-	TripRoutes,
-} from "@database/typebox_types/utility_types";
+import { boolean, integer, jsonArray, text, timestamp, uuid } from "@database/core";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import type { AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 
@@ -20,28 +11,6 @@ export const timeStampColumns = {
 		.$onUpdate(() => new Date())
 		.notNull(),
 } as const;
-
-export const possiblePaymentStatusEnum = pgEnum("possible_payment_status", possiblePaymentStatus);
-export const possiblePaymentMethodEnum = pgEnum("possible_payment_method", possiblePaymentMethods);
-
-/**
- * These are the trip releted columns, that are found in all trip releted tables,
- * there are just, packages, and destinations that are trip releted tables
- */
-export const tripColumns = {
-	// basic info
-	name: text("name").notNull(),
-	description: text("description").notNull(),
-
-	// overview and trip core details,
-	overview: jsonb("overview").$type<TripOverview>().default({}).notNull(),
-	schedule: jsonb("schedule").$type<DayWiseSchedule>().default([]).notNull(),
-	routes: jsonb("routes").$type<TripRoutes>().default([]).notNull(),
-
-	// image colums
-	additionalImages: jsonb("additional_images").$type<string[]>().notNull(),
-	featuredImage: text("feature_image_url").notNull(), // feature image is mandatory
-};
 
 export function createLikeableEntityColumns() {
 	return {

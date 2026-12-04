@@ -23,9 +23,9 @@ export default async function RootLayout({
 						<Link
 							href="/"
 							className="flex items-center group font-display font-black tracking-tight text-xl sm:text-2xl">
-							<span className="text-foreground">Unseen</span>{" "}
+							<span className="text-foreground">Town</span>{" "}
 							<span className="text-emerald-500 dark:text-emerald-400 font-black ml-1.5">
-								Nepal
+								Spark
 							</span>
 						</Link>
 					</div>

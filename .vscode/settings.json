@@ -9,12 +9,11 @@
   // CRITICAL FIX 1: Re-enable validation so TypeScript can compute autocomplete tokens
   "typescript.validate.enable": true,
   "typescript.autoClosingTags": true,
-  "typescript.experimental.useTsgo": false,
   "typescript.tsdk": "./node_modules/typescript",
   //
   // new settings
   //
-  "js/ts.experimental.useTsgo": false,
+  "js/ts.experimental.useTsgo": true,
   // "js/ts.tsdk.path": "./node_modules/typescript",
   "js/ts.suggest.paths": true,
   "js/ts.suggest.autoImports": true,

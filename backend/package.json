@@ -19,7 +19,7 @@
     "clean": "tsc --build --clean",
     "typecheck": "oxlint",
     "fmt": "oxfmt .",
-    "generate": "bun run ./src/__generators/models_generator.ts && bun run build:types ",
+    "generate": "bun run build:types ",
     "use:pg": "bun run database/bridge/change-db.ts pg",
     "use:sqlite": "bun run database/bridge/change-db.ts sqlite",
     "drizzle:generate": "bun run database/bridge/generate.ts"

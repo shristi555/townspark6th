@@ -1,5 +1,4 @@
 import { type Static, t } from "elysia";
-export * from "./trip_model_utils";
 
 export function uuid(description?: string) {
 	return t.String({

@@ -1,34 +1,101 @@
 {
   "compilerOptions": {
-    "target": "ES2017",
-    "lib": ["dom", "dom.iterable", "esnext"],
-    "allowJs": true,
-    "skipLibCheck": true,
-    "strict": true,
-    "noEmit": true,
     "esModuleInterop": true,
-    "module": "esnext",
-    "moduleResolution": "bundler",
+    "skipLibCheck": true,
+    "target": "ESNext",
+    "allowJs": false,
+    "allowImportingTsExtensions": true,
     "resolveJsonModule": true,
+    "moduleDetection": "force",
     "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "allowArbitraryExtensions": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "forceConsistentCasingInFileNames": true,
+    "noImplicitOverride": true,
+    "module": "preserve",
+    "noEmit": true,
+    "lib": [
+      "ESNext",
+      "dom",
+      "dom.iterable",
+      "webworker"
+    ],
+    "libReplacement": false,
     "jsx": "react-jsx",
-    "incremental": true,
+    "jsxImportSource": "react",
+    "moduleResolution": "Bundler",
+    "useDefineForClassFields": true,
+    "noImplicitThis": true,
+    "allowSyntheticDefaultImports": true,
+    "composite": true,
+    "paths": {
+      "@consts": [
+        "./src/lib/consts/index.ts", // it is just a single file not a barrel, 
+      ],
+      "@api/client": [
+        "./src/lib/api/eden/index.ts", // needed single file client import for eden api client and mostly types declerations
+      ],
+      "@/*": [
+        "./app/*"
+      ],
+      "@api/*": [
+        "./src/lib/api/*"
+      ],
+      "@auth/*": [
+        "./src/lib/auth/*"
+      ],
+      "@utils/*": [
+        "./src/utils/*"
+      ],
+      "@/components/ui/*": [
+        "./components/shadcn/*"
+      ],
+      "@/lib/utils": [
+        "./src/utils/index.ts", // for backward compaitibility
+      ],
+      "@models/*": [
+        "./src/lib/api/generated/zod.gen.ts"
+      ],
+      "@services/*": [
+        "./src/services/*"
+      ],
+      "@/components/*": [
+        "./components/*"
+      ],
+      "@icons/*": [
+        "./icons/*"
+      ],
+      "@providers/*": [
+        "./providers/*"
+      ],
+      "@seo/*": [
+        "./src/seo/*"
+      ]
+    },
     "plugins": [
       {
         "name": "next"
       }
     ],
-    "paths": {
-      "@/*": ["./*"]
-    }
+    "incremental": true
+    // "incremental": true
   },
+  "types": [],
+  "exclude": [
+    "node_modules",
+    ".output",
+    "dist",
+    "../../../backend/src/features/*"
+  ],
   "include": [
     "next-env.d.ts",
-    "**/*.ts",
-    "**/*.tsx",
+    "backend.global.d.mts",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
-    "**/*.mts"
-  ],
-  "exclude": ["node_modules"]
+    "**/*.mts",
+    "**/*.ts",
+    "**/*.tsx"
+  ]
 }

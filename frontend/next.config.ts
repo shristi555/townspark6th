@@ -41,14 +41,12 @@ const nextConfig: NextConfig = {
 				protocol: "https",
 				hostname: "lh3.googleusercontent.com",
 			},
-		
 
 			// Local development fallback
 			{
 				protocol: "http",
 				hostname: "localhost",
 			},
-	
 		],
 	},
 

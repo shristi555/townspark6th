@@ -1,10 +1,4 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-
-export const metadata: Metadata = {
-	title: "Unable to Create Account | Unseen Nepal",
-	description: "We could not complete your account creation. Please try again.",
-};
 
 export default async function GuestErrorPage() {
 	return (
@@ -30,8 +24,8 @@ export default async function GuestErrorPage() {
 			</h1>
 
 			<p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-muted-foreground">
-				We were unable to complete your account creation. Please try signing up again, or head
-				back to the home page.
+				We were unable to complete your account creation. Please try signing up again, or
+				head back to the home page.
 			</p>
 
 			<div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -49,4 +43,3 @@ export default async function GuestErrorPage() {
 		</section>
 	);
 }
-
