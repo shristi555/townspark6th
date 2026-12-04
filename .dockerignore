@@ -1,0 +1,152 @@
+# Dependencies and generated output
+**/node_modules/
+**/.next/
+**/dist/
+**/out/
+**/*.tsbuildinfo
+**/.cache/
+**/.turbo/
+*.d.ts
+
+# Secrets and local environment configuration
+.env*
+**/.env*
+!frontend/.env.local
+**/*.pem
+
+# Version-control and editor metadata
+.git/
+.github/
+.vscode/
+.idea/
+.zed/
+
+# Local development data and logs
+**/coverage/
+**/*.log
+**/pgdata/
+**/uploads/
+**/.vercel/
+**/.DS_Store
+
+# Repository-only documentation and tooling
+useless/
+zdeploy/
+*.md
+AGENTS.md
+GEMINI.md
+CLAUDE.md
+
+# Existing package-specific exclusions
+
+# dependencies (bun install)
+node_modules
+# output
+out
+dist
+*.tgz
+backend_logs/*
+# code coverage
+coverage
+*.lcov
+# logs
+logs
+_.log
+report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
+
+# caches
+.eslintcache
+.cache
+*.tsbuildinfo
+# IntelliJ based IDEs
+.idea
+/drizzle/*
+# Finder (MacOS) folder config
+.DS_Store
+drizzle-old/*
+/public/*
+media/
+pgdata/
+seed_pics/*
+seed_pics*
+logs/*
+/storage/*
+
+**.dconf
+
+/deploy-utils/pics/*
+.backend_server_pid
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+
+# testing
+/coverage
+# next.js
+/.next/
+/out/
+# production
+/build
+.claude/
+.kiro/
+skills-lock.json
+dist/
+# misc
+*.pem
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+# env files (can opt-in for committing if needed)
+# vercel
+.vercel
+# typescript
+next-env.d.ts
+commit
+commit.ps1
+push
+
+*.zip
+# sql/
+AGENTS.md
+GEMINI.md
+Gemini.md
+*.md
+# Ignore all markdown files
+# But keep these
+sql/full-*.sql
+build_log_*.txt
+tsc-*.txt
+zdeploy/
+pnpm*
+.tsbuildinfo
+*_reference.png
+.commit.ps1
+
+
+*.md
+.serena/
+.opencode/
+opencode.json
+
+useless/*
+
+frontend-start.sh
+database/encoding
+
+**/_pagefind/
+
+xb.html
+seed.sh
+
+.git
+
+.vscode
+.zed
+.idea
+.dist
+__auto_gen

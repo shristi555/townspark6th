@@ -1,0 +1,76 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "jsdoc", "promise", "import", "node"],
+  "categories": {
+    "correctness": "error", // Always error on bugs
+    // "suspicious": "error", // Error on likely bugs (e.g. any, unsafe casts)
+    // "pedantic": "warn", // Warn on strict style guidelines
+    // "style": "warn", // Warn on stylistic issues (handled mostly by formatter, but some linter rules apply)
+    "restriction": "off" // Turn on selectively below
+  },
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/.output/**",
+    "**/dist/**",
+    "**/.nuxt/**",
+    "**/.next/**",
+    ".agents/**",
+    ".aiassistant/**",
+    ".githooks/**",
+    "backend/env/**",
+    "drizzle-typebox/**",
+    "packages/*"
+  ],
+  "rules": {
+    "node/no-mixed-requires": "error",
+    // ---  TypeScript Strictness (Type-Aware) ---
+    "typescript/no-floating-promises": "error", // MUST HAVE: Catches unawaited async calls
+    "typescript/await-thenable": "error", // Prevents awaiting non-promises
+    "typescript/no-explicit-any": "error", // Discourage 'any', but allow warn for migration
+    "typescript/consistent-type-imports": "error", // Enforce `import type` for performance
+    "typescript/ban-tslint-comment": "error",
+    "typescript/use-unknown-in-catch-callback-variable": "error",
+    //
+    // Js doc
+    //
+    "jsdoc/require-param-description": "allow",
+    "jsdoc/require-param": "allow",
+    //
+    // typescript
+    //
+    "unicorn/no-abusive-eslint-disable": "error",
+    "no-unused-vars": "allow",
+    "no-unused-expressions": "allow",
+    // "jsdoc/check-property-names": "warn",
+    // "jsdoc/check-tag-names": "warn",
+    // "jsdoc/require-returns": "warn",
+    //
+    //
+    "import/no-cycle": "error",
+    "no-unsafe-declaration-merging": "error",
+    "typescript/ban-ts-comment": "error",
+    //
+    // promises  releted lints
+    //
+    "promise/prefer-await-to-then": "error",
+    "no-async-promise-executor": "error",
+    "typescript/no-misused-promises": "error",
+    // "typescript/no-unsafe-call": "error",
+    "typescript/no-unsafe-member-access": "error",
+    "typescript/no-unsafe-assignment": "error",
+    "typescript/no-unsafe-return": "error",
+    "typescript/no-for-in-array": "error",
+    "typescript/no-unnecessary-type-assertion": "error",
+    "typescript/no-unnecessary-condition": "error",
+    "typescript/no-unnecessary-boolean-literal-compare": "error",
+    "typescript/no-unnecessary-type-constraint": "error"
+  },
+  "env": {
+    "builtin": true,
+    "node": true
+  },
+  "options": {
+    "typeAware": true,
+    "typeCheck": true
+  }
+}

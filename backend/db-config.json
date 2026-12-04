@@ -1,0 +1,8 @@
+{
+  "bridgeFolder": "./database/bridge",
+  "coreFilePath": "./database/core.ts",
+  "migrateFilePath": "./database/migrate.ts",
+  "migrationsFolder": "./.drizzle_townspark/",
+  "schemasFolder": "./database/tables",
+  "dbFilePath": "./database/db.ts"
+}

@@ -1,0 +1,11 @@
+{
+  "recommendations": [
+    "typescriptteam.native-preview",
+    "ovflowd.bun-vscode",
+    "oven.bun-vscode",
+    "oxc.oxc-vscode",
+    "dsznajder.es7-react-js-snippets",
+    "usernamehw.errorlens",
+    "tamasfe.even-better-toml"
+  ]
+}

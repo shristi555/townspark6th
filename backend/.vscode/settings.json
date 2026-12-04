@@ -1,0 +1,96 @@
+{
+  "typescript.disableAutomaticTypeAcquisition": true,
+  "typescript.tsserver.experimental.enableProjectDiagnostics": true,
+  "typescript.validate.enable": true,
+  "typescript.autoClosingTags": true,
+  "js/ts.experimental.useTsgo": false,
+  "js/ts.suggest.paths": true,
+  "js/ts.suggest.autoImports": true,
+  "js/ts.tsserver.maxMemory": 2048,
+  "js/ts.preferences.organizeImports": {
+    "caseFirst": "lower",
+    "typeOrder": "first"
+  },
+  "js/ts.suggest.enabled": true,
+  "js/ts.suggest.classMemberSnippets.enabled": true,
+  "js/ts.suggestionActions.enabled": true,
+  "js/ts.suggest.completeFunctionCalls": true,
+  "js/ts.validate.enabled": true,
+  "js/ts.suggest.includeCompletionsForImportStatements": true,
+  "js/ts.suggest.includeAutomaticOptionalChainCompletions": true,
+  "oxc.path.oxfmt": "node_modules/oxfmt/bin/oxfmt",
+  "oxc.path.oxlint": "node_modules/oxlint/bin/oxlint",
+  "oxc.path.tsgolint": "node_modules/oxlint-tsgolint/bin/tsgolint.js",
+  "oxc.typeAware": true,
+  "[jsonc]": {
+    "editor.defaultFormatter": "vscode.json-language-features"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "vscode.json-language-features"
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode",
+    "editor.formatOnSave": false,
+    "editor.codeActionsOnSave": {
+      "source.organizeImports": "always", // Automatically safely clears unused Bun/Node imports
+      "source.fixAll.oxc": "always",
+      "source.format.oxc": "always"
+    }
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode",
+    "editor.formatOnSave": false,
+    "editor.codeActionsOnSave": {
+      "source.organizeImports": "always",
+      "source.fixAll.oxc": "always",
+      "source.format.oxc": "always"
+    }
+  },
+  "editor.quickSuggestions": {
+    "other": "on",
+    "comments": "on",
+    "strings": "on"
+  },
+  "files.exclude": {
+    // "**/node_modules": true,
+    "**/.dist": true
+  },
+  "json.schemas": [
+    {
+      "fileMatch": [
+        "/crud.config.json"
+      ],
+      "url": "./.dev/schemas/crud_service_config.schema.json"
+    },
+    {
+      "fileMatch": [
+        "/applyable.config.json"
+      ],
+      "url": "./.dev/schemas/applyable_service_config.schema.json"
+    },
+    {
+      "fileMatch": [
+        "/admin_provided_likeable.config.json"
+      ],
+      "url": "./.dev/schemas/admin_provided_likeable_service_config.schema.json"
+    },
+    {
+      "fileMatch": [
+        "/admin_provided.config.json"
+      ],
+      "url": "./.dev/schemas/admin_provided_service_config.schema.json"
+    },
+    {
+      "fileMatch": [
+        "/likeable.config.json"
+      ],
+      "url": "./.dev/schemas/likeable_service_config.schema.json"
+    },
+    {
+      "fileMatch": [
+        "/db-config.json"
+      ],
+      "url": "./database/bridge/db-config.schema.json"
+    }
+  ]
+}

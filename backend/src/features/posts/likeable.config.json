@@ -1,0 +1,10 @@
+{
+  "importPath": "@database/typebox_types/posts_model",
+  "forInsert": "postsInsertSchema",
+  "forSearchFilter": "postsSearchFilterSchema",
+  "forUpdate": "postsUpdateSchema",
+  "modelName": "posts",
+  "forSelect": "postsSchema",
+  "forSelectAll": "postsArraySchema",
+  "forSelfSelect": "postsSelfSelectSchema"
+}

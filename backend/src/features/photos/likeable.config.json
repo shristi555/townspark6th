@@ -1,0 +1,10 @@
+{
+  "importPath": "@database/typebox_types/photos_model",
+  "forInsert": "photosInsertSchema",
+  "forSearchFilter": "photosSearchFilterSchema",
+  "forUpdate": "photosUpdateSchema",
+  "modelName": "photos",
+  "forSelect": "photosSchema",
+  "forSelectAll": "photosArraySchema",
+  "forSelfSelect": "photosSelfSelectSchema"
+}

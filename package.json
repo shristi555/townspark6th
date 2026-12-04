@@ -1,0 +1,41 @@
+{
+  "name": "townspark",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "frontend": "bun run --filter @townspark/frontend dev",
+    "build:frontend": "bun run --filter @townspark/frontend build",
+    "backend": "bun run --filter @townspark/backend dev",
+    "test": "bun run --filter @townspark/backend test",
+    "typecheck": "bun run --workspaces typecheck",
+    "lint": "bun run --workspaces lint",
+    "lint:fix": "bun run --workspaces lint:fix",
+    "fmt": "oxfmt .",
+    "prepare": "husky",
+    "generate": "bun run --workspaces generate"
+  },
+  "dependencies": {
+    "@elysia/eden": "^1.4.10",
+    "dotenv": "^17.4.2",
+    "install": "^0.13.0",
+    "server-only": "^0.0.1",
+    "sharp": "0.35.5",
+    "zod": "^4.4.3"
+  },
+  "overrides": {
+    "@sinclair/typebox": ">= 0.34.0 < 1"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.0",
+    "bun-types": "latest",
+    "elysia": "1.4.32",
+    "husky": "^9.1.7",
+    "oxfmt": "^0.63.0",
+    "oxlint": "^1.78.0",
+    "oxlint-tsgolint": "^7.0.2001",
+    "typescript": "7.1.0-beta"
+  }
+}

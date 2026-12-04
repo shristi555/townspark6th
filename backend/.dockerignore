@@ -1,0 +1,74 @@
+# Version control & Docker
+.git
+.gitignore
+Dockerfile
+.dockerignore
+docker-compose*.yml
+
+# Dependencies & lockfiles from other package managers
+node_modules
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+.yarn
+.pnp*
+
+# Environment & secrets
+.env
+.env.*
+*.pem
+
+# Build outputs & caches
+dist
+build
+out
+coverage
+.cache
+.eslintcache
+*.tsbuildinfo
+
+# Local databases & runtime data
+*.db
+*.sqlite*
+pgdata/
+uploads/
+media/
+storage/
+seed_pics*
+.garage/
+
+# Logs & temporary files
+logs/
+backend_logs/
+*.log
+*.trace
+*.zip
+*.tar.gz
+*.tgz
+.backend_server_pid
+
+# IDEs, OS, & AI tooling
+.DS_Store
+.vscode
+.idea
+.zed
+.claude/
+.kiro/
+.serena/
+.opencode/
+.dev/
+.schemas/
+AGENTS.md
+GEMINI.md
+Gemini.md
+
+# Local scripts & docs
+*.md
+!README.md
+*.ps1
+commit
+push
+seed.sh
+frontend-start.sh
+zdeploy/
+useless/

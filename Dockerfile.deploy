@@ -1,0 +1,35 @@
+# Uses the build on host pack in podman philosophy of mine
+# Since we both have linux machine this will work properly
+# be aware if running in the windows or other os since sharp needs os and architecture of cpu matching
+
+
+# TARGET: BACKEND
+FROM oven/bun:canary-slim AS backend-runner
+WORKDIR /app
+ENV NODE_ENV=production
+
+# Copy pre-bundled backend artifacts directly from the host
+COPY backend/dist ./dist
+# Copy pre-isolated sharp modules from the host
+COPY sharp-install/node_modules ./node_modules
+COPY sharp-install/node_modules ./dist/node_modules
+
+EXPOSE 3000
+CMD ["bun", "dist/index.js"]
+
+# TARGET: FRONTEND 
+FROM oven/bun:canary-slim AS frontend-runner
+WORKDIR /app
+ENV NODE_ENV=production
+ENV PORT=3000
+ENV HOSTNAME="0.0.0.0"
+
+USER bun
+
+# Copy pre-compiled Next.js standalone output directly from the host
+COPY --chown=bun:bun frontend/.next/standalone/ ./
+COPY --chown=bun:bun frontend/.next/static ./frontend/.next/static
+COPY --chown=bun:bun frontend/public ./frontend/public
+
+EXPOSE 3000
+CMD ["bun", "frontend/server.js"]

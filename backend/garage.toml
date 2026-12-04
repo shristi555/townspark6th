@@ -1,0 +1,40 @@
+# garage.toml — Zero-bloat single-node SQLite configuration
+metadata_dir = "./.garage/meta"
+data_dir = "./.garage/data"
+
+# Use SQLite for metadata (buckets, object keys, ETags, multipart state)
+db_engine = "sqlite"
+
+# Single node local dev: no replication overhead
+replication_factor = 1
+
+# Disable Zstd block compression (saves CPU & RAM buffers; images/WebP are already compressed)
+compression_level = "none"
+
+# Disable background disk scrubbing and fsync latency for fast local writes on Btrfs/NVMe
+disable_scrub = true
+metadata_fsync = false
+data_fsync = false
+
+# 32-byte hex secret required by Garage internals (even on 1 node)
+rpc_secret = "1111111111111111111111111111111111111111111111111111111111111111"
+rpc_bind_addr = "127.0.0.1:3901"
+rpc_public_addr = "127.0.0.1:3901"
+
+[s3_api]
+s3_region = "garage"
+api_bind_addr = "[::]:3900"
+root_domain = ".s3.garage.localhost"
+public_endpoint = "http://s3.garage.localhost:3900"
+
+
+[s3_web]
+bind_addr = "[::]:3902"
+root_domain = ".web.garage.localhost"
+
+[admin]
+api_bind_addr = "[::]:3903"
+admin_token = "qPVfJC/NZSrHKGW5jMdN6b60pNG8pHeIO6JOHeT+ya8="
+metrics_token = "qPVfJC/NZSrHKGW5jMdN6b60pNG8pHeIO6JOHeT+ya8="
+
+

@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1795439439590,
+      "tag": "0000_fat_darkhawk",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1795959825886,
+      "tag": "0001_majestic_roxanne_simpson",
+      "breakpoints": true
+    }
+  ]
+}

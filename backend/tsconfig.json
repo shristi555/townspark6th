@@ -1,0 +1,42 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "rootDir": "./",
+    "tsBuildInfoFile": "./dist/.tsbuildinfo",
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+      "@auth/*": [
+        "./src/auth/*"
+      ],
+      "@error": [
+        "./src/error_handler/error_types.ts"
+      ],
+      "@database/*": [
+        "./database/*"
+      ],
+      "@tables/*": [
+        "./database/tables/*"
+      ],
+      "@consts": [
+        "./src/consts/index.ts"
+      ]
+    }
+  },
+  "include": [
+    "src/**/*",
+    // "tests/**/*", // Tells TypeScript to index your test files for Intellisense
+    // "**/*.test.ts", //  Catches inline test files just in case
+    "**/*.spec.ts",
+    "database/**/*"
+  ],
+  "exclude": [
+    "dist",
+    "node_modules",
+    ".dist",
+    ".drizzle_townspark",
+    "dist-types"
+  ] // Prevents compiled code from leaking into IntelliSense
+}

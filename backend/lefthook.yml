@@ -1,0 +1,19 @@
+# Fast checks that run every time you commit code locally
+pre-commit:
+  commands:
+    oxlint:
+      glob: "*.{js,ts,jsx,tsx}"
+      run: bunx oxlint {staged_files}
+    oxfmt:
+      glob: "*.{js,ts,jsx,tsx}"
+      run: bunx oxfmt {staged_files} --write && git add {staged_files}
+
+# Strict verification checks that run only when pushing to remote
+pre-push:
+  commands:
+    typecheck:
+      tags: validation TypeScript
+      run: bun run typecheck
+    compile-check:
+      tags: validation Build
+      run: bun run build
