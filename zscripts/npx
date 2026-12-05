@@ -1,0 +1,23 @@
+#!/bin/sh
+
+# Replacement of npx using Bun
+
+# Handle common npx flags that bunx doesn't support
+for arg in "$@"; do
+    case "$arg" in
+        -y|--yes)
+            # bunx auto-installs by default; safely strip this flag
+            shift
+            ;;
+        -v|--version)
+            # Mock or forward version check if an IDE requests it
+            # just return version string dont print it and remove the new line
+            bunv=$(bun --version)
+            echo "10.9.7 (Bun-Shim $bunv)"
+            exit 0
+            ;;
+    esac
+done
+
+exec bunx --bun "$@"
+

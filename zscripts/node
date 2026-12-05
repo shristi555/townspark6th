@@ -1,0 +1,39 @@
+#!/bin/sh
+
+# replacement of node
+
+# Clean up Node-specific flags that break Bun
+# We use a loop to build a new set of arguments
+args=""
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --experimental-*)
+            # Strip experimental flags safely
+            shift
+            ;;
+        --max-old-space-size=*)
+            # Bun handles memory differently; strip V8 memory limits
+            shift
+            ;;
+        -v|--version)
+            # If a script specifically checks Node version, you can either:
+            # 1. Let it see Bun's version (exec bun -v)
+            # 2. Hardcode a modern Node version string if a plugin crashes:
+            echo "v22.22.2 (Bun-Shim)"
+            exit 0
+            ;;
+        *)
+            # Keep all other valid arguments
+            args="$args \"$1\""
+            shift
+            ;;
+    esac
+done
+
+# Execute bun with the cleaned arguments
+eval exec bun $args
+
+
+# Note: Using exec is crucial here for memory efficiency. 
+# exec replaces the shell process entirely with the Bun process, ensuring zero extra process overhead.

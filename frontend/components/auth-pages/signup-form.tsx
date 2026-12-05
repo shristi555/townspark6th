@@ -72,10 +72,7 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
 					<h1 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-primary to-zinc-600 dark:to-zinc-300 bg-clip-text text-transparent">
 						Create your profile
 					</h1>
-					<p className="text-sm text-muted-foreground leading-relaxed">
-						Register your identity and setup credentials to join the Townspark explorer
-						community.
-					</p>
+					<p className="text-sm text-muted-foreground leading-relaxed"></p>
 				</div>
 
 				{rootErrorMessage && (

@@ -1,0 +1,20 @@
+#!/bin/sh
+
+# Replacement of pnpx using Bun
+
+# Handle common flags that bunx doesn't need
+for arg in "$@"; do
+    case "$arg" in
+        -y|--yes)
+            # bunx auto-installs by default; safely strip this flag
+            shift
+            ;;
+        -v|--version)
+            bunv=$(bun --version)
+            printf "10.0.0 (Bun-Shim %s)" "$bunv"
+            exit 0
+            ;;
+    esac
+done
+
+exec bunx --bun "$@"

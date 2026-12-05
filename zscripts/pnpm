@@ -1,0 +1,46 @@
+#!/bin/sh
+
+# Replacement of pnpm using Bun
+
+# 1. Pre-process flags (like version check or stripping pnpm-specific flags)
+for arg in "$@"; do
+    case "$arg" in
+    -v | --version)
+        bunv=$(bun --version)
+        printf "10.0.0 (Bun-Shim %s)" "$bunv"
+        exit 0
+        ;;
+    dlx)
+        shift
+        exec bunx "$@"
+        ;;
+    --workspace-root | -W)
+        # Bun handles monorepo root operations dynamically or at the root level,
+        # but we strip it here so it doesn't break Bun's installer grammar.
+        shift
+        ;;
+    esac
+done
+
+# 2. Map structural commands accurately
+case "$1" in
+# Route native commands straight through to Bun
+install | i | add | remove | rm | update | upgrade)
+    exec bun "$@"
+    ;;
+
+# Route testing and executing straight through to Bun
+run | test | t | start | exec)
+    exec bun "$@"
+    ;;
+
+# Catch everything else (like 'pnpm dev' or 'pnpm build')
+*)
+    if [ -n "$1" ]; then
+        # Let Bun handle it directly (e.g. 'bun dev')
+        exec bun "$@"
+    else
+        exec bun "$@"
+    fi
+    ;;
+esac

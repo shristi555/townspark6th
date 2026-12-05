@@ -142,3 +142,4 @@ sharp-install/*
 
 
 .bruno
+!zscripts/*

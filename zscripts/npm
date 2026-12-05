@@ -1,0 +1,15 @@
+#!/bin/sh
+
+# Replacement of npm using Bun
+
+if [ "$1" = "install" ] || [ "$1" = "i" ]; then
+    # Strip the first argument (install/i) and pass the rest
+    shift  
+    exec bun install "$@"
+elif [ -z "$1" ]; then
+    # Handle zero arguments (just running 'npm')
+    exec bun install
+else
+    # Maps commands like 'npm run dev' to 'bun run dev'
+    exec bun "$@"
+fi
