@@ -47,7 +47,6 @@
         "oxlint": "^1.88.0",
         "oxlint-tsgolint": "^7.0.2004",
         "tsdown": "^0.23.7",
-        "typescript": "7.1.0-beta",
         "zod": "^4.6.7",
       },
     },

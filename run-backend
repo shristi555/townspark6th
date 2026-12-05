@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+
+cd backend || exit 1
+
+zenv/scripts/run.sh
