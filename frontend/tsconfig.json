@@ -49,9 +49,6 @@
       "@utils/*": [
         "./src/utils/*"
       ],
-      "@/components/ui/*": [
-        "./components/shadcn/*"
-      ],
       "@/lib/utils": [
         "./src/utils/index.ts", // for backward compaitibility
       ],
