@@ -1,4 +1,3 @@
-// oxlint-disable promise/prefer-await-to-then
 "use client";
 
 import { urlToFile } from "@api/images/image-download";
