@@ -1,24 +1,25 @@
-import * as schema from "@database/tables";
 import { Database } from "bun:sqlite";
+
+import * as schema from "@database/tables";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) {
-  throw new Error("DATABASE_URL is not set in the environment variables");
+	throw new Error("DATABASE_URL is not set in the environment variables");
 }
 
 const client = new Database(databaseUrl.replace(/^(sqlite:\/\/|file:\/\/|file:)/, ""), {
-  create: true,
+	create: true,
 });
 
 export const db = drizzle(client, {
-  schema: schema,
+	schema: schema,
 });
 
 export async function initDb() {
-  verifyDbConnection(); // throw if not connected
+	verifyDbConnection(); // throw if not connected
 
-  client.run(`
+	client.run(`
     PRAGMA journal_mode       = WAL;
     PRAGMA synchronous        = NORMAL;
     PRAGMA foreign_keys       = ON; -- Disabled during Drizzle table-recreate migrations
@@ -32,13 +33,13 @@ export async function initDb() {
 }
 
 export function verifyDbConnection() {
-  try {
-    db.run(`SELECT 1`);
-    console.log("Database connection successful");
-  } catch (error) {
-    console.error("Database connection failed:", error);
-    throw error;
-  }
+	try {
+		db.run(`SELECT 1`);
+		console.log("Database connection successful");
+	} catch (error) {
+		console.error("Database connection failed:", error);
+		throw error;
+	}
 }
 
 export type DB = typeof db;

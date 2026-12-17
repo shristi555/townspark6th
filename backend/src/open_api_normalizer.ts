@@ -13,27 +13,27 @@ const urlPath = "/openapi/json";
 const swaggerUrl = `${backendUrl}${urlPath}`;
 
 function findGitRoot(): string | null {
-  const res = spawnSync("git", ["rev-parse", "--show-toplevel"], {
-    encoding: "utf-8",
-  });
+	const res = spawnSync("git", ["rev-parse", "--show-toplevel"], {
+		encoding: "utf-8",
+	});
 
-  if (res.status === 0 && res.stdout) {
-    return res.stdout.trim();
-  } else {
-    console.error("Error finding git root:", res.stderr);
-    return null;
-  }
+	if (res.status === 0 && res.stdout) {
+		return res.stdout.trim();
+	} else {
+		console.error("Error finding git root:", res.stderr);
+		return null;
+	}
 }
 
 const rootDir = findGitRoot();
 if (!rootDir) {
-  throw new Error("Could not find git root");
+	throw new Error("Could not find git root");
 }
 
 const savePath = path.join(rootDir, "swagger_clean.json");
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
+	return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
 /**
@@ -41,50 +41,50 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * on binary file fields and arrays of binary files so Dart and Hey API generate cleanly.
  */
 function fixFiles(obj: unknown): void {
-  if (Array.isArray(obj)) {
-    for (const item of obj) fixFiles(item);
-    return;
-  }
-  if (!isRecord(obj)) return;
+	if (Array.isArray(obj)) {
+		for (const item of obj) fixFiles(item);
+		return;
+	}
+	if (!isRecord(obj)) return;
 
-  // Single t.File()
-  if ((obj.type === "string" && obj.format === "binary") || obj.elysiaMeta === "File") {
-    delete obj.default;
-    delete obj.elysiaMeta;
-    obj.type = "string";
-    obj.format = "binary";
-  }
+	// Single t.File()
+	if ((obj.type === "string" && obj.format === "binary") || obj.elysiaMeta === "File") {
+		delete obj.default;
+		delete obj.elysiaMeta;
+		obj.type = "string";
+		obj.format = "binary";
+	}
 
-  // t.Files() / t.Array(t.File())
-  if (
-    obj.type === "array" &&
-    isRecord(obj.items) &&
-    (obj.items.format === "binary" || obj.elysiaMeta === "Files")
-  ) {
-    delete obj.default;
-    delete obj.elysiaMeta;
-    delete obj.items.default;
-    delete obj.items.elysiaMeta;
-    obj.items.type = "string";
-    obj.items.format = "binary";
-  }
+	// t.Files() / t.Array(t.File())
+	if (
+		obj.type === "array" &&
+		isRecord(obj.items) &&
+		(obj.items.format === "binary" || obj.elysiaMeta === "Files")
+	) {
+		delete obj.default;
+		delete obj.elysiaMeta;
+		delete obj.items.default;
+		delete obj.items.elysiaMeta;
+		obj.items.type = "string";
+		obj.items.format = "binary";
+	}
 
-  for (const value of Object.values(obj)) {
-    fixFiles(value);
-  }
+	for (const value of Object.values(obj)) {
+		fixFiles(value);
+	}
 }
 
 function isBooleanCoercionAnyOf(anyOf: unknown): boolean {
-  if (!Array.isArray(anyOf) || anyOf.length !== 3) return false;
+	if (!Array.isArray(anyOf) || anyOf.length !== 3) return false;
 
-  const types = new Set(
-    anyOf
-      .filter(isRecord)
-      .map((item) => item.type)
-      .filter((t): t is string => typeof t === "string"),
-  );
+	const types = new Set(
+		anyOf
+			.filter(isRecord)
+			.map((item) => item.type)
+			.filter((t): t is string => typeof t === "string"),
+	);
 
-  return types.has("string") && types.has("number") && types.has("boolean");
+	return types.has("string") && types.has("number") && types.has("boolean");
 }
 
 /**
@@ -92,25 +92,25 @@ function isBooleanCoercionAnyOf(anyOf: unknown): boolean {
  * down to a plain boolean schema for Dart and Zod codegen.
  */
 function fixIsLiked(obj: unknown): void {
-  if (Array.isArray(obj)) {
-    for (const item of obj) fixIsLiked(item);
-    return;
-  }
-  if (!isRecord(obj)) return;
+	if (Array.isArray(obj)) {
+		for (const item of obj) fixIsLiked(item);
+		return;
+	}
+	if (!isRecord(obj)) return;
 
-  for (const [key, value] of Object.entries(obj)) {
-    if (key === "isLiked" && isRecord(value) && isBooleanCoercionAnyOf(value.anyOf)) {
-      delete value.anyOf;
-      delete value.error;
-      value.type = "boolean";
+	for (const [key, value] of Object.entries(obj)) {
+		if (key === "isLiked" && isRecord(value) && isBooleanCoercionAnyOf(value.anyOf)) {
+			delete value.anyOf;
+			delete value.error;
+			value.type = "boolean";
 
-      if (Array.isArray(value.examples)) {
-        value.examples = value.examples.filter((ex) => typeof ex === "boolean");
-      }
-    }
+			if (Array.isArray(value.examples)) {
+				value.examples = value.examples.filter((ex) => typeof ex === "boolean");
+			}
+		}
 
-    fixIsLiked(value);
-  }
+		fixIsLiked(value);
+	}
 }
 
 /**
@@ -123,28 +123,28 @@ function fixIsLiked(obj: unknown): void {
  * @param obj the openapi spec
  */
 function clean(obj: unknown): void {
-  if (Array.isArray(obj)) {
-    for (const item of obj) {
-      clean(item);
-    }
-  } else if (obj !== null && typeof obj === "object") {
-    const record = obj as Record<string, unknown>;
-    delete record["$id"];
+	if (Array.isArray(obj)) {
+		for (const item of obj) {
+			clean(item);
+		}
+	} else if (obj !== null && typeof obj === "object") {
+		const record = obj as Record<string, unknown>;
+		delete record["$id"];
 
-    // Fix empty object schemas that crash openapi-generator
-    if (
-      record.type === "object" &&
-      (!record.properties || Object.keys(record.properties as object).length === 0)
-    ) {
-      // If it's a loose object with no properties, convert it to a generic free-form map
-      // or give it an artificial safe property so codegen doesn't break.
-      record.additionalProperties = true;
-    }
+		// Fix empty object schemas that crash openapi-generator
+		if (
+			record.type === "object" &&
+			(!record.properties || Object.keys(record.properties as object).length === 0)
+		) {
+			// If it's a loose object with no properties, convert it to a generic free-form map
+			// or give it an artificial safe property so codegen doesn't break.
+			record.additionalProperties = true;
+		}
 
-    for (const value of Object.values(record)) {
-      clean(value);
-    }
-  }
+		for (const value of Object.values(record)) {
+			clean(value);
+		}
+	}
 }
 
 /**
@@ -156,28 +156,28 @@ function clean(obj: unknown): void {
  * @returns
  */
 function isDateTimeAnyOf(anyOf: unknown): boolean {
-  if (!Array.isArray(anyOf) || anyOf.length !== 3) {
-    return false;
-  }
+	if (!Array.isArray(anyOf) || anyOf.length !== 3) {
+		return false;
+	}
 
-  let hasDateTime = false;
-  let hasDate = false;
-  let hasNumber = false;
+	let hasDateTime = false;
+	let hasDate = false;
+	let hasNumber = false;
 
-  for (const item of anyOf) {
-    if (item === null || typeof item !== "object") return false;
-    const rec = item as Record<string, unknown>;
+	for (const item of anyOf) {
+		if (item === null || typeof item !== "object") return false;
+		const rec = item as Record<string, unknown>;
 
-    if (rec.type === "string" && rec.format === "date-time") {
-      hasDateTime = true;
-    } else if (rec.type === "string" && rec.format === "date") {
-      hasDate = true;
-    } else if (rec.type === "number") {
-      hasNumber = true;
-    }
-  }
+		if (rec.type === "string" && rec.format === "date-time") {
+			hasDateTime = true;
+		} else if (rec.type === "string" && rec.format === "date") {
+			hasDate = true;
+		} else if (rec.type === "number") {
+			hasNumber = true;
+		}
+	}
 
-  return hasDateTime && hasDate && hasNumber;
+	return hasDateTime && hasDate && hasNumber;
 }
 
 /**
@@ -186,52 +186,52 @@ function isDateTimeAnyOf(anyOf: unknown): boolean {
  * @param obj the object to be fixed
  */
 function fixDateTime(obj: unknown): void {
-  if (Array.isArray(obj)) {
-    for (const item of obj) {
-      fixDateTime(item);
-    }
-  } else if (obj !== null && typeof obj === "object") {
-    const record = obj as Record<string, unknown>;
+	if (Array.isArray(obj)) {
+		for (const item of obj) {
+			fixDateTime(item);
+		}
+	} else if (obj !== null && typeof obj === "object") {
+		const record = obj as Record<string, unknown>;
 
-    if (isDateTimeAnyOf(record.anyOf)) {
-      delete record.anyOf;
-      record.format = "date-time";
-      record.type = "string";
-    }
+		if (isDateTimeAnyOf(record.anyOf)) {
+			delete record.anyOf;
+			record.format = "date-time";
+			record.type = "string";
+		}
 
-    for (const value of Object.values(record)) {
-      fixDateTime(value);
-    }
-  }
+		for (const value of Object.values(record)) {
+			fixDateTime(value);
+		}
+	}
 }
 
 async function downloadAndFixSwaggerSpec() {
-  const response = await fetch(swaggerUrl);
+	const response = await fetch(swaggerUrl);
 
-  if (!response.ok) {
-    throw new Error(
-      `Failed to fetch swagger spec from ${swaggerUrl}: ${response.status} ${response.statusText}`,
-    );
-  }
+	if (!response.ok) {
+		throw new Error(
+			`Failed to fetch swagger spec from ${swaggerUrl}: ${response.status} ${response.statusText}`,
+		);
+	}
 
-  const spec = await response.json();
-  clean(spec);
-  fixDateTime(spec);
-  fixFiles(spec);
-  fixIsLiked(spec);
+	const spec = await response.json();
+	clean(spec);
+	fixDateTime(spec);
+	fixFiles(spec);
+	fixIsLiked(spec);
 
-  // Save the cleaned spec to a file
-  fs.writeFileSync(savePath, JSON.stringify(spec, null, 2), "utf-8");
-  console.log(`Swagger spec downloaded and cleaned. Saved to ${savePath}`);
+	// Save the cleaned spec to a file
+	fs.writeFileSync(savePath, JSON.stringify(spec, null, 2), "utf-8");
+	console.log(`Swagger spec downloaded and cleaned. Saved to ${savePath}`);
 
-  // Run a formatter once via npx/prettier (or change to your preferred formatter command)
-  spawnSync("npx", ["prettier", "--write", savePath], {
-    stdio: "inherit",
-    shell: true,
-  });
+	// Run a formatter once via npx/prettier (or change to your preferred formatter command)
+	spawnSync("npx", ["prettier", "--write", savePath], {
+		stdio: "inherit",
+		shell: true,
+	});
 }
 
 downloadAndFixSwaggerSpec().catch((err) => {
-  console.error("Error downloading and fixing swagger spec:", err);
-  process.exit(1);
+	console.error("Error downloading and fixing swagger spec:", err);
+	process.exit(1);
 });

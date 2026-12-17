@@ -4,29 +4,29 @@ import { drizzle } from "drizzle-orm/bun-sql";
 
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) {
-  throw new Error("DATABASE_URL is not set in the environment variables");
+	throw new Error("DATABASE_URL is not set in the environment variables");
 }
 
 const client = new SQL(databaseUrl, {
-  prepare: true,
-  max: 25,
+	prepare: true,
+	max: 25,
 
-  // This prevents firewalls/cloud providers from killing them forcefully
-  idleTimeout: 30,
+	// This prevents firewalls/cloud providers from killing them forcefully
+	idleTimeout: 30,
 });
 
 export const db = drizzle(client, {
-  schema: schema,
+	schema: schema,
 });
 
 export async function verifyDbConnection() {
-  try {
-    await client`SELECT 1`;
-    console.log("Database connection successful");
-  } catch (error) {
-    console.error("Database connection failed:", error);
-    throw error;
-  }
+	try {
+		await client`SELECT 1`;
+		console.log("Database connection successful");
+	} catch (error) {
+		console.error("Database connection failed:", error);
+		throw error;
+	}
 }
 
 export { schema };
