@@ -55,44 +55,49 @@ export const notificationTypes = [
 	"official_comment_posted",
 ] as const;
 
-export const userRoleSchema: TUnionEnum<typeof userRoles> = t.UnionEnum(userRoles, {
-	default: "citizen",
+function enumSchema<const T extends readonly [string, ...string[]]>(
+	values: T,
+	options?: Parameters<typeof t.UnionEnum>[1],
+): TUnionEnum<T> {
+	const schema = t.UnionEnum(values, options);
+	delete (schema as Record<string, unknown>).default;
+	return schema;
+}
+
+export const userRoleSchema: TUnionEnum<typeof userRoles> = enumSchema(userRoles, {
 	description: "Account role controlling portal access and official timeline/comment badges",
 	examples: ["citizen", "municipal_officer"],
 });
 
-export const themePreferenceSchema: TUnionEnum<typeof themePreferences> = t.UnionEnum(
+export const themePreferenceSchema: TUnionEnum<typeof themePreferences> = enumSchema(
 	themePreferences,
 	{
-		default: "system",
 		description: "Persisted UI theme preference across desktop and mobile",
 		examples: ["system", "light", "dark"],
 	},
 );
 
-export const oauthProviderSchema: TUnionEnum<typeof oauthProviders> = t.UnionEnum(oauthProviders, {
+export const oauthProviderSchema: TUnionEnum<typeof oauthProviders> = enumSchema(oauthProviders, {
 	description: "External OAuth identity provider linked to a user account",
 	examples: ["google"],
 });
 
-export const issueStatusSchema: TUnionEnum<typeof issueStatuses> = t.UnionEnum(issueStatuses, {
-	default: "pending",
+export const issueStatusSchema: TUnionEnum<typeof issueStatuses> = enumSchema(issueStatuses, {
 	description: "Official civic issue lifecycle status",
 	examples: ["pending", "acknowledged", "in_progress", "resolved"],
 });
 
-export const coReportTypeSchema: TUnionEnum<typeof coReportTypes> = t.UnionEnum(coReportTypes, {
-	default: "co_reporter_500m",
+export const coReportTypeSchema: TUnionEnum<typeof coReportTypes> = enumSchema(coReportTypes, {
 	description: "Distinguishes 500m duplicate confirmations from passive issue followers",
 	examples: ["co_reporter_500m", "follower"],
 });
 
-export const updateTypeSchema: TUnionEnum<typeof updateTypes> = t.UnionEnum(updateTypes, {
+export const updateTypeSchema: TUnionEnum<typeof updateTypes> = enumSchema(updateTypes, {
 	description: "Classification of an entry in the unified issue_updates ledger",
 	examples: ["initial_report", "reporter_progress", "community_request", "officer_override"],
 });
 
-export const progressSignalSchema: TUnionEnum<typeof progressSignals> = t.UnionEnum(
+export const progressSignalSchema: TUnionEnum<typeof progressSignals> = enumSchema(
 	progressSignals,
 	{
 		description: "Reporter or community contributor progress signal for an issue update",
@@ -100,7 +105,7 @@ export const progressSignalSchema: TUnionEnum<typeof progressSignals> = t.UnionE
 	},
 );
 
-export const verificationStatusSchema: TUnionEnum<typeof verificationStatuses> = t.UnionEnum(
+export const verificationStatusSchema: TUnionEnum<typeof verificationStatuses> = enumSchema(
 	verificationStatuses,
 	{
 		description: "Moderation visibility state for an issue update entry",
@@ -108,7 +113,7 @@ export const verificationStatusSchema: TUnionEnum<typeof verificationStatuses> =
 	},
 );
 
-export const rejectionReasonSchema: TUnionEnum<typeof rejectionReasons> = t.UnionEnum(
+export const rejectionReasonSchema: TUnionEnum<typeof rejectionReasons> = enumSchema(
 	rejectionReasons,
 	{
 		description:
@@ -117,7 +122,7 @@ export const rejectionReasonSchema: TUnionEnum<typeof rejectionReasons> = t.Unio
 	},
 );
 
-export const notificationTypeSchema: TUnionEnum<typeof notificationTypes> = t.UnionEnum(
+export const notificationTypeSchema: TUnionEnum<typeof notificationTypes> = enumSchema(
 	notificationTypes,
 	{
 		description: "Event category for in-app citizen and officer notifications",

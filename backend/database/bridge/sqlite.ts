@@ -1,4 +1,5 @@
 import {
+	type ColumnBuilderBase,
 	type HasDefault,
 	type HasRuntimeDefault,
 	type SQL,
@@ -21,6 +22,16 @@ import {
 	IndexBuilder,
 	IndexBuilderOn,
 } from "drizzle-orm/sqlite-core";
+
+import type { GeoJsonMultiPolygon } from "@database/bridge/geo_utils";
+
+export {
+	type GeoJsonMultiPolygon,
+	type GeoJsonPosition,
+	boundingBoxDelta,
+	haversineDistanceMeters,
+	pointInMultiPolygon,
+} from "@database/bridge/geo_utils";
 
 // ============================================================================
 // Re-export SQLite-core primitives that have no pg-core naming conflict.
@@ -209,12 +220,18 @@ export function pgEnum<U extends string, T extends Readonly<[U, ...U[]]>>(
 // ============================================================================
 type TextBase = SQLiteTextBuilderInitial<"", [string, ...string[]], undefined>;
 type TextBuilderWithDefaultRandom = TextBase & {
-	defaultRandom: () => HasRuntimeDefault<HasDefault<TextBase>>;
+	defaultRandom<T extends ColumnBuilderBase>(
+		this: T,
+	): T & { _: { hasDefault: true; hasRuntimeDefault: true } };
 };
 
 export function uuid(name?: string): TextBuilderWithDefaultRandom {
 	const builder = (name ? sqlite.text(name) : sqlite.text()) as TextBuilderWithDefaultRandom;
-	builder.defaultRandom = () => builder.$defaultFn(() => Bun.randomUUIDv7());
+	builder.defaultRandom = function <T extends ColumnBuilderBase>(this: T) {
+		return (this as unknown as TextBase).$defaultFn(() => Bun.randomUUIDv7()) as unknown as T & {
+			_: { hasDefault: true; hasRuntimeDefault: true };
+		};
+	};
 	return builder;
 }
 
@@ -482,11 +499,55 @@ export const tstzrange = customType<{ data: TstzRange; driverData: string }>({
 	},
 });
 
+export type AnyTableColumn = AnySQLiteColumn;
+
 export const geometry = customType<{ data: Coordinates; driverData: string }>({
 	dataType: () => "text",
 	toDriver: (val) => JSON.stringify(parseCoordinate(val)),
 	fromDriver: (val) => parseCoordinate(JSON.parse(val)),
 });
+
+export const pointGeometry = customType<{ data: { x: number; y: number }; driverData: string }>({
+	dataType: () => "text",
+	toDriver: (val) => JSON.stringify([val.x, val.y]),
+	fromDriver: (val) => {
+		const parsed = JSON.parse(val) as [number, number] | { x: number; y: number };
+		if (Array.isArray(parsed)) {
+			return { x: Number(parsed[0]), y: Number(parsed[1]) };
+		}
+		return { x: Number(parsed.x), y: Number(parsed.y) };
+	},
+});
+
+export const multiPolygonGeometry = customType<{
+	data: GeoJsonMultiPolygon;
+	driverData: string;
+}>({
+	dataType: () => "text",
+	toDriver: (val) => JSON.stringify(val),
+	fromDriver: (val) => JSON.parse(val) as GeoJsonMultiPolygon,
+});
+
+export const tsvector = customType<{ data: string }>({
+	dataType: () => "text",
+});
+
+export function ticketNumberColumn(name: string) {
+	return integer(name)
+		.notNull()
+		.$defaultFn(() => 0);
+}
+
+export function ticketCodeColumn(name: string) {
+	return sqlite
+		.text(name, { length: 20 })
+		.generatedAlwaysAs((): SQL => sql`'TS-' || CAST(ticket_number AS TEXT)`, { mode: "stored" })
+		.notNull();
+}
+
+export function coalesceUuidSql(column: AnySQLiteColumn): SQL {
+	return sql`COALESCE(${column}, '00000000-0000-0000-0000-000000000000')`;
+}
 
 export const tstzRangeSql = {
 	lowerRaw: (columnName: string): SQL => sql`json_extract(${sql.raw(columnName)}, '$[0]')`,
@@ -533,6 +594,17 @@ export const geometrySql = {
         ))
       )
     ) <= ${radiusMeters}`,
+	distanceMeters: (column: AnySQLiteColumn, [lon, lat]: Coordinates): SQL<number> =>
+		sql<number>`(
+      6371000 * acos(
+        min(1.0, max(-1.0,
+          cos(radians(${lat})) * cos(radians(json_extract(${column}, '$[1]')))
+          * cos(radians(json_extract(${column}, '$[0]')) - radians(${lon}))
+          + sin(radians(${lat})) * sin(radians(json_extract(${column}, '$[1]')))
+        ))
+      )
+    )`,
+	coversPoint: (_column: AnySQLiteColumn, _coords: Coordinates): SQL => sql`1 = 1`,
 };
 
 export const csvSql = {

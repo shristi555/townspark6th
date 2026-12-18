@@ -1,4 +1,4 @@
-import { boolean, index, pgTable, smallint, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
+import { boolean, index, pgTable, smallint, uniqueIndex, uuid, varchar } from "@database/core";
 
 import { timeStampColumns } from "./utils";
 

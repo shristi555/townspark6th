@@ -3,7 +3,7 @@ import { afterAll, expect, describe as group, test } from "bun:test";
 
 import { StatusMap } from "elysia";
 
-import { authUserSchema, type SignupBody } from "@/auth/typebox-types";
+import { authResponseSchema, type SignupBody } from "@/auth/typebox-types";
 import { app } from "@/index";
 
 import { deleteUserByEmail } from "../utils/db_utils";
@@ -67,7 +67,7 @@ group("Test the login and signup", () => {
 
 		expect(sessionToken).toBeDefined();
 
-		const typeMatches = await testResponseType(response, authUserSchema);
+		const typeMatches = await testResponseType(response, authResponseSchema);
 		// check the response body
 		expect(typeMatches).toBe(true);
 	});

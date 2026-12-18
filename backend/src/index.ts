@@ -62,9 +62,11 @@ export const app = new Elysia()
 	.use(globalErrorHandler)
 	.use(mediaRoutes)
 	.use(authModule)
-	.use(mainRoutesController)
-	.listen(PORT);
+	.use(mainRoutesController);
 
-console.log(`Server running on http://localhost:${PORT}`);
+if (process.env.NODE_ENV !== "test") {
+	app.listen(PORT);
+	console.log(`Server running on http://localhost:${PORT}`);
+}
 
 export type App = typeof app;

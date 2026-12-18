@@ -1,117 +1,156 @@
 import { db } from "@database/db";
 import { user } from "@database/tables";
-import { type Treaty, treaty } from "@elysia/eden";
 import { eq } from "drizzle-orm";
 
-import type { UserSignup } from "@/auth/typebox-types";
-import { type PossibleAuthRole, possibleUserRoles } from "@/auth/user_class";
-import { type App, app } from "@/index";
+import type { SignupBody } from "@/auth/typebox-types";
+import type { PossibleAuthRole } from "@/auth/user_class";
+import { app } from "@/index";
 
 import { ensureUserEmailAvailable } from "./db_utils";
-import { buildTestImageFile } from "./utils";
+import { buildMultiPartRequest, buildTestImageFile } from "./utils";
 
-export type AppEden = Treaty.Create<App>;
+export type TestActor = {
+	userId: string;
+	email: string;
+	name: string;
+	role: PossibleAuthRole;
+	cookieHeader: string;
+	request: (path: string, init?: RequestInit) => Promise<Response>;
+	json: <T = unknown>(
+		path: string,
+		method: "GET" | "POST" | "PATCH" | "DELETE",
+		body?: unknown,
+	) => Promise<{ status: number; data: T }>;
+	multipart: <T = unknown>(
+		path: string,
+		method: "POST" | "PATCH",
+		fields: Record<string, unknown>,
+	) => Promise<{ status: number; data: T }>;
+};
 
-// non logged user has no headers as there is no cookies to pass to better auth
-export const nonLoggedClient: AppEden = treaty(app);
-// export type ClientRoles = PossibleAuthRole | "normal" | "secondary"; // non logged user is also a role, but it has no cookies
-
-export const possibleClientRoles = [...possibleUserRoles, "normal", "secondary"] as const;
-export type ClientRoles = (typeof possibleClientRoles)[number];
-
-export type Clients = Record<ClientRoles, AppEden>;
-
-function buildEmail(role: string, testName: string): string {
-	return `${testName}123@${role}.com`;
+export function extractCookieHeader(response: Response): string {
+	const setCookies = response.headers.getSetCookie?.() ?? [];
+	const pairs: string[] = [];
+	for (const raw of setCookies) {
+		const pair = raw.split(";")[0]?.trim();
+		if (pair) pairs.push(pair);
+	}
+	return pairs.join("; ");
 }
 
-// ensuring per role email ensure tests does not collides with each other at all
-async function getCredentialsForRole(role: ClientRoles, testName: string): Promise<UserSignup> {
-	const email = buildEmail(role, testName);
-	const name = `${role} User`;
-	const password = "P@ssw0rd123";
-	const image = await buildTestImageFile();
-
-	return { email, name, password, image };
-}
-
-export async function cleanUserFromDb(role: ClientRoles, testName: string): Promise<void> {
-	const email = buildEmail(role, testName);
-	await ensureUserEmailAvailable(email);
-}
-
-export function createCookieTreatyClient(targetApp: App = app): AppEden {
-	const cookieJar = new Map<string, string>();
-
-	return treaty(targetApp, {
-		headers() {
-			if (cookieJar.size === 0) return {};
-			const cookieHeader = Array.from(cookieJar.entries())
-				.map(([name, value]) => `${name}=${value}`)
-				.join("; ");
-			return { Cookie: cookieHeader };
-		},
-		onResponse(response) {
-			const setCookies = response.headers.getSetCookie?.() ?? [];
-			for (const rawCookie of setCookies) {
-				const [pair, ...attributes] = rawCookie.split(";");
-				if (!pair) continue;
-
-				const eqIndex = pair.indexOf("=");
-				if (eqIndex === -1) continue;
-
-				const name = pair.slice(0, eqIndex).trim();
-				const value = pair.slice(eqIndex + 1).trim();
-
-				const isExpired = attributes.some((attr) => {
-					const lower = attr.trim().toLowerCase();
-					return lower === "max-age=0" || lower.startsWith("expires=thu, 01 jan 1970");
-				});
-
-				if (!value || isExpired) {
-					cookieJar.delete(name);
+export function buildMultipartFormData(fields: Record<string, unknown>): FormData {
+	const formData = new FormData();
+	for (const [key, value] of Object.entries(fields)) {
+		if (value === undefined || value === null) continue;
+		if (Array.isArray(value)) {
+			for (const item of value) {
+				if (item instanceof File || item instanceof Blob) {
+					formData.append(key, item);
 				} else {
-					cookieJar.set(name, value);
+					formData.append(key, String(item));
 				}
 			}
-		},
-	});
+		} else if (value instanceof File || value instanceof Blob) {
+			formData.append(key, value);
+		} else if (value instanceof Date) {
+			formData.append(key, value.toISOString());
+		} else {
+			formData.append(key, String(value));
+		}
+	}
+	return formData;
 }
 
-async function getUserClient(role: ClientRoles, testName: string): Promise<AppEden> {
-	if (role === "normal") {
-		return nonLoggedClient;
+export async function createTestActor(
+	role: PossibleAuthRole,
+	uniqueTag: string,
+): Promise<TestActor> {
+	const suffix = crypto.randomUUID().replace(/-/g, "").slice(0, 8);
+	const email = `${uniqueTag}.${role}.${suffix}@townspark.test`;
+	const name = `${role} ${uniqueTag}`;
+	const password = "TestPassword123!";
+	const image = await buildTestImageFile();
+
+	await ensureUserEmailAvailable(email);
+
+	const signupBody: SignupBody = { email, name, password, image };
+	const signupReq = buildMultiPartRequest("/auth/signup", signupBody);
+	const signupRes = await app.handle(signupReq);
+
+	if (signupRes.status !== 200) {
+		const errText = await signupRes.text();
+		throw new Error(`Failed to signup test actor (${email}): ${signupRes.status} ${errText}`);
 	}
 
-	const credentials = await getCredentialsForRole(role, testName);
+	const cookieHeader = extractCookieHeader(signupRes);
+	const signupData = (await signupRes.json()) as { user: { id: string } };
+	const userId = signupData.user.id;
 
-	await ensureUserEmailAvailable(credentials.email); // ensure the email is available before creating a new user
-	const client = createCookieTreatyClient(); // this creates a new no logged user
-	// we signup and it auto puts headers which makes it a logged user
-	const { error } = await client.auth.signup.post(credentials);
-
-	if (error) {
-		throw new Error(`Failed to signup user: ${error.value}`);
+	if (role !== "citizen") {
+		await db.update(user).set({ role }).where(eq(user.id, userId));
 	}
 
-	if (role === "admin") {
-		await promoteToAdmin(credentials.email);
-	}
-
-	return client;
-}
-
-async function promoteToAdmin(email: string): Promise<void> {
-	const condition = eq(user.email, email);
-	const newRole: PossibleAuthRole = "admin";
-	await db.update(user).set({ role: newRole }).where(condition);
-}
-
-export async function getClients(testName: string): Promise<Clients> {
-	return {
-		normal: nonLoggedClient,
-		user: await getUserClient("user", testName),
-		admin: await getUserClient("admin", testName),
-		secondary: await getUserClient("secondary", testName),
+	const request = (path: string, init: RequestInit = {}) => {
+		const headers = new Headers(init.headers);
+		if (cookieHeader) {
+			headers.set("Cookie", cookieHeader);
+		}
+		return app.handle(new Request(`http://localhost${path}`, { ...init, headers }));
 	};
+
+	const json = async <T = unknown>(
+		path: string,
+		method: "GET" | "POST" | "PATCH" | "DELETE",
+		body?: unknown,
+	): Promise<{ status: number; data: T }> => {
+		const headers: Record<string, string> = {};
+		let serializedBody: string | undefined;
+		if (body !== undefined) {
+			headers["Content-Type"] = "application/json";
+			serializedBody = JSON.stringify(body);
+		}
+		const res = await request(path, { method, headers, body: serializedBody });
+		const data = (await res.json()) as T;
+		return { status: res.status, data };
+	};
+
+	const multipart = async <T = unknown>(
+		path: string,
+		method: "POST" | "PATCH",
+		fields: Record<string, unknown>,
+	): Promise<{ status: number; data: T }> => {
+		const formData = buildMultipartFormData(fields);
+		const res = await request(path, { method, body: formData });
+		const data = (await res.json()) as T;
+		return { status: res.status, data };
+	};
+
+	return {
+		userId,
+		email,
+		name,
+		role,
+		cookieHeader,
+		request,
+		json,
+		multipart,
+	};
+}
+
+export async function guestJson<T = unknown>(
+	path: string,
+	method: "GET" | "POST" | "PATCH" | "DELETE" = "GET",
+	body?: unknown,
+): Promise<{ status: number; data: T }> {
+	const headers: Record<string, string> = {};
+	let serializedBody: string | undefined;
+	if (body !== undefined) {
+		headers["Content-Type"] = "application/json";
+		serializedBody = JSON.stringify(body);
+	}
+	const res = await app.handle(
+		new Request(`http://localhost${path}`, { method, headers, body: serializedBody }),
+	);
+	const data = (await res.json()) as T;
+	return { status: res.status, data };
 }

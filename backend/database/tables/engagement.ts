@@ -1,6 +1,5 @@
-import { sql } from "drizzle-orm";
 import {
-	type AnyPgColumn,
+	type AnyTableColumn,
 	boolean,
 	check,
 	index,
@@ -11,7 +10,8 @@ import {
 	timestamp,
 	uuid,
 	varchar,
-} from "drizzle-orm/pg-core";
+} from "@database/core";
+import { sql } from "drizzle-orm";
 
 import { user } from "./auth";
 import { notificationTypeEnum } from "./enums";
@@ -33,7 +33,7 @@ export const issueLikes = pgTable(
 	},
 	(table) => [
 		primaryKey({ columns: [table.issueId, table.userId] }),
-		index("idx_issue_likes_user").on(table.userId, sql`${table.createdAt} DESC`),
+		index("idx_issue_likes_user").on(table.userId, table.createdAt),
 	],
 );
 
@@ -47,7 +47,7 @@ export const issueComments = pgTable(
 		authorId: text("author_id")
 			.notNull()
 			.references(() => user.id, { onDelete: "restrict" }),
-		parentCommentId: uuid("parent_comment_id").references((): AnyPgColumn => issueComments.id, {
+		parentCommentId: uuid("parent_comment_id").references((): AnyTableColumn => issueComments.id, {
 			onDelete: "cascade",
 		}),
 		body: text("body").notNull(),
@@ -58,10 +58,10 @@ export const issueComments = pgTable(
 	},
 	(table) => [
 		index("idx_issue_comments_issue_active")
-			.on(table.issueId, sql`${table.createdAt} ASC`)
+			.on(table.issueId, table.createdAt)
 			.where(sql`${table.deletedAt} IS NULL`),
-		index("idx_issue_comments_author").on(table.authorId, sql`${table.createdAt} DESC`),
-		check("chk_issue_comments_body_non_empty", sql`char_length(trim(${table.body})) > 0`),
+		index("idx_issue_comments_author").on(table.authorId, table.createdAt),
+		check("chk_issue_comments_body_non_empty", sql`length(trim(${table.body})) > 0`),
 		check("chk_issue_comments_helpful_non_neg", sql`${table.helpfulCount} >= 0`),
 	],
 );
@@ -107,11 +107,8 @@ export const notifications = pgTable(
 	},
 	(table) => [
 		index("idx_notifications_recipient_unread")
-			.on(table.recipientId, sql`${table.createdAt} DESC`)
+			.on(table.recipientId, table.createdAt)
 			.where(sql`${table.readAt} IS NULL`),
-		index("idx_notifications_recipient_all").on(
-			table.recipientId,
-			sql`${table.createdAt} DESC`,
-		),
+		index("idx_notifications_recipient_all").on(table.recipientId, table.createdAt),
 	],
 );

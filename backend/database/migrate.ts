@@ -31,7 +31,7 @@ function findMigrationsFolder(migrationFolder: string): string {
 	const dialect = "sqlite";
 	// Check if the root folder itself exists
 	if (!existsSync(migrationFolder)) {
-		throw new Error(`Migrations root folder not found at: "${path.resolve(migrationFolder)}"`);
+		throw new Error(`Migrations root folder not found at: "${migrationFolder}"`);
 	}
 
 	// Check if the root folder is directly a valid migrations folder

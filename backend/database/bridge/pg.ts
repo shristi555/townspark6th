@@ -4,15 +4,33 @@ import { type SQL, ilike, sql } from "drizzle-orm";
 import {
 	type AnyPgColumn,
 	type PgTableWithColumns,
+	bigint,
 	boolean,
 	customType,
+	geometry as pgGeometry,
 	integer,
 	PgColumn,
 	PgDatabase,
 	text,
 	timestamp,
 	uuid,
+	varchar,
 } from "drizzle-orm/pg-core";
+
+import {
+	type GeoJsonMultiPolygon,
+	multiPolygonToEwkt,
+	parsePostgisMultiPolygon,
+} from "@database/bridge/geo_utils";
+
+export type AnyTableColumn = AnyPgColumn;
+export {
+	type GeoJsonMultiPolygon,
+	type GeoJsonPosition,
+	boundingBoxDelta,
+	haversineDistanceMeters,
+	pointInMultiPolygon,
+} from "@database/bridge/geo_utils";
 
 // if this core file is in use then it is auto false
 export const isSqlite = false;
@@ -121,9 +139,44 @@ export const tstzRangeSql = {
 	},
 };
 
+export function pointGeometry(name: string) {
+	return pgGeometry(name, { type: "point", mode: "xy", srid: 4326 });
+}
+
+export const multiPolygonGeometry = customType<{
+	data: GeoJsonMultiPolygon;
+	driverData: string;
+}>({
+	dataType: () => "geometry(MultiPolygon, 4326)",
+	toDriver: (val) => multiPolygonToEwkt(val, 4326),
+	fromDriver: (val) => parsePostgisMultiPolygon(val),
+});
+
+export const tsvector = customType<{ data: string }>({
+	dataType: () => "tsvector",
+});
+
+export function ticketNumberColumn(name: string) {
+	return bigint(name, { mode: "number" }).generatedByDefaultAsIdentity({ startWith: 1001 }).notNull();
+}
+
+export function ticketCodeColumn(name: string) {
+	return varchar(name, { length: 20 })
+		.generatedAlwaysAs((): SQL => sql`'TS-' || CAST(ticket_number AS TEXT)`)
+		.notNull();
+}
+
+export function coalesceUuidSql(column: AnyPgColumn): SQL {
+	return sql`COALESCE(${column}, '00000000-0000-0000-0000-000000000000'::uuid)`;
+}
+
 export const geometrySql = {
 	withinMeters: (column: AnyPgColumn, [lon, lat]: Coordinates, radiusMeters: number): SQL =>
 		sql`ST_DWithin(${column}::geography, ST_SetSRID(ST_MakePoint(${lon}, ${lat}), 4326)::geography, ${radiusMeters})`,
+	distanceMeters: (column: AnyPgColumn, [lon, lat]: Coordinates): SQL<number> =>
+		sql<number>`ST_Distance(${column}::geography, ST_SetSRID(ST_MakePoint(${lon}, ${lat}), 4326)::geography)`,
+	coversPoint: (column: AnyPgColumn, [lon, lat]: Coordinates): SQL =>
+		sql`ST_Covers(${column}, ST_SetSRID(ST_MakePoint(${lon}, ${lat}), 4326))`,
 };
 
 export const csvSql = {

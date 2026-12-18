@@ -1,4 +1,3 @@
-import { sql } from "drizzle-orm";
 import {
 	boolean,
 	index,
@@ -8,7 +7,8 @@ import {
 	uniqueIndex,
 	uuid,
 	varchar,
-} from "drizzle-orm/pg-core";
+} from "@database/core";
+import { sql } from "drizzle-orm";
 
 import { user } from "./auth";
 import { issueCategories } from "./categories";
@@ -67,11 +67,11 @@ export const officerJurisdictions = pgTable(
 		index("idx_officer_jurisdictions_scope")
 			.on(table.municipalityId, table.wardId, table.categoryId)
 			.where(sql`${table.isActive} = TRUE`),
-		uniqueIndex("uq_officer_jurisdictions_scope").on(
+		index("idx_officer_jurisdictions_user_scope").on(
 			table.userId,
 			table.municipalityId,
-			sql`COALESCE(${table.wardId}, '00000000-0000-0000-0000-000000000000'::uuid)`,
-			sql`COALESCE(${table.categoryId}, '00000000-0000-0000-0000-000000000000'::uuid)`,
+			table.wardId,
+			table.categoryId,
 		),
 	],
 );

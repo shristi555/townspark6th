@@ -28,6 +28,14 @@ export type AnonymousDomainTag = (typeof anonymousDomainTags)[number];
 export const isAnonymousDomainTag = (tag: string): tag is AnonymousDomainTag =>
 	(anonymousDomainTags as readonly string[]).includes(tag);
 
+export type UploadedImageMeta = {
+	storageKey: string;
+	fileUrl: string;
+	byteLength: number;
+	mimeType: "image/webp";
+	originalFilename: string;
+};
+
 /**
  * Base generic storage service.
  * @template TSaveActor - Who initiates `saveFile` (`AppUser` for logged-in, `AnonymousDomainTag` for public/signup)
@@ -46,23 +54,36 @@ export abstract class ImageStorageService<TSaveActor> {
 	protected abstract authorizeDelete(storageKey: string, user: AuthUser): void;
 
 	/**
-	 * Validates, optimizes to WebP, and uploads a single image to S3.
+	 * Validates, optimizes to WebP, and uploads a single image to S3, returning key & stored metadata.
 	 */
-	async saveFile(file: File, actor: TSaveActor, dir?: string): Promise<string> {
+	async saveFileWithMeta(
+		file: File,
+		actor: TSaveActor,
+		dir?: string,
+	): Promise<UploadedImageMeta> {
 		this.validateFileConstraints(file);
 		const ownerTag = this.resolveSaveOwnerTag(actor);
 		const storageKey = this.buildStorageKey(ownerTag, dir);
 
-		await this.optimizeAndWrite(storageKey, file);
-		return storageKey;
+		const byteLength = await this.optimizeAndWrite(storageKey, file);
+		return {
+			storageKey,
+			fileUrl: `/media/public/${storageKey}`,
+			byteLength,
+			mimeType: "image/webp",
+			originalFilename: file.name || path.posix.basename(storageKey),
+		};
 	}
 
 	/**
-	 * Validates and uploads multiple images concurrently.
+	 * Validates and uploads multiple images concurrently, returning keys & stored metadata.
 	 */
-	async saveAllFiles(files: File[], actor: TSaveActor, dir?: string): Promise<string[]> {
+	async saveAllFilesWithMeta(
+		files: File[],
+		actor: TSaveActor,
+		dir?: string,
+	): Promise<UploadedImageMeta[]> {
 		if (!files.length) return [];
-		// Fail-fast: validate actor and all file sizes before spinning up sharp/S3 promises
 		const ownerTag = this.resolveSaveOwnerTag(actor);
 		for (const file of files) {
 			this.validateFileConstraints(file);
@@ -71,10 +92,32 @@ export abstract class ImageStorageService<TSaveActor> {
 		return Promise.all(
 			files.map(async (file) => {
 				const storageKey = this.buildStorageKey(ownerTag, dir);
-				await this.optimizeAndWrite(storageKey, file);
-				return storageKey;
+				const byteLength = await this.optimizeAndWrite(storageKey, file);
+				return {
+					storageKey,
+					fileUrl: `/media/public/${storageKey}`,
+					byteLength,
+					mimeType: "image/webp",
+					originalFilename: file.name || path.posix.basename(storageKey),
+				};
 			}),
 		);
+	}
+
+	/**
+	 * Validates, optimizes to WebP, and uploads a single image to S3.
+	 */
+	async saveFile(file: File, actor: TSaveActor, dir?: string): Promise<string> {
+		const { storageKey } = await this.saveFileWithMeta(file, actor, dir);
+		return storageKey;
+	}
+
+	/**
+	 * Validates and uploads multiple images concurrently.
+	 */
+	async saveAllFiles(files: File[], actor: TSaveActor, dir?: string): Promise<string[]> {
+		const results = await this.saveAllFilesWithMeta(files, actor, dir);
+		return results.map((r) => r.storageKey);
 	}
 
 	/**
@@ -130,7 +173,7 @@ export abstract class ImageStorageService<TSaveActor> {
 		}
 	}
 
-	protected async optimizeAndWrite(storageKey: string, file: File): Promise<void> {
+	protected async optimizeAndWrite(storageKey: string, file: File): Promise<number> {
 		const input = await file.bytes();
 
 		try {
@@ -152,6 +195,8 @@ export abstract class ImageStorageService<TSaveActor> {
 			await this.s3.write(storageKey, optimized, {
 				type: "image/webp",
 			});
+
+			return optimized.byteLength;
 		} catch (error) {
 			if (error instanceof Error) {
 				throw InvalidImageError(file.type, {
@@ -201,6 +246,7 @@ export abstract class LoggedInImageStorageService extends ImageStorageService<Ap
 	}
 
 	protected override authorizeDelete(storageKey: string, user: AuthUser): void {
+		if (user.isAdmin()) return;
 		this.verifyKeyMatchesTag(storageKey, user.id);
 	}
 }

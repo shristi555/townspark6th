@@ -227,6 +227,48 @@ export const fullUserProfileSchema = t.Object(
 	{ description: "Combined authenticated account and Townspark civic profile view" },
 );
 
+export const adminUserListQuerySchema = t.Object(
+	{
+		role: t.Optional(userRoleSchema),
+		isActive: t.Optional(
+			t.Boolean({
+				description: "Filter users by active profile status",
+				examples: [true],
+			}),
+		),
+		searchQuery: t.Optional(
+			t.String({
+				maxLength: 150,
+				description: "Search users by display name or email",
+				examples: ["Aarav"],
+			}),
+		),
+		...paginationRequestProperties,
+	},
+	{ description: "Query parameters for admin user directory listing" },
+);
+
+export const adminUpdateUserBodySchema = t.Object(
+	{
+		role: t.Optional(userRoleSchema),
+		officialTitle: t.Optional(t.Nullable(officialTitleField)),
+		isActive: t.Optional(
+			t.Boolean({
+				description: "Enable or suspend the civic user account",
+			}),
+		),
+	},
+	{ description: "Request body for admin updates to a user's civic role, title, or active status" },
+);
+
+export const adminUserListResponseSchema = t.Object(
+	{
+		data: t.Array(fullUserProfileSchema),
+		...paginationProperties,
+	},
+	{ description: "Paginated list of user accounts and civic profiles for admin management" },
+);
+
 export type Author = Static<typeof authorSchema>;
 export type UserProfile = Static<typeof userProfileSchema>;
 export type UpdateUserProfileBody = Static<typeof updateUserProfileBodySchema>;
@@ -237,3 +279,6 @@ export type UpdateOfficerJurisdictionBody = Static<typeof updateOfficerJurisdict
 export type OfficerJurisdictionQuery = Static<typeof officerJurisdictionQuerySchema>;
 export type OfficerJurisdictionListResponse = Static<typeof officerJurisdictionListResponseSchema>;
 export type FullUserProfile = Static<typeof fullUserProfileSchema>;
+export type AdminUserListQuery = Static<typeof adminUserListQuerySchema>;
+export type AdminUpdateUserBody = Static<typeof adminUpdateUserBodySchema>;
+export type AdminUserListResponse = Static<typeof adminUserListResponseSchema>;

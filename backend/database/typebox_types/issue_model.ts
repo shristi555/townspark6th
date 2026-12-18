@@ -70,6 +70,40 @@ const distanceMeters500mField = t.Number({
 	examples: [140.5],
 });
 
+const multipartLatitudeField = t.Numeric({
+	minimum: -90,
+	maximum: 90,
+	description: "WGS 84 latitude in decimal degrees (-90 to 90)",
+	examples: [27.6766],
+});
+
+const multipartLongitudeField = t.Numeric({
+	minimum: -180,
+	maximum: 180,
+	description: "WGS 84 longitude in decimal degrees (-180 to 180)",
+	examples: [85.3142],
+});
+
+const multipartDistance500mField = t.Numeric({
+	minimum: 0,
+	maximum: 500,
+	description: "Distance in meters from the original issue pin (0–500m for 500m co-reports)",
+	examples: [140.5],
+});
+
+const multipartNonNegIntField = (description: string, defaultValue?: number) =>
+	t.Numeric({
+		minimum: 0,
+		...(defaultValue !== undefined ? { default: defaultValue } : {}),
+		description,
+	});
+
+const multipartBooleanField = (description: string, defaultValue = true) =>
+	t.BooleanString({
+		default: defaultValue,
+		description,
+	});
+
 const ticketCodeField = t.String({
 	maxLength: 20,
 	description: "Human-readable sequential ticket code",
@@ -108,11 +142,14 @@ export const moderationDecisionSchema: TUnionEnum<typeof moderationDecisions> = 
 
 export const issueDraftPublishStatuses = ["draft", "pending"] as const;
 
-export const issueDraftPublishStatusSchema: TUnionEnum<typeof issueDraftPublishStatuses> =
-	t.UnionEnum(issueDraftPublishStatuses, {
+export const issueDraftPublishStatusSchema: TUnionEnum<typeof issueDraftPublishStatuses> = (() => {
+	const schema = t.UnionEnum(issueDraftPublishStatuses, {
 		description: "Allowed reporter-controlled status when saving or publishing a draft issue",
 		examples: ["draft", "pending"],
 	});
+	delete (schema as Record<string, unknown>).default;
+	return schema;
+})();
 
 export const moderationSortFields = [
 	"community_impact",
@@ -258,9 +295,9 @@ export const issueCoReporterItemSchema = t.Object(
 export const confirmCoReportBodySchema = t.Object(
 	{
 		relationType: t.Optional(coReportTypeSchema),
-		pinLatitude: t.Optional(latitudeField),
-		pinLongitude: t.Optional(longitudeField),
-		distanceMeters: t.Optional(distanceMeters500mField),
+		pinLatitude: t.Optional(multipartLatitudeField),
+		pinLongitude: t.Optional(multipartLongitudeField),
+		distanceMeters: t.Optional(multipartDistance500mField),
 		note: t.Optional(
 			t.String({
 				maxLength: 500,
@@ -268,10 +305,7 @@ export const confirmCoReportBodySchema = t.Object(
 			}),
 		),
 		notificationsEnabled: t.Optional(
-			t.Boolean({
-				default: true,
-				description: "Subscribe to status change alerts for this issue",
-			}),
+			multipartBooleanField("Subscribe to status change alerts for this issue", true),
 		),
 		photos: t.Optional(issuePhotoFilesField),
 		capturedAt: t.Optional(
@@ -659,17 +693,13 @@ export const createIssueBodySchema = t.Object(
 		wardId: uuid("Ward identifier (required for published issues)"),
 		title: issueTitleField,
 		description: issueDescriptionField,
-		latitude: latitudeField,
-		longitude: longitudeField,
+		latitude: multipartLatitudeField,
+		longitude: multipartLongitudeField,
 		streetAddress: t.Optional(streetAddressField),
 		landmark: t.Optional(landmarkField),
 		photos: t.Optional(issuePhotoFilesField),
 		primaryPhotoIndex: t.Optional(
-			t.Integer({
-				minimum: 0,
-				default: 0,
-				description: "Zero-based index in photos indicating the primary cover photo",
-			}),
+			multipartNonNegIntField("Zero-based index in photos indicating the primary cover photo", 0),
 		),
 		capturedAt: t.Optional(
 			t.Date({
@@ -699,12 +729,14 @@ export const saveIssueDraftBodySchema = t.Object(
 			maxLength: 1000,
 			description: "Draft issue description",
 		}),
-		latitude: t.Optional(t.Nullable(latitudeField)),
-		longitude: t.Optional(t.Nullable(longitudeField)),
+		latitude: t.Optional(t.Nullable(multipartLatitudeField)),
+		longitude: t.Optional(t.Nullable(multipartLongitudeField)),
 		streetAddress: t.Optional(t.Nullable(streetAddressField)),
 		landmark: t.Optional(t.Nullable(landmarkField)),
 		photos: t.Optional(issuePhotoFilesField),
-		primaryPhotoIndex: t.Optional(t.Integer({ minimum: 0, default: 0 })),
+		primaryPhotoIndex: t.Optional(
+			multipartNonNegIntField("Zero-based index in photos indicating the primary cover photo", 0),
+		),
 		capturedAt: t.Optional(t.Date()),
 	},
 	{ description: "Multipart request body to save an incomplete civic issue as a draft" },
@@ -718,8 +750,8 @@ export const updateIssueBodySchema = t.Object(
 		title: t.Optional(issueTitleField),
 		description: t.Optional(issueDescriptionField),
 		status: t.Optional(issueDraftPublishStatusSchema),
-		latitude: t.Optional(t.Nullable(latitudeField)),
-		longitude: t.Optional(t.Nullable(longitudeField)),
+		latitude: t.Optional(t.Nullable(multipartLatitudeField)),
+		longitude: t.Optional(t.Nullable(multipartLongitudeField)),
 		streetAddress: t.Optional(t.Nullable(streetAddressField)),
 		landmark: t.Optional(t.Nullable(landmarkField)),
 		addPhotos: t.Optional(issuePhotoFilesField),
@@ -732,10 +764,7 @@ export const updateIssueBodySchema = t.Object(
 			uuid("Existing attachment ID to promote as the primary cover photo"),
 		),
 		primaryPhotoIndex: t.Optional(
-			t.Integer({
-				minimum: 0,
-				description: "Zero-based index in addPhotos to mark as the primary cover photo",
-			}),
+			multipartNonNegIntField("Zero-based index in addPhotos to mark as the primary cover photo"),
 		),
 	},
 	{ description: "Multipart request body to edit an issue or publish an existing draft" },
@@ -790,9 +819,12 @@ export const issueQuerySchema = t.Object(
 		categoryId: t.Optional(uuid("Filter issues by category")),
 		status: t.Optional(issueStatusSchema),
 		statuses: t.Optional(
-			t.Array(issueStatusSchema, {
-				description: "Filter issues matching any of the given lifecycle statuses",
-			}),
+			t.Union([
+				t.Array(issueStatusSchema, {
+					description: "Filter issues matching any of the given lifecycle statuses",
+				}),
+				issueStatusSchema,
+			]),
 		),
 		reporterId: t.Optional(
 			t.String({ description: "Filter issues reported by a specific user ID" }),
@@ -851,6 +883,79 @@ export const issueListResponseSchema = t.Object(
 	{ description: "Paginated list of civic issue cards" },
 );
 
+export const coReportedIssueItemSchema = t.Object(
+	{
+		coReport: issueCoReporterSchema,
+		issue: issueCardSchema,
+	},
+	{
+		description:
+			"Co-reported or followed civic issue item for the citizen's My Reports & Requests dashboard",
+	},
+);
+
+export const coReportedIssueListResponseSchema = t.Object(
+	{
+		data: t.Array(coReportedIssueItemSchema),
+		...paginationProperties,
+	},
+	{ description: "Paginated list of issues co-reported or followed by the authenticated user" },
+);
+
+export const myUpdateRequestsQuerySchema = t.Object(
+	{
+		verificationStatus: t.Optional(verificationStatusSchema),
+		...paginationRequestProperties,
+	},
+	{
+		description:
+			"Query parameters for listing progress updates and moderation requests submitted by the authenticated user",
+	},
+);
+
+export const commandTelemetryQuerySchema = t.Object(
+	{
+		municipalityId: t.Optional(uuid("Scope telemetry counters to a specific municipality")),
+		wardId: t.Optional(uuid("Scope telemetry counters to a specific ward")),
+		categoryId: t.Optional(uuid("Scope telemetry counters to a specific issue category")),
+	},
+	{ description: "Query parameters for Admin & Officer Command Dashboard telemetry counters" },
+);
+
+export const commandTelemetryResponseSchema = t.Object(
+	{
+		totalActiveIssues: t.Integer({
+			minimum: 0,
+			description: "Total issues currently in pending, acknowledged, or in_progress status",
+		}),
+		byStatus: t.Object({
+			pending: t.Integer({ minimum: 0 }),
+			acknowledged: t.Integer({ minimum: 0 }),
+			in_progress: t.Integer({ minimum: 0 }),
+			resolved: t.Integer({ minimum: 0 }),
+			rejected: t.Integer({ minimum: 0 }),
+		}),
+		awaitingVerificationCount: t.Integer({
+			minimum: 0,
+			description: "Total pending community update requests awaiting officer review in scope",
+		}),
+		issuesWithPendingRequestsCount: t.Integer({
+			minimum: 0,
+			description: "Count of active issues with at least one unreviewed update request",
+		}),
+		resolvedThisMonthCount: t.Integer({
+			minimum: 0,
+			description: "Count of issues resolved during the current UTC calendar month",
+		}),
+		totalCitizensInvolved: t.Integer({
+			minimum: 0,
+			description:
+				"Sum of (1 + co_reporters_count) across published non-rejected issues in scope",
+		}),
+	},
+	{ description: "Aggregated telemetry counters for the Admin & Officer Command Dashboard" },
+);
+
 export type IssueSortField = Static<typeof issueSortFieldSchema>;
 export type ModerationDecision = Static<typeof moderationDecisionSchema>;
 export type IssueDraftPublishStatus = Static<typeof issueDraftPublishStatusSchema>;
@@ -889,3 +994,8 @@ export type NearbyDuplicateMatch = Static<typeof nearbyDuplicateMatchSchema>;
 export type NearbyDuplicateListResponse = Static<typeof nearbyDuplicateListResponseSchema>;
 export type IssueQuery = Static<typeof issueQuerySchema>;
 export type IssueListResponse = Static<typeof issueListResponseSchema>;
+export type CoReportedIssueItem = Static<typeof coReportedIssueItemSchema>;
+export type CoReportedIssueListResponse = Static<typeof coReportedIssueListResponseSchema>;
+export type MyUpdateRequestsQuery = Static<typeof myUpdateRequestsQuerySchema>;
+export type CommandTelemetryQuery = Static<typeof commandTelemetryQuerySchema>;
+export type CommandTelemetryResponse = Static<typeof commandTelemetryResponseSchema>;

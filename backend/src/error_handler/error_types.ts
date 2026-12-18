@@ -151,6 +151,30 @@ class _UnauthorizedError extends AppError {
 	}
 }
 
+class _ForbiddenError extends AppError {
+	constructor(message = "Forbidden.", context?: AppErrorContext) {
+		super({
+			message,
+			status: 403,
+			code: "FORBIDDEN",
+			probableCause: "Better Auth",
+			context,
+		});
+	}
+}
+
+class _ConflictError extends AppError {
+	constructor(message = "Resource already exists.", context?: AppErrorContext) {
+		super({
+			message,
+			status: 409,
+			code: "CONFLICT",
+			probableCause: "Database",
+			context,
+		});
+	}
+}
+
 export class _BetterAuthError extends AppError {
 	constructor(error: APIError, context?: AppErrorContext) {
 		super({
@@ -182,6 +206,14 @@ export function BadRequestError(message?: string, context?: AppErrorContext): ne
 
 export function UnauthorizedError(message?: string, context?: AppErrorContext): never {
 	throw new _UnauthorizedError(message, context);
+}
+
+export function ForbiddenError(message?: string, context?: AppErrorContext): never {
+	throw new _ForbiddenError(message, context);
+}
+
+export function ConflictError(message?: string, context?: AppErrorContext): never {
+	throw new _ConflictError(message, context);
 }
 
 export function NotFoundError(message?: string, context?: AppErrorContext): never {

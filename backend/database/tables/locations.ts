@@ -1,17 +1,17 @@
-import { sql } from "drizzle-orm";
 import {
 	boolean,
 	char,
 	check,
-	geometry,
 	index,
+	multiPolygonGeometry,
 	numeric,
 	pgTable,
 	smallint,
 	uniqueIndex,
 	uuid,
 	varchar,
-} from "drizzle-orm/pg-core";
+} from "@database/core";
+import { sql } from "drizzle-orm";
 
 import { timeStampColumns } from "./utils";
 
@@ -26,7 +26,7 @@ export const municipalities = pgTable(
 		countryCode: char("country_code", { length: 2 }).notNull().default("NP"),
 		centerLatitude: numeric("center_latitude", { precision: 9, scale: 6 }).notNull(),
 		centerLongitude: numeric("center_longitude", { precision: 9, scale: 6 }).notNull(),
-		boundaryGeog: geometry("boundary_geog", { type: "multipolygon", srid: 4326 }),
+		boundaryGeog: multiPolygonGeometry("boundary_geog"),
 		totalWards: smallint("total_wards").notNull(),
 		isActive: boolean("is_active").notNull().default(true),
 		...timeStampColumns,
@@ -53,7 +53,7 @@ export const wards = pgTable(
 		officeDeskName: varchar("office_desk_name", { length: 160 }),
 		centerLatitude: numeric("center_latitude", { precision: 9, scale: 6 }),
 		centerLongitude: numeric("center_longitude", { precision: 9, scale: 6 }),
-		boundaryGeog: geometry("boundary_geog", { type: "multipolygon", srid: 4326 }),
+		boundaryGeog: multiPolygonGeometry("boundary_geog"),
 		isActive: boolean("is_active").notNull().default(true),
 		...timeStampColumns,
 	},

@@ -1,20 +1,21 @@
-import { type SQL, sql } from "drizzle-orm";
 import {
-	bigint,
 	boolean,
 	check,
-	geometry,
 	index,
 	integer,
 	numeric,
 	pgTable,
+	pointGeometry,
 	smallint,
 	text,
+	ticketCodeColumn,
+	ticketNumberColumn,
 	timestamp,
 	uniqueIndex,
 	uuid,
 	varchar,
-} from "drizzle-orm/pg-core";
+} from "@database/core";
+import { sql } from "drizzle-orm";
 
 import { user } from "./auth";
 import { issueCategories } from "./categories";
@@ -33,12 +34,8 @@ export const issues = pgTable(
 	"issues",
 	{
 		id: uuid("id").primaryKey().defaultRandom(),
-		ticketNumber: bigint("ticket_number", { mode: "number" })
-			.generatedAlwaysAsIdentity()
-			.notNull(),
-		ticketCode: varchar("ticket_code", { length: 20 }).generatedAlwaysAs(
-			(): SQL => sql`'TS-' || ticket_number::text`,
-		),
+		ticketNumber: ticketNumberColumn("ticket_number"),
+		ticketCode: ticketCodeColumn("ticket_code"),
 		reporterId: text("reporter_id")
 			.notNull()
 			.references(() => user.id, { onDelete: "restrict" }),
@@ -54,7 +51,7 @@ export const issues = pgTable(
 		status: issueStatusEnum("status").notNull().default("pending"),
 		latitude: numeric("latitude", { precision: 9, scale: 6 }),
 		longitude: numeric("longitude", { precision: 9, scale: 6 }),
-		locationGeog: geometry("location_geog", { type: "point", mode: "xy", srid: 4326 }),
+		locationGeog: pointGeometry("location_geog"),
 		streetAddress: varchar("street_address", { length: 255 }),
 		landmark: varchar("landmark", { length: 255 }),
 		coReportersCount: integer("co_reporters_count").notNull().default(0),
@@ -80,42 +77,25 @@ export const issues = pgTable(
 			.using("gist", table.locationGeog)
 			.where(sql`${table.status} IN ('pending', 'acknowledged', 'in_progress')`),
 		index("idx_issues_feed_municipality_status")
-			.on(table.municipalityId, table.wardId, table.status, sql`${table.publishedAt} DESC`)
+			.on(table.municipalityId, table.wardId, table.status, table.publishedAt)
 			.where(sql`${table.status} <> 'draft'`),
 		index("idx_issues_category_status")
-			.on(
-				table.municipalityId,
-				table.categoryId,
-				table.status,
-				sql`${table.publishedAt} DESC`,
-			)
+			.on(table.municipalityId, table.categoryId, table.status, table.publishedAt)
 			.where(sql`${table.status} <> 'draft'`),
 		index("idx_issues_pending_verification")
-			.on(
-				table.municipalityId,
-				sql`${table.pendingRequestsCount} DESC`,
-				sql`${table.publishedAt} DESC`,
-			)
+			.on(table.municipalityId, table.pendingRequestsCount, table.publishedAt)
 			.where(
 				sql`${table.pendingRequestsCount} > 0 AND ${table.status} NOT IN ('draft', 'resolved', 'rejected')`,
 			),
 		index("idx_issues_most_supported")
-			.on(
-				table.municipalityId,
-				sql`${table.coReportersCount} DESC`,
-				sql`${table.likesCount} DESC`,
-			)
+			.on(table.municipalityId, table.coReportersCount, table.likesCount)
 			.where(sql`${table.status} <> 'draft'`),
-		index("idx_issues_reporter_status").on(
-			table.reporterId,
-			table.status,
-			sql`${table.createdAt} DESC`,
-		),
+		index("idx_issues_reporter_status").on(table.reporterId, table.status, table.createdAt),
 		index("idx_issues_resolved_month")
-			.on(table.municipalityId, sql`${table.resolvedAt} DESC`)
+			.on(table.municipalityId, table.resolvedAt)
 			.where(sql`${table.status} = 'resolved'`),
 		index("idx_issues_search_gin").using("gin", table.searchVector),
-		check("chk_issues_description_len", sql`char_length(${table.description}) <= 1000`),
+		check("chk_issues_description_len", sql`length(${table.description}) <= 1000`),
 		check(
 			"chk_issues_lat",
 			sql`${table.latitude} IS NULL OR ${table.latitude} BETWEEN -90 AND 90`,
@@ -160,10 +140,10 @@ export const issueCoReporters = pgTable(
 		index("idx_issue_co_reporters_user_type").on(
 			table.userId,
 			table.relationType,
-			sql`${table.createdAt} DESC`,
+			table.createdAt,
 		),
 		index("idx_issue_co_reporters_issue_500m")
-			.on(table.issueId, sql`${table.createdAt} DESC`)
+			.on(table.issueId, table.createdAt)
 			.where(sql`${table.relationType} = 'co_reporter_500m'`),
 		check(
 			"chk_issue_co_reporters_500m",
@@ -197,18 +177,15 @@ export const issueUpdates = pgTable(
 	},
 	(table) => [
 		index("idx_issue_updates_timeline")
-			.on(table.issueId, sql`${table.createdAt} ASC`)
+			.on(table.issueId, table.createdAt)
 			.where(sql`${table.verificationStatus} IN ('auto_approved', 'approved', 'pending')`),
-		index("idx_issue_updates_moderation_queue").on(
-			table.verificationStatus,
-			sql`${table.createdAt} DESC`,
-		),
+		index("idx_issue_updates_moderation_queue").on(table.verificationStatus, table.createdAt),
 		index("idx_issue_updates_pending_by_issue")
-			.on(table.issueId, sql`${table.createdAt} DESC`)
+			.on(table.issueId, table.createdAt)
 			.where(sql`${table.verificationStatus} = 'pending'`),
-		index("idx_issue_updates_author").on(table.authorId, sql`${table.createdAt} DESC`),
+		index("idx_issue_updates_author").on(table.authorId, table.createdAt),
 		index("idx_issue_updates_reviewer")
-			.on(table.reviewedById, sql`${table.reviewedAt} DESC`)
+			.on(table.reviewedById, table.reviewedAt)
 			.where(sql`${table.reviewedById} IS NOT NULL`),
 		check(
 			"chk_issue_updates_rejection_reason",
@@ -258,9 +235,9 @@ export const issueAttachments = pgTable(
 			),
 		index("idx_issue_attachments_issue_gallery").on(
 			table.issueId,
-			sql`${table.isPrimary} DESC`,
-			sql`${table.displayOrder} ASC`,
-			sql`${table.createdAt} ASC`,
+			table.isPrimary,
+			table.displayOrder,
+			table.createdAt,
 		),
 		index("idx_issue_attachments_update")
 			.on(table.issueUpdateId)
@@ -274,7 +251,7 @@ export const issueAttachments = pgTable(
 		),
 		check(
 			"chk_issue_attachments_single_parent",
-			sql`num_nonnulls(${table.coReportId}, ${table.issueUpdateId}) <= 1`,
+			sql`(${table.coReportId} IS NULL OR ${table.issueUpdateId} IS NULL)`,
 		),
 	],
 );

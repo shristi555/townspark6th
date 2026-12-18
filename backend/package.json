@@ -22,7 +22,8 @@
 		"generate": "bun run build:types ",
 		"use:pg": "bun run database/bridge/change-db.ts pg",
 		"use:sqlite": "bun run database/bridge/change-db.ts sqlite",
-		"drizzle:generate": "bun run database/bridge/generate.ts"
+		"drizzle:generate": "bun run database/bridge/generate.ts",
+		"seed": "bun run database/seed.ts"
 	},
 	"dependencies": {
 		"@elysia/cors": "^1.4.3",

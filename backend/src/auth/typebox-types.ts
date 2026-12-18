@@ -1,3 +1,4 @@
+import { userRoleSchema } from "@database/typebox_types/enums";
 import type { Static } from "elysia";
 import { t } from "elysia";
 
@@ -34,8 +35,7 @@ export const authUserSchema = t.Object(
 		email: t.String(),
 		emailVerified: t.Boolean(),
 		image: t.Nullable(t.String({ description: "URL of the user's profile image" })),
-		role: t.String(),
-		isGuide: t.Boolean({ default: false, description: "Whether the user is a guide" }),
+		role: userRoleSchema,
 		createdAt: t.Date(),
 		updatedAt: t.Date(),
 	},

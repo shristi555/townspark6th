@@ -1,4 +1,4 @@
-import { pgEnum } from "drizzle-orm/pg-core";
+import { pgEnum } from "@database/core";
 
 export const userRoleEnum = pgEnum("user_role", [
 	"citizen",

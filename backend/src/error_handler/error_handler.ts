@@ -6,7 +6,7 @@ import Elysia, { type ValidationError, StatusMap } from "elysia";
 
 import { optionalAuthPlugin } from "@/route-macros/auth-macro";
 
-import { AppError, _BetterAuthError } from "./error_types";
+import { AppError, _BetterAuthError, isAppError } from "./error_types";
 import {
 	type BackendErrorFormat,
 	backendErrorFormatSchema,
@@ -50,7 +50,7 @@ export const globalErrorHandler = new Elysia({
 				return cleanErrors;
 			}
 
-			if (code == "APP_ERROR") {
+			if (isAppError(error)) {
 				set.status = error.status; // we are unaware of the status code, so we set it to the status code of the AppError
 				console.table(error.toLogInput());
 				return encodeNormalBackendError(error.message);

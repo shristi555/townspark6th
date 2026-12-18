@@ -8,7 +8,13 @@ import {
 } from "@database/typebox_types/utility_types";
 import { Elysia } from "elysia";
 
-import { type AdminUser, type AuthUser, type GuideUser, OptionalUser } from "@/auth/user_class";
+import {
+	type AdminUser,
+	type AuthUser,
+	type OfficerOrAdminUser,
+	type OfficialStaffUser,
+	OptionalUser,
+} from "@/auth/user_class";
 
 import { authService } from "../auth/service";
 
@@ -18,10 +24,8 @@ async function getRequestUser(request: Request): Promise<OptionalUser> {
 }
 
 async function requireAuthUser(request: Request): Promise<AuthUser> {
-	// Explicit ": OptionalUser" annotation is required by TS2775 for `asserts this`
 	const sessionRes: OptionalUser = await getRequestUser(request);
 
-	// Assertion mutates the type of `sessionRes` in-place to `AuthUser`
 	sessionRes.requireLoggedIn({
 		cause: "Tried to access a protected route without being logged in",
 		operation: "requireAuthSession",
@@ -31,12 +35,10 @@ async function requireAuthUser(request: Request): Promise<AuthUser> {
 		},
 	});
 
-	// `sessionRes` is now strictly typed as `AuthUser`
 	return sessionRes;
 }
 
 async function requireAdminUser(request: Request): Promise<AdminUser> {
-	// Explicit ": AuthUser" annotation required by TS2775
 	const sessionRes: AuthUser = await requireAuthUser(request);
 
 	sessionRes.ensureAdmin({
@@ -52,33 +54,47 @@ async function requireAdminUser(request: Request): Promise<AdminUser> {
 		},
 	});
 
-	// `sessionRes` is now strictly narrowed to `AdminAuthUser`
 	return sessionRes;
 }
 
-async function requireGuideUser(request: Request): Promise<GuideUser> {
-	// Explicit ": AuthUser" annotation required by TS2775
+async function requireOfficerOrAdminUser(request: Request): Promise<OfficerOrAdminUser> {
 	const sessionRes: AuthUser = await requireAuthUser(request);
 
-	sessionRes.ensureGuideUser({
+	sessionRes.ensureOfficerOrAdmin({
 		cause:
-			"Tried to access a guide-only route without having guide privileges, role was just " +
+			"Tried to access an officer/admin route without sufficient privileges, role was " +
 			sessionRes.user.role,
-		operation: "guideOnlyProtection",
+		operation: "officerOrAdminProtection",
 		user: sessionRes.errorContext,
 		meta: {
 			blockedRoute: getRouteLabel(request),
-			requirement: "Guide User",
+			requiredRole: "municipal_officer | admin",
+			actualRole: sessionRes.user.role ?? "none",
 		},
 	});
 
-	// `sessionRes` is now strictly narrowed to `GuideAuthUser`
 	return sessionRes;
 }
 
-/**
- * Fast helper to extract "METHOD /path" without allocating a full URL object
- */
+async function requireOfficialStaffUser(request: Request): Promise<OfficialStaffUser> {
+	const sessionRes: AuthUser = await requireAuthUser(request);
+
+	sessionRes.ensureOfficialStaff({
+		cause:
+			"Tried to access an official staff route without sufficient privileges, role was " +
+			sessionRes.user.role,
+		operation: "officialStaffProtection",
+		user: sessionRes.errorContext,
+		meta: {
+			blockedRoute: getRouteLabel(request),
+			requiredRole: "social_worker | municipal_officer | admin",
+			actualRole: sessionRes.user.role ?? "none",
+		},
+	});
+
+	return sessionRes;
+}
+
 function getRouteLabel(request: Request): string {
 	const rawUrl = request.url;
 	const pathStart = rawUrl.indexOf("/", rawUrl.indexOf("://") + 3);
@@ -93,10 +109,6 @@ function getRouteLabel(request: Request): string {
 	return `${request.method} ${path}`;
 }
 
-/**
- * `.use(authPlugin)` or `.use(onlyLoggedProtection)`
- * Blocks unauthenticated requests and injects strictly-typed `user`, `session`, and `auth` (AuthUser) into context.
- */
 export const authPlugin = new Elysia({ name: "auth-plugin" })
 	.derive({ as: "scoped" }, async ({ request }) => {
 		const auth = await requireAuthUser(request);
@@ -109,13 +121,8 @@ export const authPlugin = new Elysia({ name: "auth-plugin" })
 	.model("deleteResponse", deleteResponseSchema)
 	.model("toggleLikeResponse", toggleLikeResponseSchema);
 
-// Alias so existing imports of `onlyLoggedProtection` work identically
 export const onlyLoggedProtection = authPlugin;
 
-/**
- * `.use(optionalAuthPlugin)`
- * Never blocks. Injects `auth: OptionalUser`, `user?: BetterAuthUserType`, `session?: BetterAuthSessionType`.
- */
 export const optionalAuthPlugin = new Elysia({
 	name: "optional-auth-plugin",
 }).derive({ as: "scoped" }, async ({ request }) => {
@@ -127,11 +134,6 @@ export const optionalAuthPlugin = new Elysia({
 	};
 });
 
-/**
- * `.use(adminOnlyProtection)`
- * Blocks unauthenticated users and non-admins.
- * Injects narrowed `user` (with `role: AdminUserRole`), `session`, and `auth: AdminAuthUser` into context.
- */
 export const adminOnlyProtection = new Elysia({
 	name: "admin-only-protection",
 })
@@ -139,7 +141,7 @@ export const adminOnlyProtection = new Elysia({
 		const auth = await requireAdminUser(request);
 
 		return {
-			user: auth, // Typed as BetterAuthUserType & { role: "admin" }
+			user: auth,
 			session: auth.session,
 		};
 	})
@@ -150,22 +152,32 @@ export const adminOnlyProtection = new Elysia({
 	.model("adminApplicationReviewResponse", adminApplicationReviewResponseSchema)
 	.model("toggleLikeResponse", toggleLikeResponseSchema);
 
-export const guideOnlyProtection = new Elysia({
-	name: "guide-only-protection",
-}).derive({ as: "scoped" }, async ({ request }) => {
-	const auth = await requireGuideUser(request);
+export const officerOrAdminProtection = new Elysia({
+	name: "officer-or-admin-protection",
+})
+	.derive({ as: "scoped" }, async ({ request }) => {
+		const auth = await requireOfficerOrAdminUser(request);
 
-	return {
-		auth,
-		user: auth.user, // Typed as BetterAuthUserType & { isGuide: true }
-		session: auth.session,
-	};
-});
+		return {
+			user: auth,
+			session: auth.session,
+		};
+	})
+	.model("deleteResponse", deleteResponseSchema);
 
-/**
- * `.use(onlyNotLoggedProtection)`
- * Blocks already logged-in users (400). Ideal for `/login` and `/register`.
- */
+export const officialStaffProtection = new Elysia({
+	name: "official-staff-protection",
+})
+	.derive({ as: "scoped" }, async ({ request }) => {
+		const auth = await requireOfficialStaffUser(request);
+
+		return {
+			user: auth,
+			session: auth.session,
+		};
+	})
+	.model("deleteResponse", deleteResponseSchema);
+
 export const onlyNotLoggedProtection = new Elysia({
 	name: "only-not-logged-protection",
 }).onBeforeHandle({ as: "scoped" }, async ({ request }) => {

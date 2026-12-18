@@ -1,11 +1,13 @@
+import { isSqlite } from "@database/core";
 import { db } from "@database/db";
 import * as appSchema from "@database/tables";
-import { authTables } from "@database/tables";
+import { authTables, userProfiles } from "@database/tables";
 import type { Account, Session, User } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { betterAuth } from "better-auth/minimal";
 import { createAccessControl } from "better-auth/plugins/access";
 import { type Path, openAPI } from "better-auth/plugins/open-api";
+import { eq } from "drizzle-orm";
 
 import type { PossibleAuthRole } from "./user_class";
 
@@ -46,15 +48,15 @@ const ac = createAccessControl({});
 const defaultRoleAc = ac.newRole({});
 
 export const betterAuthRoles = {
-	user: defaultRoleAc,
+	citizen: defaultRoleAc,
+	social_worker: defaultRoleAc,
+	municipal_officer: defaultRoleAc,
 	admin: defaultRoleAc,
-	moderator: defaultRoleAc,
-	superadmin: defaultRoleAc,
 };
 
 export const auth = betterAuth({
 	database: drizzleAdapter(db, {
-		provider: "pg",
+		provider: isSqlite ? "sqlite" : "pg",
 		schema: { ...authTables, ...appSchema },
 	}),
 	advanced: {
@@ -79,13 +81,7 @@ export const auth = betterAuth({
 			role: {
 				type: "string",
 				required: true,
-				defaultValue: "user",
-				input: false,
-			},
-			isGuide: {
-				type: "boolean",
-				required: false,
-				defaultValue: false,
+				defaultValue: "citizen",
 				input: false,
 			},
 		},
@@ -104,14 +100,22 @@ export const auth = betterAuth({
 				after: (s) =>
 					(async (session: Session) => {
 						logAuthEvent("Login", session.userId);
+						try {
+							await db
+								.update(userProfiles)
+								.set({ lastLoginAt: new Date() })
+								.where(eq(userProfiles.userId, session.userId));
+						} catch (err) {
+							console.error("[AuthHook:session.create] Failed to update lastLoginAt:", err);
+						}
 					})(s),
 			},
 		},
 		user: {
 			create: {
-				async before(user, context) {
+				async before(user) {
 					const isAdmin = adminEmails.includes(user.email);
-					let role: PossibleAuthRole = "user";
+					let role: PossibleAuthRole = "citizen";
 
 					if (isAdmin) {
 						role = "admin";
@@ -126,7 +130,21 @@ export const auth = betterAuth({
 					};
 				},
 
-				after: (u) => (async (user: User) => {})(u),
+				after: (u) =>
+					(async (createdUser: User) => {
+						try {
+							await db
+								.insert(userProfiles)
+								.values({
+									userId: createdUser.id,
+									themePreference: "system",
+									isActive: true,
+								})
+								.onConflictDoNothing();
+						} catch (err) {
+							console.error("[AuthHook:user.create] Failed to create user_profile:", err);
+						}
+					})(u),
 			},
 		},
 	},
