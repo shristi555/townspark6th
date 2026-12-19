@@ -57,27 +57,39 @@
 	},
 	"json.schemas": [
 		{
-			"fileMatch": ["/crud.config.json"],
+			"fileMatch": [
+				"/crud.config.json"
+			],
 			"url": "./.dev/schemas/crud_service_config.schema.json"
 		},
 		{
-			"fileMatch": ["/applyable.config.json"],
+			"fileMatch": [
+				"/applyable.config.json"
+			],
 			"url": "./.dev/schemas/applyable_service_config.schema.json"
 		},
 		{
-			"fileMatch": ["/admin_provided_likeable.config.json"],
+			"fileMatch": [
+				"/admin_provided_likeable.config.json"
+			],
 			"url": "./.dev/schemas/admin_provided_likeable_service_config.schema.json"
 		},
 		{
-			"fileMatch": ["/admin_provided.config.json"],
+			"fileMatch": [
+				"/admin_provided.config.json"
+			],
 			"url": "./.dev/schemas/admin_provided_service_config.schema.json"
 		},
 		{
-			"fileMatch": ["/likeable.config.json"],
+			"fileMatch": [
+				"/likeable.config.json"
+			],
 			"url": "./.dev/schemas/likeable_service_config.schema.json"
 		},
 		{
-			"fileMatch": ["/db-config.json"],
+			"fileMatch": [
+				"/db-config.json"
+			],
 			"url": "./database/bridge/db-config.schema.json"
 		}
 	]
