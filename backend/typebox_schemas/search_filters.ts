@@ -19,7 +19,7 @@ export type EnumProps = NonEmptyArray<EnumValue> | Readonly<NonEmptyArray<EnumVa
 export interface MakeFilterProperties<TSort extends EnumProps, TFilter extends EnumProps> {
 	itemName: string;
 	searchFields: TUnionEnum<TFilter>;
-	sortFields: TUnionEnum<TSort>;
+	orderByFields: TUnionEnum<TSort>;
 
 	queryExamples?: string[];
 }
@@ -36,7 +36,10 @@ export interface UnionEnumOptions<T extends EnumProps> extends Omit<SchemaOption
 	examples?: T[number][];
 }
 
-export function buildSortFieldEnum<T extends EnumProps>(values: T, options: UnionEnumOptions<T>) {
+export function buildOrderByFieldEnum<T extends EnumProps>(
+	values: T,
+	options: UnionEnumOptions<T>,
+) {
 	const itemName = capitalize(options.itemName);
 	return t.UnionEnum(values, {
 		examples: values,
@@ -71,7 +74,7 @@ export function buildSearchFilterSchema<
 			),
 
 			searchField: optional(Ref(props.searchFields)),
-			orderByField: optional(Ref(props.sortFields)),
+			orderByField: optional(Ref(props.orderByFields)),
 			orderByDirection: optional(Ref(sortDirectionSchema)),
 			timeRange: optional(Ref(tstzRangeSchema)),
 

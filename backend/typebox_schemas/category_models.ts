@@ -1,6 +1,11 @@
 import Elysia, { t } from "elysia";
 
 import {
+	buildOrderByFieldEnum,
+	buildSearchFieldEnum,
+	buildSearchFilterSchema,
+} from "./search_filters";
+import {
 	baseInsertSchemaProperties,
 	baseSelectSchemaProperties,
 	buildUpdateSchema,
@@ -70,6 +75,30 @@ export const issueCategoryDetailsSchema = t.Object(
 
 export type IssueCategoryDetails = Infer<typeof issueCategoryDetailsSchema>;
 
+
+export const issueCategorySearchFields = ["name"] as const;
+export type IssueCategorySearchFields = (typeof issueCategorySearchFields)[number];
+
+export const issueCategoryOrderByFields = ["name", "created_at"] as const;
+export type IssueCategoryOrderByFields = (typeof issueCategoryOrderByFields)[number];
+
+export const issueCategorySearchFieldSchema = buildSearchFieldEnum(issueCategorySearchFields, {
+	itemName: "issueCategory",
+});
+
+export const issueCategoryOrderByFieldSchema = buildOrderByFieldEnum(issueCategoryOrderByFields, {
+	itemName: "issueCategory",
+});
+
+export const issueCategorySearchFilterSchema = buildSearchFilterSchema({
+	itemName: "issueCategory",
+	searchFields: issueCategorySearchFieldSchema,
+	orderByFields: issueCategoryOrderByFieldSchema,
+	queryExamples: ["Plothole", "Streetlight"],
+});
+export type IssueCategorySearchFilter = Infer<typeof issueCategorySearchFilterSchema>;
+export type IssueCategorySearchFilterTSchema = typeof issueCategorySearchFilterSchema;
+
 export const categoryElysiaModels = new Elysia({
 	name: "category-models",
 }).model({
@@ -78,4 +107,8 @@ export const categoryElysiaModels = new Elysia({
 	IssueCategory: issueCategorySchema,
 	IssueCategorySearchResult: issueCategorySearchResultSchema,
 	IssueCategoryDetails: issueCategoryDetailsSchema,
+	// search filters
+	IssueCategorySearchFilter: issueCategorySearchFilterSchema,
+	IssueCategorySearchField: issueCategorySearchFieldSchema,
+	IssueCategoryOrderByField: issueCategoryOrderByFieldSchema,
 });

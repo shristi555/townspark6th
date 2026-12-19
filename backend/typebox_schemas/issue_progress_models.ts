@@ -2,6 +2,11 @@ import Elysia, { t } from "elysia";
 
 import { issueStatusSchema, reviewStatusSchema } from "./enums";
 import {
+	buildOrderByFieldEnum,
+	buildSearchFieldEnum,
+	buildSearchFilterSchema,
+} from "./search_filters";
+import {
 	baseInsertSchemaProperties,
 	baseSelectSchemaProperties,
 	listOfObject,
@@ -52,6 +57,30 @@ export const issueProgressSchema = t.Object(
 );
 export type IssueProgress = Infer<typeof issueProgressSchema>;
 
+
+export const issueProgressSearchFields = ["title", "description"] as const;
+export type IssueProgressSearchFields = (typeof issueProgressSearchFields)[number];
+
+export const issueProgressOrderByFields = ["title", "created_at"] as const;
+export type IssueProgressOrderByFields = (typeof issueProgressOrderByFields)[number];
+
+export const issueProgressSearchFieldSchema = buildSearchFieldEnum(issueProgressSearchFields, {
+	itemName: "issueProgress",
+});
+
+export const issueProgressOrderByFieldSchema = buildOrderByFieldEnum(issueProgressOrderByFields, {
+	itemName: "issueProgress",
+});
+
+export const issueProgressSearchFilterSchema = buildSearchFilterSchema({
+	itemName: "issueProgress",
+	searchFields: issueProgressSearchFieldSchema,
+	orderByFields: issueProgressOrderByFieldSchema,
+	queryExamples: ["repair started"],
+});
+export type IssueProgressSearchFilter = Infer<typeof issueProgressSearchFilterSchema>;
+export type IssueProgressSearchFilterTSchema = typeof issueProgressSearchFilterSchema;
+
 export const issueProgressListSchema = listOfObject(issueProgressSchema);
 
 export const issueProgressElysiaModels = new Elysia({
@@ -60,4 +89,8 @@ export const issueProgressElysiaModels = new Elysia({
 	IssueProgressInsertBody: issueProgressInsertSchema,
 	IssueProgress: issueProgressSchema,
 	IssueProgressList: issueProgressListSchema,
+	// search filters
+	IssueProgressSearchFilter: issueProgressSearchFilterSchema,
+	IssueProgressSearchField: issueProgressSearchFieldSchema,
+	IssueProgressOrderByField: issueProgressOrderByFieldSchema,
 });

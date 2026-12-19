@@ -1,5 +1,10 @@
 import Elysia, { t } from "elysia";
 
+import {
+	buildOrderByFieldEnum,
+	buildSearchFieldEnum,
+	buildSearchFilterSchema,
+} from "./search_filters";
 import type { Infer } from "./utility_types";
 import { baseInsertSchemaProperties, baseSelectSchemaProperties } from "./utility_types/crud_types";
 import { buildUpdateSchema, listOfObject, Ref, withPagination } from "./utility_types/reference_utility";
@@ -69,6 +74,30 @@ export const issueCommentDetailsListSchema = listOfObject(issueCommentDetailsSch
 export const issueCommentSearchResultSchema = withPagination(issueCommentDetailsSchema);
 export type IssueCommentSearchResult = Infer<typeof issueCommentSearchResultSchema>;
 
+
+export const issueCommentSearchFields = ["body"] as const;
+export type IssueCommentSearchFields = (typeof issueCommentSearchFields)[number];
+
+export const issueCommentOrderByFields = ["created_at"] as const;
+export type IssueCommentOrderByFields = (typeof issueCommentOrderByFields)[number];
+
+export const issueCommentSearchFieldSchema = buildSearchFieldEnum(issueCommentSearchFields, {
+	itemName: "issueComment",
+});
+
+export const issueCommentOrderByFieldSchema = buildOrderByFieldEnum(issueCommentOrderByFields, {
+	itemName: "issueComment",
+});
+
+export const issueCommentSearchFilterSchema = buildSearchFilterSchema({
+	itemName: "issueComment",
+	searchFields: issueCommentSearchFieldSchema,
+	orderByFields: issueCommentOrderByFieldSchema,
+	queryExamples: ["potholes"],
+});
+export type IssueCommentSearchFilter = Infer<typeof issueCommentSearchFilterSchema>;
+export type IssueCommentSearchFilterTSchema = typeof issueCommentSearchFilterSchema;
+
 export const issueCommentElysiaModels = new Elysia({
 	name: "issue-comment-models",
 }).model({
@@ -79,4 +108,8 @@ export const issueCommentElysiaModels = new Elysia({
 	IssueCommentDetails: issueCommentDetailsSchema,
 	IssueCommentDetailsList: issueCommentDetailsListSchema,
 	IssueCommentDetailsSearchResult: issueCommentSearchResultSchema,
+	// search filters
+	IssueCommentSearchFilter: issueCommentSearchFilterSchema,
+	IssueCommentSearchField: issueCommentSearchFieldSchema,
+	IssueCommentOrderByField: issueCommentOrderByFieldSchema,
 });

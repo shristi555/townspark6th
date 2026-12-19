@@ -4,6 +4,12 @@ import { issueCategorySchema } from "./category_models";
 import { issueStatusSchema } from "./enums";
 import { issueCommentDetailsListSchema } from "./issue_comment_models";
 import { issueProgressListSchema } from "./issue_progress_models";
+import { municipalitySchema } from "./location_models";
+import {
+	buildOrderByFieldEnum,
+	buildSearchFieldEnum,
+	buildSearchFilterSchema,
+} from "./search_filters";
 import {
 	baseInsertSchemaProperties,
 	baseSelectSchemaProperties,
@@ -22,6 +28,8 @@ import {
 
 const baseIssueSchema = t.Object({
 	categoryId: uuid("identification of category"),
+	municipalityId: uuid("identification of municipality"),
+
 	location: Ref(latLongSchema),
 
 	name: t.String({
@@ -75,6 +83,7 @@ export const issueSchema = t.Object(
 		/// available for just select queries
 		category: Ref(issueCategorySchema),
 		reporter: Ref(userProfileSchema),
+		municipality: Ref(municipalitySchema),
 	},
 	{ $id: "Issue", description: "An issue reported by a citizen" },
 );
@@ -109,6 +118,28 @@ export const issueDetailsSchema = t.Object(
 
 export type IssueDetails = Infer<typeof issueDetailsSchema>;
 
+export const issueSearchFields = ["name", "category", "municipality_name"] as const;
+export type IssueSearchFields = (typeof issueSearchFields)[number];
+
+export const issueOrderByFields = ["name", "category", "municipality_name"] as const;
+export type IssueOrderByFields = (typeof issueOrderByFields)[number];
+
+export const issueSearchFieldSchema = buildSearchFieldEnum(issueSearchFields, {
+	itemName: "issue",
+});
+
+export const issueOrderByFieldSchema = buildOrderByFieldEnum(issueOrderByFields, {
+	itemName: "issue",
+});
+
+export const issueSearchFilterSchema = buildSearchFilterSchema({
+	itemName: "issue",
+	searchFields: issueSearchFieldSchema,
+	orderByFields: issueOrderByFieldSchema,
+});
+export type IssueSearchFilter = Infer<typeof issueSearchFilterSchema>;
+export type IssueSearchFilterTSchema = typeof issueSearchFilterSchema;
+
 export const issueElysiaModels = new Elysia({
 	name: "issue-models",
 }).model({
@@ -118,4 +149,9 @@ export const issueElysiaModels = new Elysia({
 	IssueList: issueListSchema,
 	IssueDetails: issueDetailsSchema,
 	IssueSearchResult: issueSearchResultSchema,
+
+	// search filters
+	IssueSearchFilter: issueSearchFilterSchema,
+	IssueSearchField: issueSearchFieldSchema,
+	IssueOrderByField: issueOrderByFieldSchema,
 });
