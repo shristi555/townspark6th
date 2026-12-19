@@ -26,6 +26,9 @@
 			"@orm/*": [
 				"./orm/*"
 			],
+			"@schemas/*": [
+				"./typebox_schemas/*"
+			],
 			"@email/*": [
 				"./email/*"
 			]
