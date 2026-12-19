@@ -28,7 +28,21 @@ import {
 	verificationStatusEnum,
 } from "./enums";
 import { municipalities, wards } from "./locations";
-import { timeStampColumns, tsvector } from "./utils";
+import { getBaseColumns, timeStampColumns, tsvector } from "./utils";
+
+export const _issues = pgTable("issues", {
+	...getBaseColumns(),
+
+	reporterId: text("reporter_id")
+		.notNull()
+		.references(() => user.id, { onDelete: "restrict" }),
+
+	categoryId: uuid("category_id")
+		.notNull()
+		.references(() => issueCategories.id, { onDelete: "restrict" }),
+
+	// location: 
+});
 
 export const issues = pgTable(
 	"issues",

@@ -123,3 +123,7 @@ swagger_clean.json
 swagger.json
 openapi.json
 swagger_clean.json
+
+
+# generator generates so better to not include in git
+orm

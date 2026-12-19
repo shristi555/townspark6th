@@ -10,7 +10,8 @@
 			"@error": ["./src/error_handler/error_types.ts"],
 			"@database/*": ["./database/*"],
 			"@tables/*": ["./database/tables/*"],
-			"@consts": ["./src/consts/index.ts"]
+			"@consts": ["./src/consts/index.ts"],
+			"@orm/*": ["./orm/*"]
 		}
 	},
 	"include": [
