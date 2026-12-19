@@ -1,29 +1,34 @@
-import { type AnyColumn, ilike } from "@orm/core";
 import { db } from "@orm/client";
+import { type AnyColumn, ilike } from "@orm/core";
 import { geometrySql } from "@orm/geometry-types";
 import type { IssueComment, IssueCommentDetails } from "@schemas/issue_comment_models";
-import type { IssueProgress } from "@schemas/issue_progress_models";
 import {
 	type Issue,
 	type IssueDetails,
 	type IssueInsertBody,
 	type IssueSearchFields,
 	type IssueSearchFilter,
+	issueSearchFilterSchema,
 	type IssueSearchFilterTSchema,
 	type IssueSearchResult,
 	type IssueUpdateBody,
-	issueSearchFilterSchema,
 } from "@schemas/issue_models";
-import type { InferOrderByMap } from "@schemas/search_filters";
+import type { IssueProgress } from "@schemas/issue_progress_models";
 import type { Municipality } from "@schemas/location_models";
-import { and, desc, eq, inArray, ne, sql, type SQL } from "drizzle-orm";
+import type { InferOrderByMap } from "@schemas/search_filters";
+import { user as userTable } from "@tables/auth";
 import { issueCategories } from "@tables/categories";
 import { issueComments, issues, issueUpdates } from "@tables/issues";
 import { municipalities } from "@tables/locations";
-import { user as userTable } from "@tables/auth";
+import { and, desc, eq, inArray, ne, sql, type SQL } from "drizzle-orm";
 
 import type { AppUser, AuthUser } from "@/auth/user_class";
-import { BadRequestError, ForbiddenError, InternalServerError, NotFoundError } from "@/error_handler";
+import {
+	BadRequestError,
+	ForbiddenError,
+	InternalServerError,
+	NotFoundError,
+} from "@/error_handler";
 
 import { BaseService, type SqlQuery } from "../base_service";
 
@@ -283,7 +288,10 @@ class _IssueService extends BaseService<
 			...new Set(rows.map((r) => r.municipalityId).filter((m): m is string => m !== null)),
 		];
 		const municipalityRows = municipalityIds.length
-			? await db.select().from(municipalities).where(inArray(municipalities.id, municipalityIds))
+			? await db
+					.select()
+					.from(municipalities)
+					.where(inArray(municipalities.id, municipalityIds))
 			: [];
 		const municipalityById = new Map<string, Municipality>(
 			municipalityRows.map((m) => [

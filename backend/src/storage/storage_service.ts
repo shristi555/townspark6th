@@ -1,7 +1,6 @@
 import path from "node:path";
 
 import { BadRequestError, UnauthorizedError } from "@error";
-import sharp from "sharp";
 
 import type { AppUser, AuthUser } from "@/auth/user_class";
 import { decryptText, encryptText } from "@/lib/encryption";
@@ -142,56 +141,40 @@ export abstract class ImageStorageService<TSaveActor> {
 		const input = await file.bytes();
 
 		try {
-			const optimized = await sharp(input, { failOn: "error" })
-				.rotate() // Auto-rotates from EXIF and strips metadata
-				.resize({
-					width: 1600,
-					withoutEnlargement: true,
+			/// replaced with native bun image processing to avoid sharp dependencies
+			const optimized = await file
+				.image({
+					autoOrient: true, // Default: true (auto-rotates from EXIF)
+					maxPixels: 4096 * 4096, // Guard against decompression bombs
+				})
+				.resize(1600, undefined, {
 					fit: "inside",
-					fastShrinkOnLoad: true,
+					withoutEnlargement: true,
 				})
-				.webp({
-					quality: 80,
-					effort: 4,
-					smartSubsample: true,
-				})
-				.toBuffer();
-
-			await this.s3.write(storageKey, optimized, {
-				type: "image/webp",
-			});
-		} catch (error) {
-			if (error instanceof Error) {
-				throw BadRequestError(`Failed to optimize and write file: ${error.message}`, {
-					cause: error.message,
-					operation: "optimizeAndWrite",
-					probableCause: "THe uploaded image is not valid or supported.",
-					meta: {
-						storageKey,
-						fileName: file.name,
-						fileSize: file.size,
-						fileType: file.type,
-					},
-				});
-			}
-
-			if (typeof error === "object" && error !== null && "message" in error) {
-				throw BadRequestError(
-					`Failed to optimize and write file: ${(error as { message: string }).message}`,
-					{
-						cause: (error as { message: string }).message,
-						operation: "optimizeAndWrite",
-						meta: {
-							storageKey,
-							fileName: file.name,
-							fileSize: file.size,
-							fileType: file.type,
-						},
-					},
+				.webp({ quality: 80 })
+				.write(
+					this.s3.file(storageKey, {
+						type: "image/webp",
+					}),
 				);
-			}
 
-			throw error;
+			// await this.s3.write(storageKey, optimized, {
+			// 	type: "image/webp",
+			// });
+		} catch (error) {
+			const message = error instanceof Error ? error.message : String(error);
+
+			throw BadRequestError(`Failed to optimize and write file: ${message}`, {
+				cause: message,
+				operation: "optimizeAndWrite",
+				probableCause: "The uploaded image is not valid or supported.",
+				meta: {
+					storageKey,
+					fileName: file.name,
+					fileSize: file.size,
+					fileType: file.type,
+				},
+			});
 		}
 	}
 
