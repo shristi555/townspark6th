@@ -20,10 +20,21 @@ export const userRoleSchema = t.UnionEnum(possibleUserRoles);
 export const issueStatusSchema = t.UnionEnum(possibleIssueStatuses);
 export const reviewStatusSchema = t.UnionEnum(possibleReviewStatuses);
 
+const possibleSortDirections = ["ascending", "descending"] as const;
+export type SortDirection = (typeof possibleSortDirections)[number];
+
+export const sortDirectionSchema = t.UnionEnum(possibleSortDirections, {
+	description: "The direction to sort the results by",
+	default: "descending",
+	$id: "SortDirection",
+	title: "SortDirection",
+});
+
 export const enumElysiaModels = new Elysia({
 	name: "enum-models",
 }).model({
 	UserRole: userRoleSchema,
 	IssueStatus: issueStatusSchema,
 	ReviewStatus: reviewStatusSchema,
+	SortDirection: sortDirectionSchema,
 });
