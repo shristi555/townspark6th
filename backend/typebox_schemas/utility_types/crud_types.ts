@@ -1,5 +1,6 @@
-import { t, type Static } from "elysia";
+import { t } from "elysia";
 
+import type { Infer } from ".";
 import { uuid } from "./utility_models";
 
 export const baseInsertSchemaProperties = {
@@ -7,7 +8,7 @@ export const baseInsertSchemaProperties = {
 	createdAt: t.Never(),
 	updatedAt: t.Never(),
 };
-export type BaseInsertFields = Static<
+export type BaseInsertFields = Infer<
 	ReturnType<typeof t.Object<typeof baseInsertSchemaProperties>>
 >;
 
@@ -21,6 +22,10 @@ export const baseSelectSchemaProperties = {
 	}),
 };
 
-export type BaseSelectFields = Static<
+export type BaseSelectFields = Infer<
 	ReturnType<typeof t.Object<typeof baseSelectSchemaProperties>>
 >;
+
+export const deleteResponseSchema = t.Void();
+
+export type DeleteResponse = Infer<typeof deleteResponseSchema>;
