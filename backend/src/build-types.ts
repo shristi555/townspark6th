@@ -7,12 +7,12 @@ import { build } from "tsdown";
 // Config — edit this section to add/remove type sources
 
 const TYPE_GLOB_PATTERNS = [
-	"database/typebox_types/**/*.ts", // DB / drizzle-typebox types
+	"typebox_schemas/**/*.ts", // DB / drizzle-typebox types
 	"src/auth/typebox-types.ts", // Better-Auth request/response types
 	"src/auth/user_class.ts",
 	"src/error_handler/typebox_types.ts", // AppError / error response types
-	"src/features/**/search_filters.ts",
-	"database/search_filters/search_filter_builder.ts",
+	// "src/features/**/search_filters.ts",
+	// "database/search_filters/search_filter_builder.ts",
 	"src/index.ts", // Elysia treaty client types
 ];
 
@@ -20,7 +20,7 @@ const TYPE_GLOB_PATTERNS = [
 const EXTRA_EXPORTS = ['export type { App } from "./index";'];
 
 /** Packages kept as external imports in .d.mts (installed as frontend devDependencies). */
-const KEEP_EXTERNAL = new Set(["elysia", "@sinclair/typebox", "zod", /^zod\/.*/]);
+const KEEP_EXTERNAL = new Set(["elysia", "@sinclair/typebox", "zod", /^zod\/.*/, "better-auth"]);
 
 const EXTERNAL_PATTERNS = [
 	...[...KEEP_EXTERNAL].map((pkg) => new RegExp(`^${pkg}(?:/|$)`)),

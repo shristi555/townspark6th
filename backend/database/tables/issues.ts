@@ -11,7 +11,6 @@ import {
 	varchar,
 } from "@orm/core";
 import { geometry } from "@orm/geometry-types";
-import { type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 
 import { user } from "./auth";
 import { issueCategories } from "./categories";
@@ -106,7 +105,7 @@ export const issueComments = pgTable(
 		userId: text("user_id")
 			.notNull()
 			.references(() => user.id, { onDelete: "cascade" }),
-		parentId: uuid("parent_id").references((): AnySQLiteColumn => issueComments.id, {
+		parentId: uuid("parent_id").references(() => issueComments.id, {
 			onDelete: "cascade",
 		}),
 		body: text("body").notNull(),

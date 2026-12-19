@@ -1,9 +1,57 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "62b6898e-ea03-473d-985a-60b10376687f",
+  "id": "b0362e66-b0c5-4207-8f4f-9ccfee448521",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
+    "issue_categories": {
+      "name": "issue_categories",
+      "columns": {
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text(100)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "issue_categories_name_unique": {
+          "name": "issue_categories_name_unique",
+          "columns": [
+            "name"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
     "account": {
       "name": "account",
       "columns": {
@@ -51,14 +99,14 @@
         },
         "access_token_expires_at": {
           "name": "access_token_expires_at",
-          "type": "integer",
+          "type": "text",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
         },
         "refresh_token_expires_at": {
           "name": "refresh_token_expires_at",
-          "type": "integer",
+          "type": "text",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
@@ -86,17 +134,19 @@
         },
         "created_at": {
           "name": "created_at",
-          "type": "integer",
+          "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
         },
         "updated_at": {
           "name": "updated_at",
-          "type": "integer",
+          "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
         }
       },
       "indexes": {
@@ -127,6 +177,499 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
+    "issue_comments": {
+      "name": "issue_comments",
+      "columns": {
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "issue_id": {
+          "name": "issue_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "parent_id": {
+          "name": "parent_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "body": {
+          "name": "body",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "idx_issue_comments_issue": {
+          "name": "idx_issue_comments_issue",
+          "columns": [
+            "issue_id",
+            "parent_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "issue_comments_issue_id_issues_id_fk": {
+          "name": "issue_comments_issue_id_issues_id_fk",
+          "tableFrom": "issue_comments",
+          "tableTo": "issues",
+          "columnsFrom": [
+            "issue_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "issue_comments_user_id_user_id_fk": {
+          "name": "issue_comments_user_id_user_id_fk",
+          "tableFrom": "issue_comments",
+          "tableTo": "user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "issue_comments_parent_id_issue_comments_id_fk": {
+          "name": "issue_comments_parent_id_issue_comments_id_fk",
+          "tableFrom": "issue_comments",
+          "tableTo": "issue_comments",
+          "columnsFrom": [
+            "parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "issue_likes": {
+      "name": "issue_likes",
+      "columns": {
+        "issue_id": {
+          "name": "issue_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "issue_likes_issue_id_issues_id_fk": {
+          "name": "issue_likes_issue_id_issues_id_fk",
+          "tableFrom": "issue_likes",
+          "tableTo": "issues",
+          "columnsFrom": [
+            "issue_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "issue_likes_user_id_user_id_fk": {
+          "name": "issue_likes_user_id_user_id_fk",
+          "tableFrom": "issue_likes",
+          "tableTo": "user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "issue_likes_issue_id_user_id_pk": {
+          "columns": [
+            "issue_id",
+            "user_id"
+          ],
+          "name": "issue_likes_issue_id_user_id_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "issue_updates": {
+      "name": "issue_updates",
+      "columns": {
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "issue_id": {
+          "name": "issue_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "author_id": {
+          "name": "author_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "title": {
+          "name": "title",
+          "type": "text(200)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "proof_images": {
+          "name": "proof_images",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "new_status": {
+          "name": "new_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "review": {
+          "name": "review",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'approved'"
+        }
+      },
+      "indexes": {
+        "idx_issue_updates_issue": {
+          "name": "idx_issue_updates_issue",
+          "columns": [
+            "issue_id",
+            "created_at"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "issue_updates_issue_id_issues_id_fk": {
+          "name": "issue_updates_issue_id_issues_id_fk",
+          "tableFrom": "issue_updates",
+          "tableTo": "issues",
+          "columnsFrom": [
+            "issue_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "issue_updates_author_id_user_id_fk": {
+          "name": "issue_updates_author_id_user_id_fk",
+          "tableFrom": "issue_updates",
+          "tableTo": "user",
+          "columnsFrom": [
+            "author_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "issues": {
+      "name": "issues",
+      "columns": {
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "reporter_id": {
+          "name": "reporter_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "category_id": {
+          "name": "category_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text(200)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "images": {
+          "name": "images",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'[]'"
+        },
+        "location": {
+          "name": "location",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'pending'"
+        },
+        "likes_count": {
+          "name": "likes_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "comments_count": {
+          "name": "comments_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        }
+      },
+      "indexes": {
+        "idx_issues_feed": {
+          "name": "idx_issues_feed",
+          "columns": [
+            "created_at"
+          ],
+          "isUnique": false
+        },
+        "idx_issues_category": {
+          "name": "idx_issues_category",
+          "columns": [
+            "category_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "issues_reporter_id_user_id_fk": {
+          "name": "issues_reporter_id_user_id_fk",
+          "tableFrom": "issues",
+          "tableTo": "user",
+          "columnsFrom": [
+            "reporter_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "issues_category_id_issue_categories_id_fk": {
+          "name": "issues_category_id_issue_categories_id_fk",
+          "tableFrom": "issues",
+          "tableTo": "issue_categories",
+          "columnsFrom": [
+            "category_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "municipalities": {
+      "name": "municipalities",
+      "columns": {
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text(150)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "location": {
+          "name": "location",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "municipalities_name_unique": {
+          "name": "municipalities_name_unique",
+          "columns": [
+            "name"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
     "session": {
       "name": "session",
       "columns": {
@@ -153,7 +696,7 @@
         },
         "expires_at": {
           "name": "expires_at",
-          "type": "integer",
+          "type": "text",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
@@ -181,17 +724,19 @@
         },
         "created_at": {
           "name": "created_at",
-          "type": "integer",
+          "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
         },
         "updated_at": {
           "name": "updated_at",
-          "type": "integer",
+          "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
         }
       },
       "indexes": {
@@ -269,17 +814,19 @@
         },
         "created_at": {
           "name": "created_at",
-          "type": "integer",
+          "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
         },
         "updated_at": {
           "name": "updated_at",
-          "type": "integer",
+          "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
         },
         "role": {
           "name": "role",
@@ -287,7 +834,7 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false,
-          "default": "'citizen'"
+          "default": "'user'"
         },
         "banned": {
           "name": "banned",
@@ -305,7 +852,7 @@
         },
         "ban_expires": {
           "name": "ban_expires",
-          "type": "integer",
+          "type": "text",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
@@ -351,24 +898,26 @@
         },
         "expires_at": {
           "name": "expires_at",
-          "type": "integer",
+          "type": "text",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
         },
         "created_at": {
           "name": "created_at",
-          "type": "integer",
+          "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
         },
         "updated_at": {
           "name": "updated_at",
-          "type": "integer",
+          "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
         }
       },
       "indexes": {
@@ -385,1945 +934,25 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "issue_categories": {
-      "name": "issue_categories",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "slug": {
-          "name": "slug",
-          "type": "text(64)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "name": {
-          "name": "name",
-          "type": "text(100)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "short_name": {
-          "name": "short_name",
-          "type": "text(50)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "icon_name": {
-          "name": "icon_name",
-          "type": "text(64)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "display_order": {
-          "name": "display_order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": 0
-        },
-        "is_active": {
-          "name": "is_active",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": true
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "uq_issue_categories_slug": {
-          "name": "uq_issue_categories_slug",
-          "columns": [
-            "slug"
-          ],
-          "isUnique": true
-        },
-        "idx_issue_categories_active_order": {
-          "name": "idx_issue_categories_active_order",
-          "columns": [
-            "is_active",
-            "display_order"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "comment_helpful_votes": {
-      "name": "comment_helpful_votes",
-      "columns": {
-        "comment_id": {
-          "name": "comment_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "idx_comment_helpful_votes_user": {
-          "name": "idx_comment_helpful_votes_user",
-          "columns": [
-            "user_id"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "comment_helpful_votes_comment_id_issue_comments_id_fk": {
-          "name": "comment_helpful_votes_comment_id_issue_comments_id_fk",
-          "tableFrom": "comment_helpful_votes",
-          "tableTo": "issue_comments",
-          "columnsFrom": [
-            "comment_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "comment_helpful_votes_user_id_user_id_fk": {
-          "name": "comment_helpful_votes_user_id_user_id_fk",
-          "tableFrom": "comment_helpful_votes",
-          "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "comment_helpful_votes_comment_id_user_id_pk": {
-          "columns": [
-            "comment_id",
-            "user_id"
-          ],
-          "name": "comment_helpful_votes_comment_id_user_id_pk"
-        }
-      },
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "issue_comments": {
-      "name": "issue_comments",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "issue_id": {
-          "name": "issue_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "author_id": {
-          "name": "author_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "parent_comment_id": {
-          "name": "parent_comment_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "body": {
-          "name": "body",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "is_official_notice": {
-          "name": "is_official_notice",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": false
-        },
-        "helpful_count": {
-          "name": "helpful_count",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": 0
-        },
-        "deleted_at": {
-          "name": "deleted_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "idx_issue_comments_issue_active": {
-          "name": "idx_issue_comments_issue_active",
-          "columns": [
-            "issue_id",
-            "created_at"
-          ],
-          "isUnique": false,
-          "where": "\"issue_comments\".\"deleted_at\" IS NULL"
-        },
-        "idx_issue_comments_author": {
-          "name": "idx_issue_comments_author",
-          "columns": [
-            "author_id",
-            "created_at"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "issue_comments_issue_id_issues_id_fk": {
-          "name": "issue_comments_issue_id_issues_id_fk",
-          "tableFrom": "issue_comments",
-          "tableTo": "issues",
-          "columnsFrom": [
-            "issue_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "issue_comments_author_id_user_id_fk": {
-          "name": "issue_comments_author_id_user_id_fk",
-          "tableFrom": "issue_comments",
-          "tableTo": "user",
-          "columnsFrom": [
-            "author_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "issue_comments_parent_comment_id_issue_comments_id_fk": {
-          "name": "issue_comments_parent_comment_id_issue_comments_id_fk",
-          "tableFrom": "issue_comments",
-          "tableTo": "issue_comments",
-          "columnsFrom": [
-            "parent_comment_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {
-        "chk_issue_comments_body_non_empty": {
-          "name": "chk_issue_comments_body_non_empty",
-          "value": "length(trim(\"issue_comments\".\"body\")) > 0"
-        },
-        "chk_issue_comments_helpful_non_neg": {
-          "name": "chk_issue_comments_helpful_non_neg",
-          "value": "\"issue_comments\".\"helpful_count\" >= 0"
-        }
-      }
-    },
-    "issue_likes": {
-      "name": "issue_likes",
-      "columns": {
-        "issue_id": {
-          "name": "issue_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "idx_issue_likes_user": {
-          "name": "idx_issue_likes_user",
-          "columns": [
-            "user_id",
-            "created_at"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "issue_likes_issue_id_issues_id_fk": {
-          "name": "issue_likes_issue_id_issues_id_fk",
-          "tableFrom": "issue_likes",
-          "tableTo": "issues",
-          "columnsFrom": [
-            "issue_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "issue_likes_user_id_user_id_fk": {
-          "name": "issue_likes_user_id_user_id_fk",
-          "tableFrom": "issue_likes",
-          "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "issue_likes_issue_id_user_id_pk": {
-          "columns": [
-            "issue_id",
-            "user_id"
-          ],
-          "name": "issue_likes_issue_id_user_id_pk"
-        }
-      },
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "notifications": {
-      "name": "notifications",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "recipient_id": {
-          "name": "recipient_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "actor_id": {
-          "name": "actor_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "issue_id": {
-          "name": "issue_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "issue_update_id": {
-          "name": "issue_update_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "notification_type": {
-          "name": "notification_type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "title": {
-          "name": "title",
-          "type": "text(160)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "body": {
-          "name": "body",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "read_at": {
-          "name": "read_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "idx_notifications_recipient_unread": {
-          "name": "idx_notifications_recipient_unread",
-          "columns": [
-            "recipient_id",
-            "created_at"
-          ],
-          "isUnique": false,
-          "where": "\"notifications\".\"read_at\" IS NULL"
-        },
-        "idx_notifications_recipient_all": {
-          "name": "idx_notifications_recipient_all",
-          "columns": [
-            "recipient_id",
-            "created_at"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "notifications_recipient_id_user_id_fk": {
-          "name": "notifications_recipient_id_user_id_fk",
-          "tableFrom": "notifications",
-          "tableTo": "user",
-          "columnsFrom": [
-            "recipient_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "notifications_actor_id_user_id_fk": {
-          "name": "notifications_actor_id_user_id_fk",
-          "tableFrom": "notifications",
-          "tableTo": "user",
-          "columnsFrom": [
-            "actor_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "notifications_issue_id_issues_id_fk": {
-          "name": "notifications_issue_id_issues_id_fk",
-          "tableFrom": "notifications",
-          "tableTo": "issues",
-          "columnsFrom": [
-            "issue_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "notifications_issue_update_id_issue_updates_id_fk": {
-          "name": "notifications_issue_update_id_issue_updates_id_fk",
-          "tableFrom": "notifications",
-          "tableTo": "issue_updates",
-          "columnsFrom": [
-            "issue_update_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "issue_attachments": {
-      "name": "issue_attachments",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "issue_id": {
-          "name": "issue_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "co_report_id": {
-          "name": "co_report_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "issue_update_id": {
-          "name": "issue_update_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "uploader_id": {
-          "name": "uploader_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "storage_key": {
-          "name": "storage_key",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "file_url": {
-          "name": "file_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "original_filename": {
-          "name": "original_filename",
-          "type": "text(255)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "mime_type": {
-          "name": "mime_type",
-          "type": "text(100)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "file_size_bytes": {
-          "name": "file_size_bytes",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "is_primary": {
-          "name": "is_primary",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": false
-        },
-        "display_order": {
-          "name": "display_order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": 0
-        },
-        "captured_at": {
-          "name": "captured_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "uq_issue_attachments_storage_key": {
-          "name": "uq_issue_attachments_storage_key",
-          "columns": [
-            "storage_key"
-          ],
-          "isUnique": true
-        },
-        "uq_issue_attachments_one_primary": {
-          "name": "uq_issue_attachments_one_primary",
-          "columns": [
-            "issue_id"
-          ],
-          "isUnique": true,
-          "where": "\"issue_attachments\".\"is_primary\" = TRUE AND \"issue_attachments\".\"co_report_id\" IS NULL AND \"issue_attachments\".\"issue_update_id\" IS NULL"
-        },
-        "idx_issue_attachments_issue_gallery": {
-          "name": "idx_issue_attachments_issue_gallery",
-          "columns": [
-            "issue_id",
-            "is_primary",
-            "display_order",
-            "created_at"
-          ],
-          "isUnique": false
-        },
-        "idx_issue_attachments_update": {
-          "name": "idx_issue_attachments_update",
-          "columns": [
-            "issue_update_id"
-          ],
-          "isUnique": false,
-          "where": "\"issue_attachments\".\"issue_update_id\" IS NOT NULL"
-        },
-        "idx_issue_attachments_co_report": {
-          "name": "idx_issue_attachments_co_report",
-          "columns": [
-            "co_report_id"
-          ],
-          "isUnique": false,
-          "where": "\"issue_attachments\".\"co_report_id\" IS NOT NULL"
-        }
-      },
-      "foreignKeys": {
-        "issue_attachments_issue_id_issues_id_fk": {
-          "name": "issue_attachments_issue_id_issues_id_fk",
-          "tableFrom": "issue_attachments",
-          "tableTo": "issues",
-          "columnsFrom": [
-            "issue_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "issue_attachments_co_report_id_issue_co_reporters_id_fk": {
-          "name": "issue_attachments_co_report_id_issue_co_reporters_id_fk",
-          "tableFrom": "issue_attachments",
-          "tableTo": "issue_co_reporters",
-          "columnsFrom": [
-            "co_report_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "issue_attachments_issue_update_id_issue_updates_id_fk": {
-          "name": "issue_attachments_issue_update_id_issue_updates_id_fk",
-          "tableFrom": "issue_attachments",
-          "tableTo": "issue_updates",
-          "columnsFrom": [
-            "issue_update_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "issue_attachments_uploader_id_user_id_fk": {
-          "name": "issue_attachments_uploader_id_user_id_fk",
-          "tableFrom": "issue_attachments",
-          "tableTo": "user",
-          "columnsFrom": [
-            "uploader_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {
-        "chk_issue_attachments_file_size": {
-          "name": "chk_issue_attachments_file_size",
-          "value": "\"issue_attachments\".\"file_size_bytes\" > 0 AND \"issue_attachments\".\"file_size_bytes\" <= 10485760"
-        },
-        "chk_issue_attachments_single_parent": {
-          "name": "chk_issue_attachments_single_parent",
-          "value": "(\"issue_attachments\".\"co_report_id\" IS NULL OR \"issue_attachments\".\"issue_update_id\" IS NULL)"
-        }
-      }
-    },
-    "issue_co_reporters": {
-      "name": "issue_co_reporters",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "issue_id": {
-          "name": "issue_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "relation_type": {
-          "name": "relation_type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'co_reporter_500m'"
-        },
-        "pin_latitude": {
-          "name": "pin_latitude",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "pin_longitude": {
-          "name": "pin_longitude",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "distance_meters": {
-          "name": "distance_meters",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "note": {
-          "name": "note",
-          "type": "text(500)",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "notifications_enabled": {
-          "name": "notifications_enabled",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": true
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "uq_issue_co_reporters_issue_user": {
-          "name": "uq_issue_co_reporters_issue_user",
-          "columns": [
-            "issue_id",
-            "user_id"
-          ],
-          "isUnique": true
-        },
-        "idx_issue_co_reporters_user_type": {
-          "name": "idx_issue_co_reporters_user_type",
-          "columns": [
-            "user_id",
-            "relation_type",
-            "created_at"
-          ],
-          "isUnique": false
-        },
-        "idx_issue_co_reporters_issue_500m": {
-          "name": "idx_issue_co_reporters_issue_500m",
-          "columns": [
-            "issue_id",
-            "created_at"
-          ],
-          "isUnique": false,
-          "where": "\"issue_co_reporters\".\"relation_type\" = 'co_reporter_500m'"
-        }
-      },
-      "foreignKeys": {
-        "issue_co_reporters_issue_id_issues_id_fk": {
-          "name": "issue_co_reporters_issue_id_issues_id_fk",
-          "tableFrom": "issue_co_reporters",
-          "tableTo": "issues",
-          "columnsFrom": [
-            "issue_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "issue_co_reporters_user_id_user_id_fk": {
-          "name": "issue_co_reporters_user_id_user_id_fk",
-          "tableFrom": "issue_co_reporters",
-          "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {
-        "chk_issue_co_reporters_500m": {
-          "name": "chk_issue_co_reporters_500m",
-          "value": "\"issue_co_reporters\".\"relation_type\" <> 'co_reporter_500m' OR (\"issue_co_reporters\".\"distance_meters\" IS NOT NULL AND \"issue_co_reporters\".\"distance_meters\" >= 0 AND \"issue_co_reporters\".\"distance_meters\" <= 500)"
-        }
-      }
-    },
-    "issue_updates": {
-      "name": "issue_updates",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "issue_id": {
-          "name": "issue_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "author_id": {
-          "name": "author_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "update_type": {
-          "name": "update_type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "previous_status": {
-          "name": "previous_status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "proposed_status": {
-          "name": "proposed_status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "progress_signal": {
-          "name": "progress_signal",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "note": {
-          "name": "note",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "acting_department": {
-          "name": "acting_department",
-          "type": "text(160)",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "verification_status": {
-          "name": "verification_status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "reviewed_by_id": {
-          "name": "reviewed_by_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "reviewed_at": {
-          "name": "reviewed_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "rejection_reason": {
-          "name": "rejection_reason",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "municipal_note": {
-          "name": "municipal_note",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "idx_issue_updates_timeline": {
-          "name": "idx_issue_updates_timeline",
-          "columns": [
-            "issue_id",
-            "created_at"
-          ],
-          "isUnique": false,
-          "where": "\"issue_updates\".\"verification_status\" IN ('auto_approved', 'approved', 'pending')"
-        },
-        "idx_issue_updates_moderation_queue": {
-          "name": "idx_issue_updates_moderation_queue",
-          "columns": [
-            "verification_status",
-            "created_at"
-          ],
-          "isUnique": false
-        },
-        "idx_issue_updates_pending_by_issue": {
-          "name": "idx_issue_updates_pending_by_issue",
-          "columns": [
-            "issue_id",
-            "created_at"
-          ],
-          "isUnique": false,
-          "where": "\"issue_updates\".\"verification_status\" = 'pending'"
-        },
-        "idx_issue_updates_author": {
-          "name": "idx_issue_updates_author",
-          "columns": [
-            "author_id",
-            "created_at"
-          ],
-          "isUnique": false
-        },
-        "idx_issue_updates_reviewer": {
-          "name": "idx_issue_updates_reviewer",
-          "columns": [
-            "reviewed_by_id",
-            "reviewed_at"
-          ],
-          "isUnique": false,
-          "where": "\"issue_updates\".\"reviewed_by_id\" IS NOT NULL"
-        }
-      },
-      "foreignKeys": {
-        "issue_updates_issue_id_issues_id_fk": {
-          "name": "issue_updates_issue_id_issues_id_fk",
-          "tableFrom": "issue_updates",
-          "tableTo": "issues",
-          "columnsFrom": [
-            "issue_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "issue_updates_author_id_user_id_fk": {
-          "name": "issue_updates_author_id_user_id_fk",
-          "tableFrom": "issue_updates",
-          "tableTo": "user",
-          "columnsFrom": [
-            "author_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "issue_updates_reviewed_by_id_user_id_fk": {
-          "name": "issue_updates_reviewed_by_id_user_id_fk",
-          "tableFrom": "issue_updates",
-          "tableTo": "user",
-          "columnsFrom": [
-            "reviewed_by_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {
-        "chk_issue_updates_rejection_reason": {
-          "name": "chk_issue_updates_rejection_reason",
-          "value": "\"issue_updates\".\"verification_status\" <> 'rejected' OR \"issue_updates\".\"rejection_reason\" IS NOT NULL"
-        },
-        "chk_issue_updates_reviewer": {
-          "name": "chk_issue_updates_reviewer",
-          "value": "\"issue_updates\".\"verification_status\" IN ('auto_approved', 'pending') OR (\"issue_updates\".\"reviewed_by_id\" IS NOT NULL AND \"issue_updates\".\"reviewed_at\" IS NOT NULL)"
-        }
-      }
-    },
-    "issues": {
-      "name": "issues",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "ticket_number": {
-          "name": "ticket_number",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "ticket_code": {
-          "name": "ticket_code",
-          "type": "text(20)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "generated": {
-            "as": "('TS-' || CAST(ticket_number AS TEXT))",
-            "type": "stored"
-          }
-        },
-        "reporter_id": {
-          "name": "reporter_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "category_id": {
-          "name": "category_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "municipality_id": {
-          "name": "municipality_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "ward_id": {
-          "name": "ward_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "title": {
-          "name": "title",
-          "type": "text(160)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "description": {
-          "name": "description",
-          "type": "text(1000)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'pending'"
-        },
-        "latitude": {
-          "name": "latitude",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "longitude": {
-          "name": "longitude",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "location_geog": {
-          "name": "location_geog",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "street_address": {
-          "name": "street_address",
-          "type": "text(255)",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "landmark": {
-          "name": "landmark",
-          "type": "text(255)",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "co_reporters_count": {
-          "name": "co_reporters_count",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": 0
-        },
-        "pending_requests_count": {
-          "name": "pending_requests_count",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": 0
-        },
-        "likes_count": {
-          "name": "likes_count",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": 0
-        },
-        "comments_count": {
-          "name": "comments_count",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": 0
-        },
-        "photos_count": {
-          "name": "photos_count",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": 0
-        },
-        "published_at": {
-          "name": "published_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "acknowledged_at": {
-          "name": "acknowledged_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "in_progress_at": {
-          "name": "in_progress_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "resolved_at": {
-          "name": "resolved_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "closed_at": {
-          "name": "closed_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "search_vector": {
-          "name": "search_vector",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "uq_issues_ticket_number": {
-          "name": "uq_issues_ticket_number",
-          "columns": [
-            "ticket_number"
-          ],
-          "isUnique": true
-        },
-        "uq_issues_ticket_code": {
-          "name": "uq_issues_ticket_code",
-          "columns": [
-            "ticket_code"
-          ],
-          "isUnique": true
-        },
-        "idx_issues_feed_municipality_status": {
-          "name": "idx_issues_feed_municipality_status",
-          "columns": [
-            "municipality_id",
-            "ward_id",
-            "status",
-            "published_at"
-          ],
-          "isUnique": false,
-          "where": "\"issues\".\"status\" <> 'draft'"
-        },
-        "idx_issues_category_status": {
-          "name": "idx_issues_category_status",
-          "columns": [
-            "municipality_id",
-            "category_id",
-            "status",
-            "published_at"
-          ],
-          "isUnique": false,
-          "where": "\"issues\".\"status\" <> 'draft'"
-        },
-        "idx_issues_pending_verification": {
-          "name": "idx_issues_pending_verification",
-          "columns": [
-            "municipality_id",
-            "pending_requests_count",
-            "published_at"
-          ],
-          "isUnique": false,
-          "where": "\"issues\".\"pending_requests_count\" > 0 AND \"issues\".\"status\" NOT IN ('draft', 'resolved', 'rejected')"
-        },
-        "idx_issues_most_supported": {
-          "name": "idx_issues_most_supported",
-          "columns": [
-            "municipality_id",
-            "co_reporters_count",
-            "likes_count"
-          ],
-          "isUnique": false,
-          "where": "\"issues\".\"status\" <> 'draft'"
-        },
-        "idx_issues_reporter_status": {
-          "name": "idx_issues_reporter_status",
-          "columns": [
-            "reporter_id",
-            "status",
-            "created_at"
-          ],
-          "isUnique": false
-        },
-        "idx_issues_resolved_month": {
-          "name": "idx_issues_resolved_month",
-          "columns": [
-            "municipality_id",
-            "resolved_at"
-          ],
-          "isUnique": false,
-          "where": "\"issues\".\"status\" = 'resolved'"
-        }
-      },
-      "foreignKeys": {
-        "issues_reporter_id_user_id_fk": {
-          "name": "issues_reporter_id_user_id_fk",
-          "tableFrom": "issues",
-          "tableTo": "user",
-          "columnsFrom": [
-            "reporter_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "issues_category_id_issue_categories_id_fk": {
-          "name": "issues_category_id_issue_categories_id_fk",
-          "tableFrom": "issues",
-          "tableTo": "issue_categories",
-          "columnsFrom": [
-            "category_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "issues_municipality_id_municipalities_id_fk": {
-          "name": "issues_municipality_id_municipalities_id_fk",
-          "tableFrom": "issues",
-          "tableTo": "municipalities",
-          "columnsFrom": [
-            "municipality_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "issues_ward_id_wards_id_fk": {
-          "name": "issues_ward_id_wards_id_fk",
-          "tableFrom": "issues",
-          "tableTo": "wards",
-          "columnsFrom": [
-            "ward_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {
-        "chk_issues_description_len": {
-          "name": "chk_issues_description_len",
-          "value": "length(\"issues\".\"description\") <= 1000"
-        },
-        "chk_issues_lat": {
-          "name": "chk_issues_lat",
-          "value": "\"issues\".\"latitude\" IS NULL OR \"issues\".\"latitude\" BETWEEN -90 AND 90"
-        },
-        "chk_issues_lng": {
-          "name": "chk_issues_lng",
-          "value": "\"issues\".\"longitude\" IS NULL OR \"issues\".\"longitude\" BETWEEN -180 AND 180"
-        },
-        "chk_issues_counters_non_neg": {
-          "name": "chk_issues_counters_non_neg",
-          "value": "\"issues\".\"co_reporters_count\" >= 0 AND \"issues\".\"pending_requests_count\" >= 0 AND \"issues\".\"likes_count\" >= 0 AND \"issues\".\"comments_count\" >= 0 AND \"issues\".\"photos_count\" >= 0"
-        },
-        "chk_issues_published_metadata": {
-          "name": "chk_issues_published_metadata",
-          "value": "\"issues\".\"status\" = 'draft' OR (\"issues\".\"latitude\" IS NOT NULL AND \"issues\".\"longitude\" IS NOT NULL AND \"issues\".\"location_geog\" IS NOT NULL AND \"issues\".\"ward_id\" IS NOT NULL AND \"issues\".\"published_at\" IS NOT NULL)"
-        }
-      }
-    },
-    "municipalities": {
-      "name": "municipalities",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "slug": {
-          "name": "slug",
-          "type": "text(80)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "name": {
-          "name": "name",
-          "type": "text(150)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "short_name": {
-          "name": "short_name",
-          "type": "text(80)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "region_name": {
-          "name": "region_name",
-          "type": "text(120)",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "country_code": {
-          "name": "country_code",
-          "type": "text(2)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'NP'"
-        },
-        "center_latitude": {
-          "name": "center_latitude",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "center_longitude": {
-          "name": "center_longitude",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "boundary_geog": {
-          "name": "boundary_geog",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "total_wards": {
-          "name": "total_wards",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "is_active": {
-          "name": "is_active",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": true
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "uq_municipalities_slug": {
-          "name": "uq_municipalities_slug",
-          "columns": [
-            "slug"
-          ],
-          "isUnique": true
-        },
-        "idx_municipalities_active": {
-          "name": "idx_municipalities_active",
-          "columns": [
-            "is_active"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {
-        "chk_municipalities_center_lat": {
-          "name": "chk_municipalities_center_lat",
-          "value": "\"municipalities\".\"center_latitude\" BETWEEN -90 AND 90"
-        },
-        "chk_municipalities_center_lng": {
-          "name": "chk_municipalities_center_lng",
-          "value": "\"municipalities\".\"center_longitude\" BETWEEN -180 AND 180"
-        },
-        "chk_municipalities_total_wards": {
-          "name": "chk_municipalities_total_wards",
-          "value": "\"municipalities\".\"total_wards\" > 0"
-        }
-      }
-    },
-    "officer_jurisdictions": {
-      "name": "officer_jurisdictions",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "municipality_id": {
-          "name": "municipality_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "ward_id": {
-          "name": "ward_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "category_id": {
-          "name": "category_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "department_label": {
-          "name": "department_label",
-          "type": "text(160)",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "can_direct_override": {
-          "name": "can_direct_override",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": true
-        },
-        "assigned_by_id": {
-          "name": "assigned_by_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "is_active": {
-          "name": "is_active",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": true
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "idx_officer_jurisdictions_user_active": {
-          "name": "idx_officer_jurisdictions_user_active",
-          "columns": [
-            "user_id",
-            "is_active"
-          ],
-          "isUnique": false
-        },
-        "idx_officer_jurisdictions_scope": {
-          "name": "idx_officer_jurisdictions_scope",
-          "columns": [
-            "municipality_id",
-            "ward_id",
-            "category_id"
-          ],
-          "isUnique": false,
-          "where": "\"officer_jurisdictions\".\"is_active\" = TRUE"
-        },
-        "idx_officer_jurisdictions_user_scope": {
-          "name": "idx_officer_jurisdictions_user_scope",
-          "columns": [
-            "user_id",
-            "municipality_id",
-            "ward_id",
-            "category_id"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "officer_jurisdictions_user_id_user_id_fk": {
-          "name": "officer_jurisdictions_user_id_user_id_fk",
-          "tableFrom": "officer_jurisdictions",
-          "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "officer_jurisdictions_municipality_id_municipalities_id_fk": {
-          "name": "officer_jurisdictions_municipality_id_municipalities_id_fk",
-          "tableFrom": "officer_jurisdictions",
-          "tableTo": "municipalities",
-          "columnsFrom": [
-            "municipality_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "officer_jurisdictions_ward_id_wards_id_fk": {
-          "name": "officer_jurisdictions_ward_id_wards_id_fk",
-          "tableFrom": "officer_jurisdictions",
-          "tableTo": "wards",
-          "columnsFrom": [
-            "ward_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "officer_jurisdictions_category_id_issue_categories_id_fk": {
-          "name": "officer_jurisdictions_category_id_issue_categories_id_fk",
-          "tableFrom": "officer_jurisdictions",
-          "tableTo": "issue_categories",
-          "columnsFrom": [
-            "category_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "officer_jurisdictions_assigned_by_id_user_id_fk": {
-          "name": "officer_jurisdictions_assigned_by_id_user_id_fk",
-          "tableFrom": "officer_jurisdictions",
-          "tableTo": "user",
-          "columnsFrom": [
-            "assigned_by_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "user_profiles": {
-      "name": "user_profiles",
-      "columns": {
-        "user_id": {
-          "name": "user_id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "phone_e164": {
-          "name": "phone_e164",
-          "type": "text(20)",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "official_title": {
-          "name": "official_title",
-          "type": "text(120)",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "home_municipality_id": {
-          "name": "home_municipality_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "home_ward_id": {
-          "name": "home_ward_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "theme_preference": {
-          "name": "theme_preference",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'system'"
-        },
-        "is_active": {
-          "name": "is_active",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": true
-        },
-        "last_login_at": {
-          "name": "last_login_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "uq_user_profiles_phone": {
-          "name": "uq_user_profiles_phone",
-          "columns": [
-            "phone_e164"
-          ],
-          "isUnique": true,
-          "where": "\"user_profiles\".\"phone_e164\" IS NOT NULL"
-        },
-        "idx_user_profiles_home_locality": {
-          "name": "idx_user_profiles_home_locality",
-          "columns": [
-            "home_municipality_id",
-            "home_ward_id"
-          ],
-          "isUnique": false
-        },
-        "idx_user_profiles_active": {
-          "name": "idx_user_profiles_active",
-          "columns": [
-            "is_active"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "user_profiles_user_id_user_id_fk": {
-          "name": "user_profiles_user_id_user_id_fk",
-          "tableFrom": "user_profiles",
-          "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "user_profiles_home_municipality_id_municipalities_id_fk": {
-          "name": "user_profiles_home_municipality_id_municipalities_id_fk",
-          "tableFrom": "user_profiles",
-          "tableTo": "municipalities",
-          "columnsFrom": [
-            "home_municipality_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "user_profiles_home_ward_id_wards_id_fk": {
-          "name": "user_profiles_home_ward_id_wards_id_fk",
-          "tableFrom": "user_profiles",
-          "tableTo": "wards",
-          "columnsFrom": [
-            "home_ward_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
     "wards": {
       "name": "wards",
       "columns": {
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
         "id": {
           "name": "id",
           "type": "text",
@@ -2338,79 +967,28 @@
           "notNull": true,
           "autoincrement": false
         },
-        "ward_number": {
-          "name": "ward_number",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "neighborhood_label": {
-          "name": "neighborhood_label",
-          "type": "text(160)",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "office_desk_name": {
-          "name": "office_desk_name",
-          "type": "text(160)",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "center_latitude": {
-          "name": "center_latitude",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "center_longitude": {
-          "name": "center_longitude",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "boundary_geog": {
-          "name": "boundary_geog",
+        "name": {
+          "name": "name",
           "type": "text",
           "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "is_active": {
-          "name": "is_active",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": true
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
           "notNull": true,
           "autoincrement": false
         },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "integer",
+        "location": {
+          "name": "location",
+          "type": "text",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
         }
       },
       "indexes": {
-        "uq_wards_municipality_number": {
-          "name": "uq_wards_municipality_number",
+        "idx_wards_municipality": {
+          "name": "idx_wards_municipality",
           "columns": [
-            "municipality_id",
-            "ward_number"
+            "municipality_id"
           ],
-          "isUnique": true
+          "isUnique": false
         }
       },
       "foreignKeys": {
@@ -2430,20 +1008,7 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
-      "checkConstraints": {
-        "chk_wards_ward_number": {
-          "name": "chk_wards_ward_number",
-          "value": "\"wards\".\"ward_number\" > 0"
-        },
-        "chk_wards_center_lat": {
-          "name": "chk_wards_center_lat",
-          "value": "\"wards\".\"center_latitude\" IS NULL OR \"wards\".\"center_latitude\" BETWEEN -90 AND 90"
-        },
-        "chk_wards_center_lng": {
-          "name": "chk_wards_center_lng",
-          "value": "\"wards\".\"center_longitude\" IS NULL OR \"wards\".\"center_longitude\" BETWEEN -180 AND 180"
-        }
-      }
+      "checkConstraints": {}
     }
   },
   "views": {},

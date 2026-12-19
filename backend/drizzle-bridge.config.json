@@ -5,6 +5,6 @@
   "migrationsFolder": "./.drizzle_townspark/",
   "schemasFolder": "./database/tables",
   "dbFilePath": "./database/db.ts",
-  "schemaImportPath": "@database/tables",
+  "schemaImportPath": "./database/tables",
   "$schema": "orm/bridge-config.schema.json"
 }
