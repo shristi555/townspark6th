@@ -13,7 +13,7 @@
 	//
 	// new settings
 	//
-	"js/ts.experimental.useTsgo": true,
+	"js/ts.experimental.useTsgo": false,
 	// "js/ts.tsdk.path": "./node_modules/typescript",
 	"js/ts.suggest.paths": true,
 	"js/ts.suggest.autoImports": true,

@@ -1,7 +1,7 @@
-import { isSqlite } from "@database/core";
 import { db } from "@database/db";
 import * as appSchema from "@database/tables";
 import { authTables, userProfiles } from "@database/tables";
+import { isSqlite } from "@orm/core";
 import type { Account, Session, User } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { betterAuth } from "better-auth/minimal";

@@ -1,37 +1,37 @@
-import { cleanIlike } from "@database/core";
 import { db } from "@database/db";
 import {
-	issueCategories,
-	municipalities,
-	officerJurisdictions,
-	user,
-	userProfiles,
-	wards,
+    issueCategories,
+    municipalities,
+    officerJurisdictions,
+    user,
+    userProfiles,
+    wards,
 } from "@database/tables";
 import type { UserRole } from "@database/typebox_types/enums";
 import type {
-	AdminUpdateUserBody,
-	AdminUserListQuery,
-	AdminUserListResponse,
-	CreateOfficerJurisdictionBody,
-	FullUserProfile,
-	OfficerJurisdictionDetail,
-	OfficerJurisdictionListResponse,
-	OfficerJurisdictionQuery,
-	UpdateOfficerJurisdictionBody,
-	UpdateUserProfileBody,
-	UserProfile,
+    AdminUpdateUserBody,
+    AdminUserListQuery,
+    AdminUserListResponse,
+    CreateOfficerJurisdictionBody,
+    FullUserProfile,
+    OfficerJurisdictionDetail,
+    OfficerJurisdictionListResponse,
+    OfficerJurisdictionQuery,
+    UpdateOfficerJurisdictionBody,
+    UpdateUserProfileBody,
+    UserProfile,
 } from "@database/typebox_types/user_model";
 import type { DeleteResponse } from "@database/typebox_types/utility_types";
 import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from "@error";
+import { cleanIlike } from "@orm/core";
 import { and, count, desc, eq, inArray, isNull, ne, or } from "drizzle-orm";
 
 import type { AuthUser } from "@/auth/user_class";
 import { isOfficialStaffRole } from "@/auth/user_class";
 import { serializeCategorySummary } from "@/features/categories/service";
 import {
-	serializeMunicipalitySummary,
-	serializeWardSummary,
+    serializeMunicipalitySummary,
+    serializeWardSummary,
 } from "@/features/locations/service";
 import { buildPaginationMeta, mapAuthor, normalizePagination } from "@/features/shared/query_utils";
 

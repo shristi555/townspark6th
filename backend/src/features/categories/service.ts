@@ -1,16 +1,16 @@
-import { cleanIlike } from "@database/core";
 import { db } from "@database/db";
 import { issueCategories, issues } from "@database/tables";
 import type {
-	CreateIssueCategoryBody,
-	IssueCategory,
-	IssueCategoryListResponse,
-	IssueCategoryQuery,
-	IssueCategorySummary,
-	UpdateIssueCategoryBody,
+    CreateIssueCategoryBody,
+    IssueCategory,
+    IssueCategoryListResponse,
+    IssueCategoryQuery,
+    IssueCategorySummary,
+    UpdateIssueCategoryBody,
 } from "@database/typebox_types/category_model";
 import type { DeleteResponse } from "@database/typebox_types/utility_types";
 import { ConflictError, NotFoundError } from "@error";
+import { cleanIlike } from "@orm/core";
 import { and, asc, count, eq, ne, or } from "drizzle-orm";
 
 import { buildPaginationMeta, isUuid, normalizePagination } from "@/features/shared/query_utils";

@@ -1,41 +1,41 @@
-import {
-	cleanIlike,
-	geometrySql,
-	haversineDistanceMeters,
-	isPg,
-	pointInMultiPolygon,
-} from "@database/core";
 import { db } from "@database/db";
 import { issues, municipalities, wards } from "@database/tables";
 import type {
-	CreateMunicipalityBody,
-	CreateWardBody,
-	Municipality,
-	MunicipalityListResponse,
-	MunicipalityQuery,
-	MunicipalitySummary,
-	MunicipalityWithWards,
-	ResolvedLocationResponse,
-	ResolveLocationQuery,
-	UpdateMunicipalityBody,
-	UpdateWardBody,
-	Ward,
-	WardDetail,
-	WardListResponse,
-	WardQuery,
-	WardSummary,
+    CreateMunicipalityBody,
+    CreateWardBody,
+    Municipality,
+    MunicipalityListResponse,
+    MunicipalityQuery,
+    MunicipalitySummary,
+    MunicipalityWithWards,
+    ResolvedLocationResponse,
+    ResolveLocationQuery,
+    UpdateMunicipalityBody,
+    UpdateWardBody,
+    Ward,
+    WardDetail,
+    WardListResponse,
+    WardQuery,
+    WardSummary,
 } from "@database/typebox_types/location_model";
 import type { DeleteResponse } from "@database/typebox_types/utility_types";
 import { ConflictError, NotFoundError } from "@error";
+import {
+    cleanIlike,
+    geometrySql,
+    haversineDistanceMeters,
+    isPg,
+    pointInMultiPolygon,
+} from "@orm/core";
 import { and, asc, count, eq, isNotNull, ne, or } from "drizzle-orm";
 
 import {
-	buildPaginationMeta,
-	isUuid,
-	normalizePagination,
-	toFixedCoord,
-	toNullableNumber,
-	toRequiredNumber,
+    buildPaginationMeta,
+    isUuid,
+    normalizePagination,
+    toFixedCoord,
+    toNullableNumber,
+    toRequiredNumber,
 } from "@/features/shared/query_utils";
 
 const MAX_CENTROID_FALLBACK_METERS = 35_000;
