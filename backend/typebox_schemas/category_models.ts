@@ -1,6 +1,13 @@
-import { t, type Static } from "elysia";
+import { t } from "elysia";
 
-import { buildUpdateSchema, baseInsertSchemaProperties, baseSelectSchemaProperties } from "./utility_types";
+import {
+	baseInsertSchemaProperties,
+	baseSelectSchemaProperties,
+	buildUpdateSchema,
+	numericValue,
+	withPagination,
+	type Infer,
+} from "./utility_types";
 
 const baseCategorySchema = t.Object({
 	name: t.String({
@@ -20,16 +27,42 @@ export const issueCategoryInsertSchema = t.Object(
 		description: "The payload to give when creating a new issue category",
 	},
 );
-export type IssueCategoryInsertBody = Static<typeof issueCategoryInsertSchema>;
+export type IssueCategoryInsertBody = Infer<typeof issueCategoryInsertSchema>;
 
 export const issueCategoryUpdateSchema = buildUpdateSchema(issueCategoryInsertSchema);
-export type IssueCategoryUpdateBody = Static<typeof issueCategoryUpdateSchema>;
+export type IssueCategoryUpdateBody = Infer<typeof issueCategoryUpdateSchema>;
 
-export const issueCategorySelectSchema = t.Object(
+export const issueCategorySchema = t.Object(
 	{
 		...baseSelectSchemaProperties,
 		...baseCategorySchema.properties,
 	},
 	{ $id: "IssueCategory", description: "An issue category" },
 );
-export type IssueCategory = Static<typeof issueCategorySelectSchema>;
+export type IssueCategory = Infer<typeof issueCategorySchema>;
+
+export const issueCategorySearchResultSchema = withPagination(issueCategorySchema);
+export type IssueCategorySearchResult = Infer<typeof issueCategorySearchResultSchema>;
+
+export const issueCategoryDetailsSchema = t.Object({
+	...issueCategorySchema.properties,
+
+	totalIssues: numericValue({
+		description: "The total number of issues belonging to this category",
+	}),
+
+	solvedIssues: numericValue({
+		description: "The total number of issues belonging to this category that have been solved",
+	}),
+
+	pendingIssues: numericValue({
+		description: "The total number of issues belonging to this category that are pending",
+	}),
+
+	totalMunicipalities: numericValue({
+		description:
+			"The total number of municipalities that have issues belonging to this category",
+	}),
+});
+
+export type IssueCategoryDetails = Infer<typeof issueCategoryDetailsSchema>;
