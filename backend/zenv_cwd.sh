@@ -18,7 +18,8 @@ alias_list=(
   "setup_garage.sh"
   "test.sh"
   "commit"
-  "clean.sh"
+  "clean.sh",
+  "run_s3.sh"
 )
 
 for alias_name in "${alias_list[@]}"; do
@@ -29,6 +30,7 @@ done
 alias ./run.sh="$ZENV_SCRIPT_DIR/run.sh"
 alias ./setup_garage.sh="$ZENV_SCRIPT_DIR/setup_garage.sh"
 alias ./test.sh="$ZENV_SCRIPT_DIR/test.sh"
+alias ./run_s3.sh="$ZENV_SCRIPT_DIR/run_s3.sh"
 
 alias ./commit="$ZENV_SCRIPT_DIR/commit"
 alias ./clean.sh="$ZENV_SCRIPT_DIR/clean.sh"

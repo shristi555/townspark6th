@@ -16,15 +16,11 @@
 		"use:pg": "bun run --filter @townspark/backend use:pg",
 		"use:sqlite": "bun run --filter @townspark/backend use:sqlite",
 		"fmt": "oxfmt .",
-		"prepare": "husky",
 		"generate": "bun run --workspaces generate"
 	},
 	"dependencies": {
 		"@elysia/eden": "^1.4.10",
 		"dotenv": "^17.4.2",
-		"install": "^0.13.0",
-		"server-only": "^0.0.1",
-		"sharp": "0.35.5",
 		"zod": "^4.4.3"
 	},
 	"devDependencies": {
@@ -32,7 +28,6 @@
 		"bun-types": "latest",
 		"drizzle-bridge": "github:Utsav-56/drizzle-bridge",
 		"elysia": "1.4.32",
-		"husky": "^9.1.7",
 		"oxfmt": "^0.63.0",
 		"oxlint": "^1.78.0",
 		"oxlint-tsgolint": "^7.0.2001",
