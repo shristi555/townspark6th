@@ -1,4 +1,4 @@
-import Elysia, { t } from "elysia";
+import Elysia, { t, type Static, type TSchema } from "elysia";
 
 import { paginationElysiaModels } from "./pagination_models";
 import { tstzRangeSchema, uuid } from "./utility_models";
@@ -91,6 +91,12 @@ export const userProfileSchema = t.Object(
 		description: "The minimal user profile for showing in the ui cards ",
 	},
 );
+
+export type StripNeverProps<T> = {
+	[K in keyof T as [T[K]] extends [never] ? never : K]: T[K];
+};
+
+export type Infer<T extends TSchema> = StripNeverProps<Static<T>>;
 
 export const elysiaUtilityModels = new Elysia({
 	name: "elysia-utility-models",
