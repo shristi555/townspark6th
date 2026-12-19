@@ -1,6 +1,8 @@
-import { t, type Static } from "elysia";
+import { t } from "elysia";
 
 import { issueStatusSchema } from "./enums";
+import { issueCommentDetailsSchema } from "./issue_comment_models";
+import { issueProgressSchema } from "./issue_progress_models";
 import {
 	baseInsertSchemaProperties,
 	baseSelectSchemaProperties,
@@ -9,8 +11,11 @@ import {
 	multipleImageInsert,
 	multipleImageSelect,
 	numericValue,
+	Ref,
 	userProfileSchema,
 	uuid,
+	withPagination,
+	type Infer,
 } from "./utility_types";
 
 const issueCategorySchema = t.Object({
@@ -22,6 +27,7 @@ const issueCategorySchema = t.Object({
 		examples: ["Plothole"],
 	}),
 });
+export type IssueCategory = Infer<typeof issueCategorySchema>;
 
 const baseIssueSchema = t.Object({
 	categoryId: uuid("identification of category"),
@@ -53,12 +59,12 @@ export const issueInsertSchema = t.Object(
 		description: "The payload to give when creating a new issue",
 	},
 );
-export type IssueInsertBody = Static<typeof issueInsertSchema>;
+export type IssueInsertBody = Infer<typeof issueInsertSchema>;
 
 export const issueUpdateSchema = buildUpdateSchema(issueInsertSchema);
-export type IssueUpdateBody = Static<typeof issueUpdateSchema>;
+export type IssueUpdateBody = Infer<typeof issueUpdateSchema>;
 
-export const issueSelectSchema = t.Object(
+export const issueSchema = t.Object(
 	{
 		...baseSelectSchemaProperties,
 		...baseIssueSchema.properties,
@@ -76,10 +82,40 @@ export const issueSelectSchema = t.Object(
 
 		/// following are the fields obtained after joins
 		/// available for just select queries
-		category: issueCategorySchema,
-		reporter: userProfileSchema,
+		category: Ref(issueCategorySchema),
+		reporter: Ref(userProfileSchema),
 	},
 	{ $id: "Issue", description: "An issue reported by a citizen" },
 );
 
-export type Issue = Static<typeof issueSelectSchema>;
+export type Issue = Infer<typeof issueSchema>;
+
+export const issueSearchResultSchema = withPagination(issueSchema);
+export type IssueSearchResult = Infer<typeof issueSearchResultSchema>;
+
+/**
+ * Details schema are special schemas which contains full details of the issues.
+ * they have progress, category, comments and so on
+ *
+ * they are shown in the deficated details page and hence needs everything
+ *
+ *
+ */
+export const issueDetailsSchema = t.Object(
+	{
+		...issueSchema.properties,
+		progress: Ref(issueProgressSchema),
+
+		reletedIssues: Ref(
+			t.Array(issueSchema, {
+				default: [],
+			}),
+		),
+		comments: Ref(issueCommentDetailsSchema),
+	},
+	{
+		$id: "issueDetails",
+	},
+);
+
+export type IssueDetails = Infer<typeof issueDetailsSchema>;

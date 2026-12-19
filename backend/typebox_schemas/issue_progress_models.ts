@@ -30,7 +30,7 @@ export const issueProgressInsertSchema = t.Object(
 	{
 		...baseInsertSchemaProperties,
 		...baseIssueProgressSchema.properties,
-		proofImages: multipleImageInsert("proof of progress"),
+		proofImages: optional(multipleImageInsert("proof of progress")),
 	},
 	{
 		$id: "IssueProgressInsertBody",
@@ -39,7 +39,7 @@ export const issueProgressInsertSchema = t.Object(
 );
 export type IssueProgressInsertBody = Infer<typeof issueProgressInsertSchema>;
 
-export const issueProgressSelectSchema = t.Object(
+export const issueProgressSchema = t.Object(
 	{
 		...baseSelectSchemaProperties,
 		...baseIssueProgressSchema.properties,
@@ -49,4 +49,4 @@ export const issueProgressSelectSchema = t.Object(
 	},
 	{ $id: "IssueProgress", description: "A progress update of an issue" },
 );
-export type IssueProgress = Infer<typeof issueProgressSelectSchema>;
+export type IssueProgress = Infer<typeof issueProgressSchema>;

@@ -1,4 +1,4 @@
-import { t, type Static } from "elysia";
+import { t } from "elysia";
 
 import {
 	baseInsertSchemaProperties,
@@ -7,7 +7,36 @@ import {
 	latLongSchema,
 	Ref,
 	uuid,
+	withPagination,
+	type Infer,
 } from "./utility_types";
+
+const baseWardSchemaProperties = {
+	municipalityId: uuid("municipality of the ward"),
+	name: t.String({
+		description: "The name of the ward",
+		examples: ["Ward 1"],
+	}),
+	location: Ref(latLongSchema),
+};
+
+export const wardSchema = t.Object(
+	{
+		...baseSelectSchemaProperties,
+		...baseWardSchemaProperties,
+	},
+	{ $id: "Ward", description: "A ward of a municipality" },
+);
+export type Ward = Infer<typeof wardSchema>;
+
+export const wardInsertSchema = t.Object({
+	...baseInsertSchemaProperties,
+	...baseWardSchemaProperties,
+});
+export type WardInsertBody = Infer<typeof wardInsertSchema>;
+
+export const wardUpdateSchema = buildUpdateSchema(wardInsertSchema);
+export type WardUpdateBody = Infer<typeof wardUpdateSchema>;
 
 const baseMunicipalitySchema = t.Object({
 	name: t.String({
@@ -19,43 +48,34 @@ const baseMunicipalitySchema = t.Object({
 });
 
 export const municipalityInsertSchema = t.Object(
-	{ ...baseInsertSchemaProperties, ...baseMunicipalitySchema.properties },
+	{
+		...baseInsertSchemaProperties,
+		...baseMunicipalitySchema.properties,
+
+		wards: t.Array(Ref(wardInsertSchema)),
+	},
 	{
 		$id: "MunicipalityInsertBody",
 		description: "The payload to give when creating a new municipality",
 	},
 );
-export type MunicipalityInsertBody = Static<typeof municipalityInsertSchema>;
+export type MunicipalityInsertBody = Infer<typeof municipalityInsertSchema>;
 
 export const municipalityUpdateSchema = buildUpdateSchema(municipalityInsertSchema);
-export type MunicipalityUpdateBody = Static<typeof municipalityUpdateSchema>;
+export type MunicipalityUpdateBody = Infer<typeof municipalityUpdateSchema>;
 
-export const municipalitySelectSchema = t.Object(
+export const municipalitySchema = t.Object(
 	{ ...baseSelectSchemaProperties, ...baseMunicipalitySchema.properties },
 	{ $id: "Municipality", description: "A municipality" },
 );
-export type Municipality = Static<typeof municipalitySelectSchema>;
+export type Municipality = Infer<typeof municipalitySchema>;
 
-const baseWardSchema = t.Object({
-	municipalityId: uuid("municipality of the ward"),
-	name: t.String({
-		description: "The name of the ward",
-		examples: ["Ward 1"],
-	}),
-	location: Ref(latLongSchema),
+export const municipalitySearchResultSchema = withPagination(municipalitySchema);
+export type MunicipalitySearchResult = Infer<typeof municipalitySearchResultSchema>;
+
+export const municipalityDetailsSchema = t.Object({
+	...municipalitySchema.properties,
+	wards: t.Array(Ref(wardSchema)),
 });
 
-export const wardInsertSchema = t.Object(
-	{ ...baseInsertSchemaProperties, ...baseWardSchema.properties },
-	{ $id: "WardInsertBody", description: "The payload to give when creating a new ward" },
-);
-export type WardInsertBody = Static<typeof wardInsertSchema>;
-
-export const wardUpdateSchema = buildUpdateSchema(wardInsertSchema);
-export type WardUpdateBody = Static<typeof wardUpdateSchema>;
-
-export const wardSelectSchema = t.Object(
-	{ ...baseSelectSchemaProperties, ...baseWardSchema.properties },
-	{ $id: "Ward", description: "A ward of a municipality" },
-);
-export type Ward = Static<typeof wardSelectSchema>;
+export type MunicipalityDetails = Infer<typeof municipalityDetailsSchema>;
