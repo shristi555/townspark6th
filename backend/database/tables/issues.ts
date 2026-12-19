@@ -71,6 +71,9 @@ export const issueUpdates = pgTable(
 	(t) => [index("idx_issue_updates_issue").on(t.issueId, t.createdAt)],
 );
 
+export type IssueUpdateDbInsert = typeof issueUpdates.$inferInsert;
+export type IssueUpdateDbSelect = typeof issueUpdates.$inferSelect;
+
 /** One like per user per issue. */
 export const issueLikes = pgTable(
 	"issue_likes",
