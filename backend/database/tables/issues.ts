@@ -9,6 +9,7 @@ import {
 	text,
 	uuid,
 	varchar,
+	type AnyColumn,
 } from "@orm/core";
 import { geometry } from "@orm/geometry-types";
 
@@ -105,7 +106,7 @@ export const issueComments = pgTable(
 		userId: text("user_id")
 			.notNull()
 			.references(() => user.id, { onDelete: "cascade" }),
-		parentId: uuid("parent_id").references(() => issueComments.id, {
+		parentId: uuid("parent_id").references((): AnyColumn => issueComments.id, {
 			onDelete: "cascade",
 		}),
 		body: text("body").notNull(),
