@@ -1,13 +1,17 @@
-import { db } from "@database/db";
 import * as appSchema from "@database/tables";
-import { authTables, userProfiles } from "@database/tables";
-import { isSqlite } from "@orm/core";
-import type { Account, Session, User } from "better-auth";
+import { authTables } from "@database/tables";
+import {
+	sendEmailVerificationEmail,
+	sendNewLoginEmail,
+	sendResetPasswordEmail,
+	sendWelcomeEmail,
+} from "@email/index";
+import { db } from "@orm/client";
+import type { Account } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { betterAuth } from "better-auth/minimal";
 import { createAccessControl } from "better-auth/plugins/access";
 import { type Path, openAPI } from "better-auth/plugins/open-api";
-import { eq } from "drizzle-orm";
 
 import type { PossibleAuthRole } from "./user_class";
 
@@ -16,6 +20,13 @@ function logAuthEvent(event: string, id: string) {
 }
 
 export const isProd = process.env.NODE_ENV === "production";
+const cookieDomain = process.env.BETTER_AUTH_COOKIE_DOMAIN;
+const crossSubDomainCookiesEnabled = Boolean(cookieDomain);
+const secureCookies = isProd || process.env.BETTER_AUTH_URL?.startsWith("https://") === true;
+
+console.info(
+	`[AuthConfig] cookies: secure=${secureCookies}, crossSubdomain=${crossSubDomainCookiesEnabled}, domain=${cookieDomain ?? "unset"}`,
+);
 
 (() => {
 	const checks: [string, string, boolean?][] = [
@@ -48,26 +59,26 @@ const ac = createAccessControl({});
 const defaultRoleAc = ac.newRole({});
 
 export const betterAuthRoles = {
-	citizen: defaultRoleAc,
-	social_worker: defaultRoleAc,
-	municipal_officer: defaultRoleAc,
+	user: defaultRoleAc,
 	admin: defaultRoleAc,
+	moderator: defaultRoleAc,
+	superadmin: defaultRoleAc,
 };
 
 export const auth = betterAuth({
 	database: drizzleAdapter(db, {
-		provider: isSqlite ? "sqlite" : "pg",
+		provider: "pg",
 		schema: { ...authTables, ...appSchema },
 	}),
 	advanced: {
 		crossSubDomainCookies: {
-			enabled: isProd,
-			domain: isProd ? process.env.BETTER_AUTH_COOKIE_DOMAIN : undefined,
+			enabled: crossSubDomainCookiesEnabled,
+			domain: cookieDomain,
 		},
 		defaultCookieAttributes: {
-			sameSite: isProd ? "none" : "lax",
-			secure: isProd,
-			httpOnly: isProd,
+			sameSite: secureCookies ? "none" : "lax",
+			secure: secureCookies,
+			httpOnly: true,
 		},
 	},
 	account: {
@@ -81,7 +92,7 @@ export const auth = betterAuth({
 			role: {
 				type: "string",
 				required: true,
-				defaultValue: "citizen",
+				defaultValue: "user",
 				input: false,
 			},
 		},
@@ -97,25 +108,32 @@ export const auth = betterAuth({
 		},
 		session: {
 			create: {
-				after: (s) =>
-					(async (session: Session) => {
-						logAuthEvent("Login", session.userId);
-						try {
-							await db
-								.update(userProfiles)
-								.set({ lastLoginAt: new Date() })
-								.where(eq(userProfiles.userId, session.userId));
-						} catch (err) {
-							console.error("[AuthHook:session.create] Failed to update lastLoginAt:", err);
-						}
-					})(s),
+				after: async (s) => {
+					// const usr = await db.query.user.findFirst({
+					//   where: eq(appSchema.user?.id, s.userId),
+					// });
+					const usr = s;
+
+					if (!usr) {
+						console.error(`[AuthEvent:SessionCreated] User not found for session `);
+						return;
+					}
+
+					sendNewLoginEmail({
+						device: s.userAgent,
+						to: usr?.email,
+						firstName: usr?.name,
+						ipAddress: s.ipAddress,
+						loginDate: s.createdAt,
+					});
+				},
 			},
 		},
 		user: {
 			create: {
-				async before(user) {
+				async before(user, _context) {
 					const isAdmin = adminEmails.includes(user.email);
-					let role: PossibleAuthRole = "citizen";
+					let role: PossibleAuthRole = "user";
 
 					if (isAdmin) {
 						role = "admin";
@@ -130,36 +148,49 @@ export const auth = betterAuth({
 					};
 				},
 
-				after: (u) =>
-					(async (createdUser: User) => {
-						try {
-							await db
-								.insert(userProfiles)
-								.values({
-									userId: createdUser.id,
-									themePreference: "system",
-									isActive: true,
-								})
-								.onConflictDoNothing();
-						} catch (err) {
-							console.error("[AuthHook:user.create] Failed to create user_profile:", err);
-						}
-					})(u),
+				after: async (u) => {
+					if (!u.emailVerified) {
+						return;
+					}
+
+					sendWelcomeEmail({
+						to: u.email,
+						firstName: u.name,
+					});
+				},
 			},
 		},
 	},
 	emailVerification: {
 		sendOnSignUp: true,
 		autoSignInAfterVerification: true,
-		sendVerificationEmail: ({ user, url }) =>
-			(async (user: User, url: string) => {})(user, url),
+		sendVerificationEmail: async ({ user, url }) => {
+			sendEmailVerificationEmail({
+				to: user.email,
+				firstName: user.name,
+				verificationUrl: url,
+			});
+		},
+
+		async afterEmailVerification(user, _request) {
+			sendWelcomeEmail({
+				to: user.email,
+				firstName: user.name,
+			});
+		},
 	},
 	emailAndPassword: {
 		autoSignIn: true,
 		enabled: true,
 		maxPasswordLength: 128,
 		minPasswordLength: 8,
-		sendResetPassword: ({ user, url }) => (async (user: User, url: string) => {})(user, url),
+		sendResetPassword: async ({ user, url }) => {
+			sendResetPasswordEmail({
+				to: user.email,
+				firstName: user.name,
+				resetPasswordUrl: url,
+			});
+		},
 	},
 
 	secret: process.env.BETTER_AUTH_SECRET,
@@ -187,7 +218,6 @@ if (parsedAuthPaths) {
 			// Cast 'method' so TS knows it's a valid key of Path
 			const methodKey = method as keyof Path;
 			const operation = pathItem[methodKey];
-			const operationId = operation?.operationId ?? "unknown";
 
 			if (operation) {
 				// Safety check to ensure it's an object

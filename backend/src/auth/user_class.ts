@@ -1,43 +1,19 @@
-import { userRoles } from "@database/typebox_types/enums";
-import {
-	type AppErrorContext as ErrorContext,
-	BadRequestError,
-	ForbiddenError,
-	UnauthorizedError,
-} from "@error";
+import type { CallerErrorContext } from "@/error_handler/error_extensions";
+import { BadRequestError, UnauthorizedError } from "@/error_handler/error_types";
 
 import type { AuthSession, SessionRecord, UserSelect } from "./typebox-types";
 
-export const possibleUserRoles = userRoles;
+export const possibleUserRoles = ["user", "admin"] as const;
 export type PossibleAuthRole = (typeof possibleUserRoles)[number];
 
 export const adminRoles = ["admin"] as const satisfies readonly PossibleAuthRole[];
 export type AdminUserRole = (typeof adminRoles)[number];
 
-export const officerOrAdminRoles = [
-	"municipal_officer",
-	"admin",
-] as const satisfies readonly PossibleAuthRole[];
-export type OfficerOrAdminRole = (typeof officerOrAdminRoles)[number];
-
-export const officialStaffRoles = [
-	"social_worker",
-	"municipal_officer",
-	"admin",
-] as const satisfies readonly PossibleAuthRole[];
-export type OfficialStaffRole = (typeof officialStaffRoles)[number];
-
-export const possibleNormalUserRoles = ["citizen"] as const satisfies readonly PossibleAuthRole[];
+export const possibleNormalUserRoles = ["user"] as const satisfies readonly PossibleAuthRole[];
 export type NormalUserRole = (typeof possibleNormalUserRoles)[number];
 
 export const isAdminRole = (role?: string | null): role is AdminUserRole =>
 	Boolean(role && (adminRoles as readonly string[]).includes(role));
-
-export const isOfficerOrAdminRole = (role?: string | null): role is OfficerOrAdminRole =>
-	Boolean(role && (officerOrAdminRoles as readonly string[]).includes(role));
-
-export const isOfficialStaffRole = (role?: string | null): role is OfficialStaffRole =>
-	Boolean(role && (officialStaffRoles as readonly string[]).includes(role));
 
 export const isNormalUserRole = (role?: string | null): role is NormalUserRole =>
 	Boolean(role && (possibleNormalUserRoles as readonly string[]).includes(role));
@@ -45,14 +21,6 @@ export const isNormalUserRole = (role?: string | null): role is NormalUserRole =
 // Narrowed user helper types for automatic role promotion
 export type AdminUser = SuperUser & {
 	readonly user: UserSelect & { role: AdminUserRole };
-};
-
-export type OfficerOrAdminUser = AuthUser & {
-	readonly user: UserSelect & { role: OfficerOrAdminRole };
-};
-
-export type OfficialStaffUser = AuthUser & {
-	readonly user: UserSelect & { role: OfficialStaffRole };
 };
 
 export type NormalUser = AuthUser & {
@@ -70,6 +38,7 @@ export type AppUserErrorContext =
 			id: string;
 			email?: string;
 			role?: string;
+			isGuide?: boolean;
 	  }
 	| string;
 
@@ -97,11 +66,6 @@ export abstract class AppUser {
 	get name(): string | undefined {
 		return this.user?.name;
 	}
-
-	get role(): PossibleAuthRole | undefined {
-		return this.user?.role;
-	}
-
 	get isEmailVerified(): boolean {
 		return Boolean(this.user?.emailVerified);
 	}
@@ -110,6 +74,10 @@ export abstract class AppUser {
 		return this.user?.image ?? undefined;
 	}
 
+	/**
+	 * Returns a simplified user context for error reporting and logging.
+	 * If the user is not logged in, returns a string indicating unauthenticated status.
+	 */
 	get errorContext(): AppUserErrorContext {
 		if (this.user) {
 			return {
@@ -121,97 +89,100 @@ export abstract class AppUser {
 		return "Unauthenticated user";
 	}
 
+	/**
+	 * Type guard: Use inside `if (user.isLoggedIn()) { ... }`
+	 * Automatically promotes `AppUser | OptionalUser` -> `AuthUser`
+	 */
 	isLoggedIn(): this is AuthUser {
 		return Boolean(this.user && this.session);
 	}
 
+	/**
+	 * Type guard: Checks if the current instance is logged in AND is an admin.
+	 */
 	isAdmin(): this is AdminUser {
 		return this.isLoggedIn() && isAdminRole(this.user.role);
 	}
 
-	isMunicipalOfficer(): boolean {
-		return this.isLoggedIn() && this.user.role === "municipal_officer";
-	}
-
-	isSocialWorker(): boolean {
-		return this.isLoggedIn() && this.user.role === "social_worker";
-	}
-
-	isOfficerOrAdmin(): this is OfficerOrAdminUser {
-		return this.isLoggedIn() && isOfficerOrAdminRole(this.user.role);
-	}
-
-	isOfficialStaff(): this is OfficialStaffUser {
-		return this.isLoggedIn() && isOfficialStaffRole(this.user.role);
-	}
-
-	isCitizen(): this is NormalUser {
+	/**
+	 * Type guard: Checks if the current instance is logged in AND is a normal user.
+	 */
+	isNormalUser(): this is NormalUser {
 		return this.isLoggedIn() && isNormalUserRole(this.user.role);
 	}
 
-	isNormalUser(): this is NormalUser {
-		return this.isCitizen();
-	}
-
-	requireLoggedIn(errorContext?: ErrorContext): asserts this is AuthUser {
+	/**
+	 * Assertion: Promotes `AppUser | OptionalUser` to `AuthUser` in-place.
+	 * Note: Caller variable MUST have an explicit type annotation (e.g. `const u: OptionalUser = ...`)
+	 */
+	requireLoggedIn(errorContext?: CallerErrorContext): asserts this is AuthUser {
 		if (!this.isLoggedIn()) {
-			throw UnauthorizedError("Authentication required. Please log in.", errorContext);
+			throw UnauthorizedError("Authentication required. Please log in.", {
+				user: this.errorContext,
+				...errorContext,
+			});
 		}
 	}
 
-	ensureLoggedIn(errorContext?: ErrorContext): asserts this is AuthUser {
+	/**
+	 * Alias for `requireLoggedIn()` so `user.ensureLoggedIn()` works seamlessly.
+	 */
+	ensureLoggedIn(errorContext?: CallerErrorContext): asserts this is AuthUser {
 		this.requireLoggedIn(errorContext);
 	}
 
-	requireLoggedOut(errorContext?: ErrorContext): asserts this is UnauthenticatedUser {
+	/**
+	 * Assertion: Ensures the user does NOT have an active session (e.g. signup/login routes).
+	 */
+	requireLoggedOut(errorContext?: CallerErrorContext): asserts this is UnauthenticatedUser {
 		if (this.isLoggedIn()) {
-			throw BadRequestError("You are already logged in.", errorContext);
+			throw BadRequestError("You are already logged in.", {
+				user: this.errorContext,
+				...errorContext,
+			});
 		}
 	}
 
-	ensureAdmin(errorContext?: ErrorContext): asserts this is AdminUser {
+	/**
+	 * Assertion: Promotes `AppUser | OptionalUser | AuthUser` to `AdminAuthUser` in-place.
+	 */
+	ensureAdmin(errorContext?: CallerErrorContext): asserts this is AdminUser {
 		this.requireLoggedIn(errorContext);
 		if (!isAdminRole(this.user.role)) {
-			throw ForbiddenError("Access denied: Admin privileges required.", errorContext);
+			throw UnauthorizedError("Access denied: Admin privileges required.", {
+				user: this.errorContext,
+				...errorContext,
+			});
 		}
 	}
 
-	ensureOfficerOrAdmin(errorContext?: ErrorContext): asserts this is OfficerOrAdminUser {
-		this.requireLoggedIn(errorContext);
-		if (!isOfficerOrAdminRole(this.user.role)) {
-			throw ForbiddenError(
-				"Access denied: Municipal Officer or Admin privileges required.",
-				errorContext,
-			);
-		}
-	}
-
-	ensureOfficialStaff(errorContext?: ErrorContext): asserts this is OfficialStaffUser {
-		this.requireLoggedIn(errorContext);
-		if (!isOfficialStaffRole(this.user.role)) {
-			throw ForbiddenError(
-				"Access denied: Social Worker, Municipal Officer, or Admin privileges required.",
-				errorContext,
-			);
-		}
-	}
-
-	ensureNormalUser(errorContext?: ErrorContext): asserts this is NormalUser {
+	/**
+	 * Assertion: Promotes `AppUser | OptionalUser | AuthUser` to `NormalAuthUser` in-place.
+	 */
+	ensureNormalUser(errorContext?: CallerErrorContext): asserts this is NormalUser {
 		this.requireLoggedIn(errorContext);
 		if (!isNormalUserRole(this.user.role)) {
-			throw ForbiddenError("Access denied: Citizen privileges required.", errorContext);
+			throw BadRequestError("Access denied:Only Normal user privileges required.", {
+				user: this.errorContext,
+				...errorContext,
+			});
 		}
 	}
-
+	/**
+	 * Generic Role Assertion: Call `user.ensureRole("admin")` or `user.ensureRole("user")`
+	 */
 	ensureRole<R extends PossibleAuthRole>(
 		expectedRole: R,
-		errorContext?: ErrorContext,
+		errorContext?: CallerErrorContext,
 	): asserts this is AuthUser & {
 		readonly user: UserSelect & { role: R };
 	} {
 		this.requireLoggedIn(errorContext);
 		if (this.user.role !== expectedRole) {
-			throw ForbiddenError(`Access denied: Required role '${expectedRole}'.`, errorContext);
+			throw BadRequestError(`Access denied: Required role '${expectedRole}'.`, {
+				user: this.errorContext,
+				...errorContext,
+			});
 		}
 	}
 }
@@ -243,10 +214,6 @@ export class AuthUser extends AppUser {
 	override get name(): string {
 		return this.user.name;
 	}
-
-	override get role(): PossibleAuthRole {
-		return this.user.role;
-	}
 }
 
 export function createAppUser(session?: AuthSession | null): OptionalUser | AuthUser {
@@ -257,7 +224,9 @@ export class SuperUser extends AuthUser {
 	constructor(session: AuthSession) {
 		super(session);
 		if (!isAdminRole(this.user.role)) {
-			throw ForbiddenError("Cannot initialize SuperUser without admin privileges.");
+			throw BadRequestError("Cannot initialize SuperUser without admin privileges.", {
+				user: this.errorContext,
+			});
 		}
 	}
 }
