@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { BadRequestError, InvalidImageError, UnauthorizedError } from "@error";
+import { BadRequestError, UnauthorizedError } from "@error";
 import sharp from "sharp";
 
 import type { AppUser, AuthUser } from "@/auth/user_class";
@@ -9,10 +9,10 @@ import { decryptText, encryptText } from "@/lib/encryption";
 import { privateS3, publicS3 } from "./s3_config";
 
 if (!process.env.MAX_FILE_SIZE_MB) {
-	console.error(
-		"MAX_FILE_SIZE_MB is missing from environment variables. This variable is required to enforce file size limits.",
-	);
-	process.exit(1);
+  console.error(
+    "MAX_FILE_SIZE_MB is missing from environment variables. This variable is required to enforce file size limits.",
+  );
+  process.exit(1);
 }
 
 const MAX_FILE_SIZE_MB = Number(process.env.MAX_FILE_SIZE_MB);
@@ -26,211 +26,175 @@ export const anonymousDomainTags = ["avatar", "feedback", "rating"] as const;
 export type AnonymousDomainTag = (typeof anonymousDomainTags)[number];
 
 export const isAnonymousDomainTag = (tag: string): tag is AnonymousDomainTag =>
-	(anonymousDomainTags as readonly string[]).includes(tag);
-
-export type UploadedImageMeta = {
-	storageKey: string;
-	fileUrl: string;
-	byteLength: number;
-	mimeType: "image/webp";
-	originalFilename: string;
-};
+  (anonymousDomainTags as readonly string[]).includes(tag);
 
 /**
  * Base generic storage service.
  * @template TSaveActor - Who initiates `saveFile` (`AppUser` for logged-in, `AnonymousDomainTag` for public/signup)
  */
 export abstract class ImageStorageService<TSaveActor> {
-	constructor(protected readonly s3: Bun.S3Client) {}
+  constructor(
+    protected readonly s3: Bun.S3Client,
+    protected readonly dir: string,
+  ) {}
 
-	/**
-	 * Hook: Resolves the string tag to encrypt into the filename during upload.
-	 */
-	protected abstract resolveSaveOwnerTag(actor: TSaveActor): string;
+  /**
+   * Hook: Resolves the string tag to encrypt into the filename during upload.
+   */
+  protected abstract resolveSaveOwnerTag(actor: TSaveActor): string;
 
-	/**
-	 * Hook: Verifies whether the logged-in user is permitted to delete the given storageKey.
-	 */
-	protected abstract authorizeDelete(storageKey: string, user: AuthUser): void;
+  /**
+   * Hook: Verifies whether the logged-in user is permitted to delete the given storageKey.
+   */
+  protected abstract authorizeDelete(storageKey: string, user: AuthUser): void;
 
-	/**
-	 * Validates, optimizes to WebP, and uploads a single image to S3, returning key & stored metadata.
-	 */
-	async saveFileWithMeta(
-		file: File,
-		actor: TSaveActor,
-		dir?: string,
-	): Promise<UploadedImageMeta> {
-		this.validateFileConstraints(file);
-		const ownerTag = this.resolveSaveOwnerTag(actor);
-		const storageKey = this.buildStorageKey(ownerTag, dir);
+  /**
+   * Validates, optimizes to WebP, and uploads a single image to S3.
+   */
+  async saveFile(file: File, actor: TSaveActor, dir?: string): Promise<string> {
+    this.validateFileConstraints(file);
+    const ownerTag = this.resolveSaveOwnerTag(actor);
+    const storageKey = this.buildStorageKey(ownerTag, dir);
 
-		const byteLength = await this.optimizeAndWrite(storageKey, file);
-		return {
-			storageKey,
-			fileUrl: `/media/public/${storageKey}`,
-			byteLength,
-			mimeType: "image/webp",
-			originalFilename: file.name || path.posix.basename(storageKey),
-		};
-	}
+    await this.optimizeAndWrite(storageKey, file);
+    return storageKey;
+  }
 
-	/**
-	 * Validates and uploads multiple images concurrently, returning keys & stored metadata.
-	 */
-	async saveAllFilesWithMeta(
-		files: File[],
-		actor: TSaveActor,
-		dir?: string,
-	): Promise<UploadedImageMeta[]> {
-		if (!files.length) return [];
-		const ownerTag = this.resolveSaveOwnerTag(actor);
-		for (const file of files) {
-			this.validateFileConstraints(file);
-		}
+  /**
+   * Validates and uploads multiple images concurrently.
+   */
+  async saveAllFiles(files: File[], actor: TSaveActor, dir?: string): Promise<string[]> {
+    if (!files.length) return [];
+    // Fail-fast: validate actor and all file sizes before spinning up sharp/S3 promises
+    const ownerTag = this.resolveSaveOwnerTag(actor);
+    for (const file of files) {
+      this.validateFileConstraints(file);
+    }
 
-		return Promise.all(
-			files.map(async (file) => {
-				const storageKey = this.buildStorageKey(ownerTag, dir);
-				const byteLength = await this.optimizeAndWrite(storageKey, file);
-				return {
-					storageKey,
-					fileUrl: `/media/public/${storageKey}`,
-					byteLength,
-					mimeType: "image/webp",
-					originalFilename: file.name || path.posix.basename(storageKey),
-				};
-			}),
-		);
-	}
+    return Promise.all(
+      files.map(async (file) => {
+        const storageKey = this.buildStorageKey(ownerTag, dir);
+        await this.optimizeAndWrite(storageKey, file);
+        return storageKey;
+      }),
+    );
+  }
 
-	/**
-	 * Validates, optimizes to WebP, and uploads a single image to S3.
-	 */
-	async saveFile(file: File, actor: TSaveActor, dir?: string): Promise<string> {
-		const { storageKey } = await this.saveFileWithMeta(file, actor, dir);
-		return storageKey;
-	}
+  /**
+   * Deletes a single file. Always requires a logged-in user.
+   */
+  async deleteFile(storageKey: string, user: AppUser): Promise<void> {
+    user.ensureLoggedIn();
+    this.authorizeDelete(storageKey, user);
+    await this.s3.delete(storageKey);
+  }
 
-	/**
-	 * Validates and uploads multiple images concurrently.
-	 */
-	async saveAllFiles(files: File[], actor: TSaveActor, dir?: string): Promise<string[]> {
-		const results = await this.saveAllFilesWithMeta(files, actor, dir);
-		return results.map((r) => r.storageKey);
-	}
+  /**
+   * Deletes multiple files concurrently. Always requires a logged-in user.
+   */
+  async deleteAllFiles(storageKeys: string[], user: AppUser): Promise<void> {
+    if (!storageKeys.length) return;
+    user.ensureLoggedIn();
 
-	/**
-	 * Deletes a single file. Always requires a logged-in user.
-	 */
-	async deleteFile(storageKey: string, user: AppUser): Promise<void> {
-		user.ensureLoggedIn();
-		this.authorizeDelete(storageKey, user);
-		await this.s3.delete(storageKey);
-	}
+    // Fail-fast: verify ownership of ALL keys before deleting any file from S3
+    for (const key of storageKeys) {
+      this.authorizeDelete(key, user);
+    }
 
-	/**
-	 * Deletes multiple files concurrently. Always requires a logged-in user.
-	 */
-	async deleteAllFiles(storageKeys: string[], user: AppUser): Promise<void> {
-		if (!storageKeys.length) return;
-		user.ensureLoggedIn();
+    await Promise.all(storageKeys.map((key) => this.s3.delete(key)));
+  }
 
-		// Fail-fast: verify ownership of ALL keys before deleting any file from S3
-		for (const key of storageKeys) {
-			this.authorizeDelete(key, user);
-		}
+  // Shared Internal Helpers (DRY)
 
-		await Promise.all(storageKeys.map((key) => this.s3.delete(key)));
-	}
+  protected validateFileConstraints(file: File): void {
+    if (!file || file.size === 0) {
+      throw BadRequestError("File is empty or missing.");
+    }
+    if (file.size > MAX_FILE_SIZE) {
+      throw BadRequestError(`File exceeds maximum size limit of ${MAX_FILE_SIZE_MB}MB.`);
+    }
+  }
 
-	// Shared Internal Helpers (DRY)
+  protected buildStorageKey(ownerTag: string, dir?: string): string {
+    const basename = `${encryptText(ownerTag)}${OUTPUT_EXT}`;
+    const baseDir = path.posix.join(this.dir, dir ?? "");
 
-	protected validateFileConstraints(file: File): void {
-		if (!file || file.size === 0) {
-			throw BadRequestError("File is empty or missing.");
-		}
-		if (file.size > MAX_FILE_SIZE) {
-			throw BadRequestError(`File exceeds maximum size limit of ${MAX_FILE_SIZE_MB}MB.`);
-		}
-	}
+    return path.posix.join(baseDir, basename);
+  }
 
-	protected buildStorageKey(ownerTag: string, dir?: string): string {
-		const basename = `${encryptText(ownerTag)}${OUTPUT_EXT}`;
-		return dir ? path.posix.join(dir, basename) : basename;
-	}
+  public extractOwnerTag(storageKey: string): string {
+    const ext = path.posix.extname(storageKey);
+    const filename = path.posix.basename(storageKey, ext);
+    return decryptText(filename, "Invalid file ownership or corrupted file.");
+  }
 
-	public extractOwnerTag(storageKey: string): string {
-		const ext = path.posix.extname(storageKey);
-		const filename = path.posix.basename(storageKey, ext);
-		return decryptText(filename, "Invalid file ownership or corrupted file.");
-	}
+  protected verifyKeyMatchesTag(storageKey: string, expectedTag: string): void {
+    const actualTag = this.extractOwnerTag(storageKey);
+    if (actualTag !== expectedTag) {
+      throw UnauthorizedError("You do not have permission to access or modify this file.", {});
+    }
+  }
 
-	protected verifyKeyMatchesTag(storageKey: string, expectedTag: string): void {
-		const actualTag = this.extractOwnerTag(storageKey);
-		if (actualTag !== expectedTag) {
-			throw UnauthorizedError("You do not have permission to access or modify this file.");
-		}
-	}
+  protected async optimizeAndWrite(storageKey: string, file: File): Promise<void> {
+    const input = await file.bytes();
 
-	protected async optimizeAndWrite(storageKey: string, file: File): Promise<number> {
-		const input = await file.bytes();
+    try {
+      const optimized = await sharp(input, { failOn: "error" })
+        .rotate() // Auto-rotates from EXIF and strips metadata
+        .resize({
+          width: 1600,
+          withoutEnlargement: true,
+          fit: "inside",
+          fastShrinkOnLoad: true,
+        })
+        .webp({
+          quality: 80,
+          effort: 4,
+          smartSubsample: true,
+        })
+        .toBuffer();
 
-		try {
-			const optimized = await sharp(input, { failOn: "error" })
-				.rotate() // Auto-rotates from EXIF and strips metadata
-				.resize({
-					width: 1600,
-					withoutEnlargement: true,
-					fit: "inside",
-					fastShrinkOnLoad: true,
-				})
-				.webp({
-					quality: 80,
-					effort: 4,
-					smartSubsample: true,
-				})
-				.toBuffer();
+      await this.s3.write(storageKey, optimized, {
+        type: "image/webp",
+      });
+    } catch (error) {
+      if (error instanceof Error) {
+        throw BadRequestError(`Failed to optimize and write file: ${error.message}`, {
+          cause: error.message,
+          operation: "optimizeAndWrite",
+          probableCause: "THe uploaded image is not valid or supported.",
+          meta: {
+            storageKey,
+            fileName: file.name,
+            fileSize: file.size,
+            fileType: file.type,
+          },
+        });
+      }
 
-			await this.s3.write(storageKey, optimized, {
-				type: "image/webp",
-			});
+      if (typeof error === "object" && error !== null && "message" in error) {
+        throw BadRequestError(
+          `Failed to optimize and write file: ${(error as { message: string }).message}`,
+          {
+            cause: (error as { message: string }).message,
+            operation: "optimizeAndWrite",
+            meta: {
+              storageKey,
+              fileName: file.name,
+              fileSize: file.size,
+              fileType: file.type,
+            },
+          },
+        );
+      }
 
-			return optimized.byteLength;
-		} catch (error) {
-			if (error instanceof Error) {
-				throw InvalidImageError(file.type, {
-					cause: error.message,
-					operation: "optimizeAndWrite",
-					meta: {
-						storageKey,
-						fileName: file.name,
-						fileSize: file.size,
-						fileType: file.type,
-					},
-				});
-			}
+      throw error;
+    }
+  }
 
-			if (typeof error === "object" && error !== null && "message" in error) {
-				throw InvalidImageError(file.type, {
-					cause: (error as { message: string }).message,
-					operation: "optimizeAndWrite",
-					meta: {
-						storageKey,
-						fileName: file.name,
-						fileSize: file.size,
-						fileType: file.type,
-					},
-				});
-			}
-
-			throw error;
-		}
-	}
-
-	async exists(storageKey: string): Promise<boolean> {
-		return await this.s3.exists(storageKey);
-	}
+  async exists(storageKey: string): Promise<boolean> {
+    return await this.s3.exists(storageKey);
+  }
 }
 
 // CONCRETE STORAGE SERVICES
@@ -240,50 +204,52 @@ export abstract class ImageStorageService<TSaveActor> {
  * Encrypts `user.id` into the key and enforces strict `ownerId === user.id` on delete.
  */
 export abstract class LoggedInImageStorageService extends ImageStorageService<AppUser> {
-	protected override resolveSaveOwnerTag(user: AppUser): string {
-		user.ensureLoggedIn(); // Auto-promotes `AppUser` -> `AuthUser`
-		return user.id;
-	}
+  protected override resolveSaveOwnerTag(user: AppUser): string {
+    user.ensureLoggedIn(); // Auto-promotes `AppUser` -> `AuthUser`
+    return user.id;
+  }
 
-	protected override authorizeDelete(storageKey: string, user: AuthUser): void {
-		if (user.isAdmin()) return;
-		this.verifyKeyMatchesTag(storageKey, user.id);
-	}
+  protected override authorizeDelete(storageKey: string, user: AuthUser): void {
+    this.verifyKeyMatchesTag(storageKey, user.id);
+  }
 }
 
 /**
  * Public Image Storage (Requires login to upload & own; stored in public bucket)
  */
 export class PublicImageStorageService extends LoggedInImageStorageService {
-	constructor() {
-		super(publicS3);
-	}
+  constructor() {
+    super(publicS3, "public");
+  }
 }
 
 /**
  * Private / Vault Image Storage (Requires login; supports Presigned URLs)
  */
 export class PrivateImageStorageService extends LoggedInImageStorageService {
-	constructor() {
-		super(privateS3);
-	}
+  constructor(dir: string) {
+    super(privateS3, dir);
+  }
 
-	/**
-	 * Generates a temporary presigned URL after verifying the logged-in user owns the private file.
-	 *
-	 * @param storageKey - S3 key of the private image
-	 * @param user - Logged-in user requesting access (`AppUser` or `AuthUser`)
-	 * @param ttlSeconds - Time-to-live in seconds (defaults to 3600 = 1 hour)
-	 */
-	getPresignedUrl(storageKey: string, user: AppUser, ttlSeconds = 3600): string {
-		user.ensureLoggedIn();
-		this.verifyKeyMatchesTag(storageKey, user.id);
+  /**
+   * Generates a temporary presigned URL after verifying the logged-in user owns the private file.
+   *
+   * @param storageKey - S3 key of the private image
+   * @param user - Logged-in user requesting access (`AppUser` or `AuthUser`)
+   * @param ttlSeconds - Time-to-live in seconds (defaults to 3600 = 1 hour)
+   */
+  getPresignedUrl(storageKey: string, user: AppUser, ttlSeconds = 3600): string {
+    user.ensureLoggedIn();
+    // skip the ownership check for admins, they can access any file
+    if (!user.isAdmin()) {
+      this.verifyKeyMatchesTag(storageKey, user.id);
+    }
 
-		return this.s3.presign(storageKey, {
-			expiresIn: ttlSeconds,
-			method: "GET",
-		});
-	}
+    return this.s3.presign(storageKey, {
+      expiresIn: ttlSeconds,
+      method: "GET",
+    });
+  }
 }
 
 /**
@@ -292,37 +258,37 @@ export class PrivateImageStorageService extends LoggedInImageStorageService {
  * - Only a logged-in user can delete a key, provided the key decrypts to a valid domain tag.
  */
 export class AnonymousImageStorageService extends ImageStorageService<AnonymousDomainTag> {
-	constructor(s3Client: Bun.S3Client = publicS3) {
-		super(s3Client);
-	}
+  constructor(s3Client: Bun.S3Client = publicS3) {
+    super(s3Client, "vault");
+  }
 
-	protected override resolveSaveOwnerTag(tag: AnonymousDomainTag): string {
-		if (!isAnonymousDomainTag(tag)) {
-			throw BadRequestError(`Invalid anonymous storage domain tag`, {
-				// oxlint-disable-next-line typescript/restrict-template-expressions
-				cause: `Tag "${tag}" is not a valid anonymous domain tag.`,
-				operation: "resolveSaveOwnerTag",
-			});
-		}
-		return tag;
-	}
+  protected override resolveSaveOwnerTag(tag: AnonymousDomainTag): string {
+    if (!isAnonymousDomainTag(tag)) {
+      throw BadRequestError(`Invalid anonymous storage domain tag`, {
+        // oxlint-disable-next-line typescript/restrict-template-expressions
+        cause: `Tag "${tag}" is not a valid anonymous domain tag.`,
+        operation: "resolveSaveOwnerTag",
+      });
+    }
+    return tag;
+  }
 
-	protected override authorizeDelete(
-		storageKey: string,
-		_user: AuthUser, // Guaranteed logged-in by `deleteFile` / `deleteAllFiles`
-	): void {
-		const extractedTag = this.extractOwnerTag(storageKey);
-		if (!isAnonymousDomainTag(extractedTag)) {
-			throw UnauthorizedError("Invalid or corrupted anonymous file key.");
-		}
-	}
+  protected override authorizeDelete(
+    storageKey: string,
+    _user: AuthUser, // Guaranteed logged-in by `deleteFile` / `deleteAllFiles`
+  ): void {
+    const extractedTag = this.extractOwnerTag(storageKey);
+    if (!isAnonymousDomainTag(extractedTag)) {
+      throw UnauthorizedError("Invalid or corrupted anonymous file key.");
+    }
+  }
 
-	removeFile(storageKey: string): Promise<void> {
-		return this.s3.delete(storageKey);
-	}
+  removeFile(storageKey: string): Promise<void> {
+    return this.s3.delete(storageKey);
+  }
 }
 
 // SINGLETON EXPORTS FOR CLEAN CONSUMPTION ACROSS ROUTES
 export const publicImageStorage = new PublicImageStorageService();
-export const privateImageStorage = new PrivateImageStorageService();
+export const privateImageStorage = new PrivateImageStorageService("vault");
 export const anonymousImageStorage = new AnonymousImageStorageService();
