@@ -18,7 +18,7 @@ export const app = new Elysia()
 				info: {
 					title: "Townspark API",
 					description: "Api spec for Townspark backend",
-					version: "1.0.1",
+					version: "1.0.0",
 				},
 			},
 			path: "/openapi",

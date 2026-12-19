@@ -1,237 +1,437 @@
-import { spawnSync } from "child_process";
-import fs from "fs";
-import path from "path";
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
 
-/**
- * Normalizes the elysia openapi spec to be compatible with swagger codegen.
- * Everything is ok but the date time is mistaken to be of any type so it is fixed here.
- */
+type SchemaObject = Record<string, unknown>;
 
-const backendUrl = process.env.BACKEND_URL || "http://localhost:3000";
-const urlPath = "/openapi/json";
+type EnumDefaultStrategy =
+	| { mode: "keep" }
+	| { mode: "strip-all" }
+	| { mode: "strip-allowlist"; fields: ReadonlySet<string> };
 
-const swaggerUrl = `${backendUrl}${urlPath}`;
-
-function findGitRoot(): string | null {
-	const res = spawnSync("git", ["rev-parse", "--show-toplevel"], {
-		encoding: "utf-8",
-	});
-
-	if (res.status === 0 && res.stdout) {
-		return res.stdout.trim();
-	} else {
-		console.error("Error finding git root:", res.stderr);
-		return null;
-	}
+interface NormalizationConfig {
+	enumDefaults: EnumDefaultStrategy;
 }
 
-const rootDir = findGitRoot();
-if (!rootDir) {
-	throw new Error("Could not find git root");
+interface AnyOfResolution {
+	schema: SchemaObject;
+	exampleGuard?: (value: unknown) => boolean;
 }
 
-const savePath = path.join(rootDir, "swagger_clean.json");
+type AnyOfMatcher = (branches: SchemaObject[]) => AnyOfResolution | null;
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+const CONFIG: NormalizationConfig = {
+	// Switch to { mode: "strip-all" } to remove all Elysia auto-injected enum defaults,
+	// or { mode: "keep" } to leave them untouched.
+	enumDefaults: {
+		mode: "strip-allowlist",
+		fields: new Set(["postType"]),
+	},
+};
+
+const BOOLEAN_COERCION_TYPES = new Set(["string", "number", "boolean"]);
+const DISALLOWED_COERCION_KEYS = new Set([
+	"enum",
+	"const",
+	"properties",
+	"items",
+	"$ref",
+	"allOf",
+	"oneOf",
+	"anyOf",
+]);
+
+function isRecord(value: unknown): value is SchemaObject {
 	return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
+function isNullSchema(node: SchemaObject): boolean {
+	return node.type === "null";
+}
+
+function mergeMissingMetadata(target: SchemaObject, source: SchemaObject): void {
+	for (const [key, value] of Object.entries(source)) {
+		if (target[key] === undefined) {
+			target[key] = value;
+		}
+	}
+}
+
+function filterExamples(node: SchemaObject, guard: (value: unknown) => boolean): void {
+	if (!Array.isArray(node.examples)) return;
+
+	const filtered = node.examples.filter(guard);
+	if (filtered.length > 0) {
+		node.examples = filtered;
+	} else {
+		delete node.examples;
+	}
+}
+
 /**
- * Strips Elysia's invalid "File" / "Files" defaults and non-standard elysiaMeta
- * on binary file fields and arrays of binary files so Dart and Hey API generate cleanly.
+ * Post-order recursive traversal so nested schemas (e.g. inner `anyOf` inside
+ * boolean coercion or `t.Nullable(...)`) are normalized before their parents.
  */
-function fixFiles(obj: unknown): void {
-	if (Array.isArray(obj)) {
-		for (const item of obj) fixFiles(item);
+function walkBottomUp(
+	value: unknown,
+	visit: (node: SchemaObject, key?: string) => void,
+	key?: string,
+): void {
+	if (Array.isArray(value)) {
+		for (const item of value) {
+			walkBottomUp(item, visit);
+		}
 		return;
 	}
-	if (!isRecord(obj)) return;
 
-	// Single t.File()
-	if ((obj.type === "string" && obj.format === "binary") || obj.elysiaMeta === "File") {
-		delete obj.default;
-		delete obj.elysiaMeta;
-		obj.type = "string";
-		obj.format = "binary";
+	if (!isRecord(value)) return;
+
+	for (const [childKey, childValue] of Object.entries(value)) {
+		walkBottomUp(childValue, visit, childKey);
 	}
 
-	// t.Files() / t.Array(t.File())
-	if (
-		obj.type === "array" &&
-		isRecord(obj.items) &&
-		(obj.items.format === "binary" || obj.elysiaMeta === "Files")
-	) {
-		delete obj.default;
-		delete obj.elysiaMeta;
-		delete obj.items.default;
-		delete obj.items.elysiaMeta;
-		obj.items.type = "string";
-		obj.items.format = "binary";
-	}
-
-	for (const value of Object.values(obj)) {
-		fixFiles(value);
-	}
+	visit(value, key);
 }
 
-function isBooleanCoercionAnyOf(anyOf: unknown): boolean {
-	if (!Array.isArray(anyOf) || anyOf.length !== 3) return false;
+// ---------------------------------------------------------------------------
+// anyOf Matchers
+// ---------------------------------------------------------------------------
 
-	const types = new Set(
-		anyOf
-			.filter(isRecord)
-			.map((item) => item.type)
-			.filter((t): t is string => typeof t === "string"),
-	);
+/** Elysia `t.Numeric()` -> string(format: "numeric") | number | integer */
+function matchNumeric(branches: SchemaObject[]): AnyOfResolution | null {
+	if (branches.length !== 2) return null;
 
-	return types.has("string") && types.has("number") && types.has("boolean");
+	let hasNumericString = false;
+	let numberBranch: SchemaObject | null = null;
+
+	for (const branch of branches) {
+		if (branch.type === "string" && branch.format === "numeric") {
+			hasNumericString = true;
+		} else if (branch.type === "number" || branch.type === "integer") {
+			numberBranch = branch;
+		} else {
+			return null;
+		}
+	}
+
+	if (!hasNumericString || !numberBranch) return null;
+
+	return {
+		schema: numberBranch,
+		exampleGuard: (v) => typeof v === "number",
+	};
 }
 
-/**
- * Normalizes the Drizzle SQLite 0/1 boolean-coercion union on `isLiked`
- * down to a plain boolean schema for Dart and Zod codegen.
- */
-function fixIsLiked(obj: unknown): void {
-	if (Array.isArray(obj)) {
-		for (const item of obj) fixIsLiked(item);
-		return;
-	}
-	if (!isRecord(obj)) return;
+/** Elysia `t.Date()` -> string(date-time) | string(date) | number */
+function matchDateTime(branches: SchemaObject[]): AnyOfResolution | null {
+	if (branches.length !== 3) return null;
 
-	for (const [key, value] of Object.entries(obj)) {
-		if (key === "isLiked" && isRecord(value) && isBooleanCoercionAnyOf(value.anyOf)) {
-			delete value.anyOf;
-			delete value.error;
-			value.type = "boolean";
-
-			if (Array.isArray(value.examples)) {
-				value.examples = value.examples.filter((ex) => typeof ex === "boolean");
-			}
-		}
-
-		fixIsLiked(value);
-	}
-}
-
-/**
- * Cleans the openapi spec by removing the $id property from all objects recursively.
- * It mutates the object in place.
- * the dart codegen crashed with the $id property,
- * and surprisingly neither hey api nor the dart codegenerator complained about it,
- * so putting this property is not necessary and it is removed to avoid any future issues.
- *
- * @param obj the openapi spec
- */
-function clean(obj: unknown): void {
-	if (Array.isArray(obj)) {
-		for (const item of obj) {
-			clean(item);
-		}
-	} else if (obj !== null && typeof obj === "object") {
-		const record = obj as Record<string, unknown>;
-		delete record["$id"];
-
-		// Fix empty object schemas that crash openapi-generator
-		if (
-			record.type === "object" &&
-			(!record.properties || Object.keys(record.properties as object).length === 0)
-		) {
-			// If it's a loose object with no properties, convert it to a generic free-form map
-			// or give it an artificial safe property so codegen doesn't break.
-			record.additionalProperties = true;
-		}
-
-		for (const value of Object.values(record)) {
-			clean(value);
-		}
-	}
-}
-
-/**
- * Elysia t.Date is the union of string, number or date and the codegen will output it as any type
- * hey api may use zod union but the dart codegen will use dynamic which is not what we want,
- * so we fix it in our end
- *
- * @param anyOf
- * @returns
- */
-function isDateTimeAnyOf(anyOf: unknown): boolean {
-	if (!Array.isArray(anyOf) || anyOf.length !== 3) {
-		return false;
-	}
-
-	let hasDateTime = false;
+	let dateTimeBranch: SchemaObject | null = null;
 	let hasDate = false;
 	let hasNumber = false;
 
-	for (const item of anyOf) {
-		if (item === null || typeof item !== "object") return false;
-		const rec = item as Record<string, unknown>;
-
-		if (rec.type === "string" && rec.format === "date-time") {
-			hasDateTime = true;
-		} else if (rec.type === "string" && rec.format === "date") {
+	for (const branch of branches) {
+		if (branch.type === "string" && branch.format === "date-time") {
+			dateTimeBranch = branch;
+		} else if (branch.type === "string" && branch.format === "date") {
 			hasDate = true;
-		} else if (rec.type === "number") {
+		} else if (branch.type === "number") {
 			hasNumber = true;
+		} else {
+			return null;
 		}
 	}
 
-	return hasDateTime && hasDate && hasNumber;
+	if (!dateTimeBranch || !hasDate || !hasNumber) return null;
+
+	return {
+		schema: { ...dateTimeBranch, type: "string", format: "date-time" },
+		exampleGuard: (v) => typeof v === "string",
+	};
+}
+
+/** Elysia `t.BooleanString()` -> boolean | string(format: "boolean") */
+function matchBooleanString(branches: SchemaObject[]): AnyOfResolution | null {
+	if (branches.length !== 2) return null;
+
+	let booleanBranch: SchemaObject | null = null;
+	let hasBooleanString = false;
+
+	for (const branch of branches) {
+		if (branch.type === "boolean") {
+			booleanBranch = branch;
+		} else if (branch.type === "string" && branch.format === "boolean") {
+			hasBooleanString = true;
+		} else {
+			return null;
+		}
+	}
+
+	if (!booleanBranch || !hasBooleanString) return null;
+
+	return {
+		schema: { ...booleanBranch, type: "boolean" },
+		exampleGuard: (v) => typeof v === "boolean",
+	};
+}
+
+function isPlainBooleanCoercionBranch(branch: SchemaObject): boolean {
+	if (typeof branch.type !== "string" || !BOOLEAN_COERCION_TYPES.has(branch.type)) {
+		return false;
+	}
+
+	for (const key of Object.keys(branch)) {
+		if (DISALLOWED_COERCION_KEYS.has(key)) return false;
+	}
+
+	return branch.format === undefined || branch.format === "boolean";
 }
 
 /**
- * Scans the object and recursively fixes any date-time properties to be of type string with format date-time.
- *
- * @param obj the object to be fixed
+ * Custom Drizzle boolean coercion -> string | number | boolean
+ * Works whether or not a nested `BooleanString` branch was present, because
+ * post-order traversal collapses the inner branch to `{ type: "boolean" }` first.
  */
-function fixDateTime(obj: unknown): void {
-	if (Array.isArray(obj)) {
-		for (const item of obj) {
-			fixDateTime(item);
-		}
-	} else if (obj !== null && typeof obj === "object") {
-		const record = obj as Record<string, unknown>;
+function matchBooleanCoercion(branches: SchemaObject[]): AnyOfResolution | null {
+	if (branches.length < 3) return null;
 
-		if (isDateTimeAnyOf(record.anyOf)) {
-			delete record.anyOf;
-			record.format = "date-time";
-			record.type = "string";
-		}
+	const seenTypes = new Set<string>();
+	let booleanBranch: SchemaObject | null = null;
 
-		for (const value of Object.values(record)) {
-			fixDateTime(value);
+	for (const branch of branches) {
+		if (!isPlainBooleanCoercionBranch(branch)) return null;
+		const type = branch.type as string;
+		seenTypes.add(type);
+		if (type === "boolean" && !booleanBranch) {
+			booleanBranch = branch;
 		}
+	}
+
+	if (seenTypes.size !== BOOLEAN_COERCION_TYPES.size || !booleanBranch) {
+		return null;
+	}
+
+	return {
+		schema: { ...booleanBranch, type: "boolean" },
+		exampleGuard: (v) => typeof v === "boolean",
+	};
+}
+
+const ANY_OF_MATCHERS: readonly AnyOfMatcher[] = [
+	matchNumeric,
+	matchDateTime,
+	matchBooleanString,
+	matchBooleanCoercion,
+];
+
+function normalizeAnyOf(node: SchemaObject): void {
+	if (!Array.isArray(node.anyOf)) return;
+
+	const branches = node.anyOf.filter(isRecord);
+	if (branches.length !== node.anyOf.length) return;
+
+	const nonNullBranches = branches.filter((branch) => !isNullSchema(branch));
+	const isNullable = nonNullBranches.length < branches.length;
+
+	let resolution: AnyOfResolution | null = null;
+	for (const match of ANY_OF_MATCHERS) {
+		resolution = match(nonNullBranches);
+		if (resolution) break;
+	}
+
+	// Handle `t.Nullable(T)` when T is a single non-$ref schema
+	if (
+		!resolution &&
+		isNullable &&
+		nonNullBranches.length === 1 &&
+		!("$ref" in nonNullBranches[0]!)
+	) {
+		resolution = { schema: nonNullBranches[0]! };
+	}
+
+	if (!resolution) return;
+
+	delete node.anyOf;
+	mergeMissingMetadata(node, resolution.schema);
+
+	if (resolution.schema.type !== undefined) {
+		node.type = resolution.schema.type;
+	}
+	if (resolution.schema.format !== undefined) {
+		node.format = resolution.schema.format;
+	}
+	if (isNullable) {
+		node.nullable = true;
+	}
+	if (resolution.exampleGuard) {
+		filterExamples(node, resolution.exampleGuard);
 	}
 }
 
-async function downloadAndFixSwaggerSpec() {
-	const response = await fetch(swaggerUrl);
+// ---------------------------------------------------------------------------
+// Schema Normalization Rules
+// ---------------------------------------------------------------------------
 
+function normalizeFiles(node: SchemaObject): void {
+	// Single t.File()
+	if ((node.type === "string" && node.format === "binary") || node.elysiaMeta === "File") {
+		delete node.default;
+		delete node.elysiaMeta;
+		node.type = "string";
+		node.format = "binary";
+		return;
+	}
+
+	// Multiple t.Files() / t.Array(t.File())
+	if (
+		node.type === "array" &&
+		isRecord(node.items) &&
+		(node.items.format === "binary" ||
+			node.elysiaMeta === "Files" ||
+			node.items.elysiaMeta === "File")
+	) {
+		delete node.default;
+		delete node.elysiaMeta;
+		delete node.items.default;
+		delete node.items.elysiaMeta;
+		node.items.type = "string";
+		node.items.format = "binary";
+	}
+}
+
+function shouldStripEnumDefault(
+	fieldName: string | undefined,
+	strategy: EnumDefaultStrategy,
+): boolean {
+	switch (strategy.mode) {
+		case "keep":
+			return false;
+		case "strip-all":
+			return true;
+		case "strip-allowlist":
+			return fieldName !== undefined && strategy.fields.has(fieldName);
+	}
+}
+
+function normalizeEnumDefaults(
+	node: SchemaObject,
+	key: string | undefined,
+	strategy: EnumDefaultStrategy,
+): void {
+	// OpenAPI parameter objects: { name: "postType", schema: { enum: [...], default: ... } }
+	if (
+		typeof node.name === "string" &&
+		isRecord(node.schema) &&
+		Array.isArray(node.schema.enum) &&
+		"default" in node.schema &&
+		shouldStripEnumDefault(node.name, strategy)
+	) {
+		delete node.schema.default;
+	}
+
+	// Standard schema properties: { postType: { enum: [...], default: ... } }
+	if (Array.isArray(node.enum) && "default" in node && shouldStripEnumDefault(key, strategy)) {
+		delete node.default;
+	}
+}
+
+function normalizeEmptyObjects(node: SchemaObject): void {
+	if (node.type !== "object") return;
+
+	const hasProperties = isRecord(node.properties) && Object.keys(node.properties).length > 0;
+
+	if (!hasProperties && node.additionalProperties === undefined) {
+		node.additionalProperties = true;
+	}
+}
+
+function stripNonStandardProps(node: SchemaObject): void {
+	// delete node.$id;
+	// delete node.error;
+	// delete node.elysiaMeta;
+}
+
+export function normalizeOpenApiSpec(spec: unknown, config: NormalizationConfig = CONFIG): unknown {
+	walkBottomUp(spec, (node, key) => {
+		normalizeFiles(node);
+		normalizeAnyOf(node);
+		normalizeEnumDefaults(node, key, config.enumDefaults);
+		normalizeEmptyObjects(node);
+		stripNonStandardProps(node);
+	});
+
+	return spec;
+}
+
+function findRemainingAnyOf(value: unknown, currentPath = "$", found: string[] = []): string[] {
+	if (Array.isArray(value)) {
+		value.forEach((item, index) => {
+			findRemainingAnyOf(item, `${currentPath}[${index}]`, found);
+		});
+		return found;
+	}
+
+	if (!isRecord(value)) return found;
+
+	if ("anyOf" in value) {
+		found.push(currentPath);
+	}
+
+	for (const [key, child] of Object.entries(value)) {
+		findRemainingAnyOf(child, `${currentPath}.${key}`, found);
+	}
+
+	return found;
+}
+
+// ---------------------------------------------------------------------------
+// CLI Entrypoint
+// ---------------------------------------------------------------------------
+
+function findGitRoot(): string {
+	const result = spawnSync("git", ["rev-parse", "--show-toplevel"], {
+		encoding: "utf-8",
+	});
+
+	if (result.status !== 0 || !result.stdout.trim()) {
+		throw new Error(`Could not find git root: ${result.stderr || "unknown error"}`);
+	}
+
+	return result.stdout.trim();
+}
+
+async function main(): Promise<void> {
+	const backendUrl = process.env.BACKEND_URL || "http://localhost:3000";
+	const swaggerUrl = new URL("/openapi/json", backendUrl).toString();
+	const savePath = path.join(findGitRoot(), "../swagger_clean.json");
+
+	process.env.SKIP_S3_CHECK = "true";
+	const { app } = await import(".");
+
+	const response = await app.handle(new Request(swaggerUrl));
 	if (!response.ok) {
 		throw new Error(
-			`Failed to fetch swagger spec from ${swaggerUrl}: ${response.status} ${response.statusText}`,
+			`Failed to fetch OpenAPI spec from ${swaggerUrl}: ${response.status} ${response.statusText}`,
 		);
 	}
 
-	const spec = await response.json();
-	clean(spec);
-	fixDateTime(spec);
-	fixFiles(spec);
-	fixIsLiked(spec);
+	const spec = normalizeOpenApiSpec(await response.json());
+	fs.writeFileSync(savePath, `${JSON.stringify(spec, null, 2)}\n`, "utf-8");
 
-	// Save the cleaned spec to a file
-	fs.writeFileSync(savePath, JSON.stringify(spec, null, 2), "utf-8");
-	console.log(`Swagger spec downloaded and cleaned. Saved to ${savePath}`);
+	console.log(`Normalized OpenAPI spec saved to ${savePath}`);
 
-	// Run a formatter once via npx/prettier (or change to your preferred formatter command)
-	spawnSync("npx", ["prettier", "--write", savePath], {
-		stdio: "inherit",
-		shell: true,
-	});
+	const remaining = findRemainingAnyOf(spec);
+	if (remaining.length > 0) {
+		console.warn(
+			`Warning: ${remaining.length} unhandled anyOf schema(s) remain:\n  - ${remaining.join("\n  - ")}`,
+		);
+	}
 }
 
-downloadAndFixSwaggerSpec().catch((err) => {
-	console.error("Error downloading and fixing swagger spec:", err);
-	process.exit(1);
-});
+if (import.meta.main) {
+	// oxlint-disable-next-line promise/prefer-await-to-then
+	main().catch((err: unknown) => {
+		console.error("Error normalizing OpenAPI spec:", err);
+		process.exit(1);
+	});
+}

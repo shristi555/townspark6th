@@ -19,7 +19,7 @@
 		"clean": "tsc --build --clean",
 		"typecheck": "oxlint",
 		"fmt": "oxfmt .",
-		"generate": "bun run build:types && bun run drizzle:generate",
+		"generate": "bun run build:types && bun run drizzle:generate &&  bun run src/open_api_normalizer.ts",
 		"use:pg": "bun x drizzle-bridge pg",
 		"use:sqlite": "bun x drizzle-bridge sqlite",
 		"drizzle:generate": "bun x drizzle-bridge generate",
