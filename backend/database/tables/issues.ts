@@ -7,7 +7,6 @@ import {
 	pgTable,
 	primaryKey,
 	text,
-	timestamp,
 	uuid,
 	varchar,
 } from "@orm/core";
@@ -45,6 +44,9 @@ export const issues = pgTable(
 		index("idx_issues_category").on(t.categoryId),
 	],
 );
+
+export type IssueDbInsert = typeof issues.$inferInsert;
+export type IssueDbSelect = typeof issues.$inferSelect;
 
 /**
  * Progress updates. Owner/admin updates are inserted as `approved`;

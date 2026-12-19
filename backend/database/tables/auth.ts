@@ -2,7 +2,6 @@
 import { boolean, getTimeStampColumns, index, pgTable, text, timestamp, varchar } from "@orm/core";
 import { relations } from "drizzle-orm";
 
-
 export const user = pgTable("user", {
 	id: text("id").primaryKey(),
 	name: text("name").notNull(),
@@ -17,6 +16,9 @@ export const user = pgTable("user", {
 	banReason: text("ban_reason"),
 	banExpires: timestamp("ban_expires", { precision: 6, withTimezone: true }),
 });
+
+export type UserDbInsert = typeof user.$inferInsert;
+export type UserDbSelect = typeof user.$inferSelect;
 
 export const session = pgTable(
 	"session",

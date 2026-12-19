@@ -11,14 +11,14 @@ import { t } from "elysia";
  * @returns
  */
 export function numericValue(options?: NumberOptions) {
-  return t.Numeric(options);
+	return t.Numeric(options);
 }
 
 type MinlessNumberOptions = Omit<NumberOptions, "minimum" | "error">;
 export function positiveNumericValue(options?: MinlessNumberOptions) {
-  return t.Numeric({
-    ...options,
-    minimum: 0,
-    error: "This value must be a positive number",
-  });
+	return t.Numeric({
+		...options,
+		minimum: 0,
+		error: "This value must be a positive number",
+	});
 }
