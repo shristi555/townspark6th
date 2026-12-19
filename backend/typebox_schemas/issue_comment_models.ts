@@ -1,8 +1,8 @@
-import { t } from "elysia";
+import Elysia, { t } from "elysia";
 
 import type { Infer } from "./utility_types";
 import { baseInsertSchemaProperties, baseSelectSchemaProperties } from "./utility_types/crud_types";
-import { buildUpdateSchema, Ref, withPagination } from "./utility_types/reference_utility";
+import { buildUpdateSchema, listOfObject, Ref, withPagination } from "./utility_types/reference_utility";
 import { optional, uuid } from "./utility_types/utility_models";
 
 const issueCommentBodySchema = t.Object({
@@ -50,16 +50,33 @@ export const issueCommentSchema = t.Object(
 );
 export type IssueComment = Infer<typeof issueCommentSchema>;
 
+export const issueCommentListSchema = listOfObject(issueCommentSchema);
+
 export const issueCommentDetailsSchema = t.Object(
 	{
 		...issueCommentSchema.properties,
-		replies: Ref(issueCommentSchema),
+		replies: Ref(issueCommentListSchema),
 	},
 	{
 		$id: "IssueCommentDetails",
+		description: "A comment together with all of its replies",
 	},
 );
 export type IssueCommentDetails = Infer<typeof issueCommentDetailsSchema>;
 
-export const issueCommentSearchSchema = withPagination(issueCommentDetailsSchema);
-export type IssueCommentSearch = Infer<typeof issueCommentSearchSchema>;
+export const issueCommentDetailsListSchema = listOfObject(issueCommentDetailsSchema);
+
+export const issueCommentSearchResultSchema = withPagination(issueCommentDetailsSchema);
+export type IssueCommentSearchResult = Infer<typeof issueCommentSearchResultSchema>;
+
+export const issueCommentElysiaModels = new Elysia({
+	name: "issue-comment-models",
+}).model({
+	IssueCommentInsertBody: issueCommentInsertSchema,
+	IssueCommentUpdateBody: issueCommentUpdateSchema,
+	IssueComment: issueCommentSchema,
+	IssueCommentList: issueCommentListSchema,
+	IssueCommentDetails: issueCommentDetailsSchema,
+	IssueCommentDetailsList: issueCommentDetailsListSchema,
+	IssueCommentDetailsSearchResult: issueCommentSearchResultSchema,
+});

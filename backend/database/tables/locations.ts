@@ -8,6 +8,10 @@ export const municipalities = pgTable("municipalities", {
 	location: geometry("location").notNull(),
 });
 
+export type MunicipalityDbInsert = typeof municipalities.$inferInsert;
+export type MunicipalityDbSelect = typeof municipalities.$inferSelect;
+export type MunicipalityDbUpdate = Partial<MunicipalityDbInsert>;
+
 /** e.g. "Ward 1" */
 export const wards = pgTable(
 	"wards",
@@ -21,3 +25,7 @@ export const wards = pgTable(
 	},
 	(t) => [index("idx_wards_municipality").on(t.municipalityId)],
 );
+
+export type WardDbInsert = typeof wards.$inferInsert;
+export type WardDbSelect = typeof wards.$inferSelect;
+export type WardDbUpdate = Partial<WardDbInsert>;

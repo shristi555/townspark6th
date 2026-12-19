@@ -19,6 +19,7 @@ export const user = pgTable("user", {
 
 export type UserDbInsert = typeof user.$inferInsert;
 export type UserDbSelect = typeof user.$inferSelect;
+export type UserDbUpdate = Partial<UserDbInsert>;
 
 export const session = pgTable(
 	"session",
@@ -42,6 +43,10 @@ export const session = pgTable(
 	},
 	(table) => [index("session_userId_idx").on(table.userId)],
 );
+
+export type SessionDbInsert = typeof session.$inferInsert;
+export type SessionDbSelect = typeof session.$inferSelect;
+export type SessionDbUpdate = Partial<SessionDbInsert>;
 
 export const account = pgTable(
 	"account",
@@ -73,6 +78,10 @@ export const account = pgTable(
 	(table) => [index("account_userId_idx").on(table.userId)],
 );
 
+export type AccountDbInsert = typeof account.$inferInsert;
+export type AccountDbSelect = typeof account.$inferSelect;
+export type AccountDbUpdate = Partial<AccountDbInsert>;
+
 export const verification = pgTable(
 	"verification",
 	{
@@ -88,6 +97,10 @@ export const verification = pgTable(
 	},
 	(table) => [index("verification_identifier_idx").on(table.identifier)],
 );
+
+export type VerificationDbInsert = typeof verification.$inferInsert;
+export type VerificationDbSelect = typeof verification.$inferSelect;
+export type VerificationDbUpdate = Partial<VerificationDbInsert>;
 
 export const userRelations = relations(user, ({ many }) => ({
 	sessions: many(session),

@@ -1,9 +1,10 @@
-import { t } from "elysia";
+import Elysia, { t } from "elysia";
 
 import { issueStatusSchema, reviewStatusSchema } from "./enums";
 import {
 	baseInsertSchemaProperties,
 	baseSelectSchemaProperties,
+	listOfObject,
 	multipleImageInsert,
 	multipleImageSelect,
 	optional,
@@ -50,3 +51,13 @@ export const issueProgressSchema = t.Object(
 	{ $id: "IssueProgress", description: "A progress update of an issue" },
 );
 export type IssueProgress = Infer<typeof issueProgressSchema>;
+
+export const issueProgressListSchema = listOfObject(issueProgressSchema);
+
+export const issueProgressElysiaModels = new Elysia({
+	name: "issue-progress-models",
+}).model({
+	IssueProgressInsertBody: issueProgressInsertSchema,
+	IssueProgress: issueProgressSchema,
+	IssueProgressList: issueProgressListSchema,
+});

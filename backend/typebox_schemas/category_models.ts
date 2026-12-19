@@ -1,4 +1,4 @@
-import { t } from "elysia";
+import Elysia, { t } from "elysia";
 
 import {
 	baseInsertSchemaProperties,
@@ -44,7 +44,8 @@ export type IssueCategory = Infer<typeof issueCategorySchema>;
 export const issueCategorySearchResultSchema = withPagination(issueCategorySchema);
 export type IssueCategorySearchResult = Infer<typeof issueCategorySearchResultSchema>;
 
-export const issueCategoryDetailsSchema = t.Object({
+export const issueCategoryDetailsSchema = t.Object(
+	{
 	...issueCategorySchema.properties,
 
 	totalIssues: numericValue({
@@ -63,6 +64,18 @@ export const issueCategoryDetailsSchema = t.Object({
 		description:
 			"The total number of municipalities that have issues belonging to this category",
 	}),
-});
+	},
+	{ $id: "IssueCategoryDetails", description: "An issue category with its statistics" },
+);
 
 export type IssueCategoryDetails = Infer<typeof issueCategoryDetailsSchema>;
+
+export const categoryElysiaModels = new Elysia({
+	name: "category-models",
+}).model({
+	IssueCategoryInsertBody: issueCategoryInsertSchema,
+	IssueCategoryUpdateBody: issueCategoryUpdateSchema,
+	IssueCategory: issueCategorySchema,
+	IssueCategorySearchResult: issueCategorySearchResultSchema,
+	IssueCategoryDetails: issueCategoryDetailsSchema,
+});

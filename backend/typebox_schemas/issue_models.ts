@@ -1,13 +1,15 @@
-import { t } from "elysia";
+import Elysia, { t } from "elysia";
 
+import { issueCategorySchema } from "./category_models";
 import { issueStatusSchema } from "./enums";
-import { issueCommentDetailsSchema } from "./issue_comment_models";
-import { issueProgressSchema } from "./issue_progress_models";
+import { issueCommentDetailsListSchema } from "./issue_comment_models";
+import { issueProgressListSchema } from "./issue_progress_models";
 import {
 	baseInsertSchemaProperties,
 	baseSelectSchemaProperties,
 	buildUpdateSchema,
 	latLongSchema,
+	listOfObject,
 	multipleImageInsert,
 	multipleImageSelect,
 	numericValue,
@@ -18,20 +20,9 @@ import {
 	type Infer,
 } from "./utility_types";
 
-const issueCategorySchema = t.Object({
-	id: t.String({
-		format: "uuid",
-	}),
-	name: t.String({
-		description: "The name of the category",
-		examples: ["Plothole"],
-	}),
-});
-export type IssueCategory = Infer<typeof issueCategorySchema>;
-
 const baseIssueSchema = t.Object({
 	categoryId: uuid("identification of category"),
-	location: latLongSchema,
+	location: Ref(latLongSchema),
 
 	name: t.String({
 		maxLength: 200,
@@ -90,6 +81,8 @@ export const issueSchema = t.Object(
 
 export type Issue = Infer<typeof issueSchema>;
 
+export const issueListSchema = listOfObject(issueSchema);
+
 export const issueSearchResultSchema = withPagination(issueSchema);
 export type IssueSearchResult = Infer<typeof issueSearchResultSchema>;
 
@@ -104,18 +97,25 @@ export type IssueSearchResult = Infer<typeof issueSearchResultSchema>;
 export const issueDetailsSchema = t.Object(
 	{
 		...issueSchema.properties,
-		progress: Ref(issueProgressSchema),
-
-		reletedIssues: Ref(
-			t.Array(issueSchema, {
-				default: [],
-			}),
-		),
-		comments: Ref(issueCommentDetailsSchema),
+		progress: Ref(issueProgressListSchema),
+		relatedIssues: Ref(issueListSchema),
+		comments: Ref(issueCommentDetailsListSchema),
 	},
 	{
-		$id: "issueDetails",
+		$id: "IssueDetails",
+		description: "An issue with its progress, comments and related issues",
 	},
 );
 
 export type IssueDetails = Infer<typeof issueDetailsSchema>;
+
+export const issueElysiaModels = new Elysia({
+	name: "issue-models",
+}).model({
+	IssueInsertBody: issueInsertSchema,
+	IssueUpdateBody: issueUpdateSchema,
+	Issue: issueSchema,
+	IssueList: issueListSchema,
+	IssueDetails: issueDetailsSchema,
+	IssueSearchResult: issueSearchResultSchema,
+});

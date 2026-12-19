@@ -33,7 +33,7 @@ export const issues = pgTable(
 		images: json("images").$type<string[]>().notNull().default([]),
 		location: geometry("location").notNull(),
 
-		status: issueStatusEnum("status").notNull().default("open"),
+		status: issueStatusEnum("status").notNull().default("pending"),
 
 		// denormalized counters
 		likesCount: integer("likes_count").notNull().default(0),
@@ -47,6 +47,7 @@ export const issues = pgTable(
 
 export type IssueDbInsert = typeof issues.$inferInsert;
 export type IssueDbSelect = typeof issues.$inferSelect;
+export type IssueDbUpdate = Partial<IssueDbInsert>;
 
 /**
  * Progress updates. Owner/admin updates are inserted as `approved`;
@@ -73,6 +74,7 @@ export const issueUpdates = pgTable(
 
 export type IssueUpdateDbInsert = typeof issueUpdates.$inferInsert;
 export type IssueUpdateDbSelect = typeof issueUpdates.$inferSelect;
+export type IssueUpdateDbUpdate = Partial<IssueUpdateDbInsert>;
 
 /** One like per user per issue. */
 export const issueLikes = pgTable(
@@ -88,6 +90,10 @@ export const issueLikes = pgTable(
 	},
 	(t) => [primaryKey({ columns: [t.issueId, t.userId] })],
 );
+
+export type IssueLikeDbInsert = typeof issueLikes.$inferInsert;
+export type IssueLikeDbSelect = typeof issueLikes.$inferSelect;
+export type IssueLikeDbUpdate = Partial<IssueLikeDbInsert>;
 
 /** `parentId` null → top-level comment, otherwise a reply. */
 export const issueComments = pgTable(
@@ -107,3 +113,7 @@ export const issueComments = pgTable(
 	},
 	(t) => [index("idx_issue_comments_issue").on(t.issueId, t.parentId)],
 );
+
+export type IssueCommentDbInsert = typeof issueComments.$inferInsert;
+export type IssueCommentDbSelect = typeof issueComments.$inferSelect;
+export type IssueCommentDbUpdate = Partial<IssueCommentDbInsert>;

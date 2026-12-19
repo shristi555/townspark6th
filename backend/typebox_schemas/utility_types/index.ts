@@ -1,5 +1,6 @@
 import Elysia, { t, type Static, type TSchema } from "elysia";
 
+import { geometryElysiaModels } from "./geometry_model";
 import { paginationElysiaModels } from "./pagination_models";
 import { tstzRangeSchema, uuid } from "./utility_models";
 
@@ -102,6 +103,7 @@ export const elysiaUtilityModels = new Elysia({
 	name: "elysia-utility-models",
 })
 	.use(paginationElysiaModels)
+	.use(geometryElysiaModels)
 	.model({
 		IdParam: idParamSchema,
 		StorageKeyParam: storageKeySchema,

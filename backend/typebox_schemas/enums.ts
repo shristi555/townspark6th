@@ -7,18 +7,23 @@
 
 import Elysia, { t } from "elysia";
 
+export const possibleUserRoles = ["user", "admin"] as const;
+export type UserRole = (typeof possibleUserRoles)[number];
+
 export const possibleIssueStatuses = ["pending", "in_progress", "resolved"] as const;
 export type IssueStatus = (typeof possibleIssueStatuses)[number];
 
 export const possibleReviewStatuses = ["pending", "approved", "rejected"] as const;
 export type ReviewStatus = (typeof possibleReviewStatuses)[number];
 
+export const userRoleSchema = t.UnionEnum(possibleUserRoles);
 export const issueStatusSchema = t.UnionEnum(possibleIssueStatuses);
 export const reviewStatusSchema = t.UnionEnum(possibleReviewStatuses);
 
 export const enumElysiaModels = new Elysia({
 	name: "enum-models",
 }).model({
+	UserRole: userRoleSchema,
 	IssueStatus: issueStatusSchema,
 	ReviewStatus: reviewStatusSchema,
 });

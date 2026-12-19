@@ -1,4 +1,4 @@
-import { t, type Static } from "elysia";
+import Elysia, { t, type Static } from "elysia";
 
 import { numericValue } from "./number_model_utils";
 import { Ref } from "./reference_utility";
@@ -41,3 +41,13 @@ export const longLatSchema = t.Tuple([Ref(longitudeSchema), Ref(latitudeSchema)]
 
 export type LatLong = Static<typeof latLongSchema>;
 export type LongLat = Static<typeof longLatSchema>;
+
+export const geometryElysiaModels = new Elysia({
+	name: "geometry-models",
+}).model({
+	Latitude: latitudeSchema,
+	Longitude: longitudeSchema,
+	EarthRadius: earthRadiusSchema,
+	LatLong: latLongSchema,
+	LongLat: longLatSchema,
+});
