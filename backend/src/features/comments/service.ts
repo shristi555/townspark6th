@@ -1,21 +1,21 @@
 import { db } from "@orm/client";
 import { ilike } from "@orm/core";
 import {
-    type IssueComment,
-    type IssueCommentDetails,
-    type IssueCommentInsertBody,
-    type IssueCommentSearchFilter,
-    issueCommentSearchFilterSchema,
-    type IssueCommentSearchFilterTSchema,
-    type IssueCommentSearchResult,
-    type IssueCommentUpdateBody,
+	type IssueComment,
+	type IssueCommentDetails,
+	type IssueCommentInsertBody,
+	type IssueCommentSearchFilter,
+	issueCommentSearchFilterSchema,
+	type IssueCommentSearchFilterTSchema,
+	type IssueCommentSearchResult,
+	type IssueCommentUpdateBody,
 } from "@schemas/issue_comment_models";
 import type { InferOrderByMap, InferSearchFieldMap } from "@schemas/search_filters";
 import { issueComments } from "@tables/issues";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import type { AuthUser } from "@/auth/user_class";
-import { ForbiddenError } from "@/error_handler";
+import { BadRequestError, ForbiddenError } from "@/error_handler";
 
 import { BaseService, type BaseTable, type InsertPrepare, type SqlQuery } from "../base_service";
 
@@ -109,25 +109,7 @@ class _IssueCommentService extends BaseService<
 		_user: AuthUser,
 		baseConditions: SqlQuery[] = [],
 	): Promise<IssueCommentSearchResult> {
-		const dbFilters = this.buildDbFilters(filters, [
-			...baseConditions,
-			isNull(issueComments.parentId),
-		]);
-
-		const [data, totalItems] = await Promise.all([
-			db.query.issueComments.findMany({
-				...dbFilters,
-				with: {
-					replies: true,
-				},
-			}),
-			db.$count(issueComments, dbFilters.where),
-		]);
-
-		return {
-			data,
-			meta: this.getMeta(filters, totalItems),
-		};
+		throw BadRequestError(`Comments cannot be searched, `);
 	}
 }
 
