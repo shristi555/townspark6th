@@ -15,7 +15,7 @@ import type { InferOrderByMap, InferSearchFieldMap } from "@schemas/search_filte
 import { count, eq, sql } from "drizzle-orm";
 
 import type { AuthUser } from "@/auth/user_class";
-import { BadRequestError } from "@/error_handler";
+import { BadRequestError, DatabaseError } from "@/error_handler";
 
 import { BaseService, type SqlQuery } from "../base_service";
 
@@ -45,7 +45,7 @@ class _CategoryService extends BaseService<
 	}
 
 	override async insertImpl(_data: IssueCategoryInsertBody, _user: AuthUser): Promise<string> {
-		await db.transaction(async (trans) => {
+		return await db.transaction(async (trans) => {
 			const existing = await db
 				.select()
 				.from(issueCategories)
@@ -57,7 +57,17 @@ class _CategoryService extends BaseService<
 				);
 			}
 
-			await trans.insert(issueCategories).values(_data);
+			const id = await trans.insert(issueCategories).values(_data).returning({
+				id: issueCategories.id,
+			});
+
+			if (!id || !id[0]) {
+				throw DatabaseError(
+					`The issue category with the name,  ${_data.name} could not be inserted`,
+				);
+			}
+
+			return id[0].id;
 		});
 	}
 
