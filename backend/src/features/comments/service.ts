@@ -9,10 +9,11 @@ import {
     type IssueCommentUpdateBody,
 } from "@schemas/issue_comment_models";
 import type { InferOrderByMap, InferSearchFieldMap } from "@schemas/search_filters";
+import { issueComments } from "@tables/issues";
 
 import type { AuthUser } from "@/auth/user_class";
 
-import { BaseService, type SqlQuery } from "../base_service";
+import { BaseService, type BaseTable, type InsertPrepare, type SqlQuery } from "../base_service";
 
 class _IssueCommentService extends BaseService<
 	IssueCommentInsertBody,
@@ -27,6 +28,10 @@ class _IssueCommentService extends BaseService<
 		super("issue_comments", issueCommentSearchFilterSchema);
 	}
 
+	override get table(): BaseTable {
+		return issueComments;
+	}
+
 	override getSearchMap(_query: string): InferSearchFieldMap<IssueCommentSearchFilterTSchema> {
 		throw new Error("Method not implemented.");
 	}
@@ -35,7 +40,10 @@ class _IssueCommentService extends BaseService<
 		throw new Error("Method not implemented.");
 	}
 
-	override insertImpl(_data: IssueCommentInsertBody, _user: AuthUser): Promise<string> {
+	override insertImpl(
+		_data: InsertPrepare<IssueCommentInsertBody>,
+		_user: AuthUser,
+	): Promise<void> {
 		throw new Error("Method not implemented.");
 	}
 

@@ -2,7 +2,7 @@ import Elysia, { t, type Static, type TSchema } from "elysia";
 
 import { geometryElysiaModels } from "./geometry_model";
 import { paginationElysiaModels } from "./pagination_models";
-import { tstzRangeSchema, uuid } from "./utility_models";
+import { optional, tstzRangeSchema, uuid } from "./utility_models";
 
 export * from "./boolean_model_utils";
 export * from "./crud_types";
@@ -83,9 +83,7 @@ export const userProfileSchema = t.Object(
 		id: t.String({
 			description: "The id of the user",
 		}),
-		image: t.String({
-			description: "The profile picture url of the user, relative to the CDN ",
-		}),
+		image: optional(imageSelect("for reporter profile picture")),
 	},
 	{
 		$id: "UserProfile",
@@ -97,7 +95,8 @@ export type StripNeverProps<T> = {
 	[K in keyof T as [T[K]] extends [never] ? never : K]: T[K];
 };
 
-export type Infer<T extends TSchema> = StripNeverProps<Static<T>>;
+// export type Infer<T extends TSchema> = StripNeverProps<Static<T>>;
+export type Infer<T extends TSchema> = Static<T>;
 
 export const elysiaUtilityModels = new Elysia({
 	name: "elysia-utility-models",

@@ -8,3 +8,7 @@ export const issueCategories = pgTable("issue_categories", {
 export type IssueCategoryDbInsert = typeof issueCategories.$inferInsert;
 export type IssueCategoryDbSelect = typeof issueCategories.$inferSelect;
 export type IssueCategoryDbUpdate = Partial<IssueCategoryDbInsert>;
+
+export const tt = pgTable("tt", {
+	...getBaseColumns(),
+});

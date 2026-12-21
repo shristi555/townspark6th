@@ -15,9 +15,9 @@ import type { InferOrderByMap, InferSearchFieldMap } from "@schemas/search_filte
 import { count, eq, sql } from "drizzle-orm";
 
 import type { AuthUser } from "@/auth/user_class";
-import { BadRequestError, DatabaseError } from "@/error_handler";
+import { BadRequestError } from "@/error_handler";
 
-import { BaseService, type SqlQuery } from "../base_service";
+import { BaseService, type BaseTable, type InsertPrepare, type SqlQuery } from "../base_service";
 
 class _CategoryService extends BaseService<
 	IssueCategoryInsertBody,
@@ -32,6 +32,10 @@ class _CategoryService extends BaseService<
 		super("issue_categories", issueCategorySearchFilterSchema);
 	}
 
+	override get table(): BaseTable {
+		return issueCategories;
+	}
+
 	override getSearchMap(query: string): InferSearchFieldMap<IssueCategorySearchFilterTSchema> {
 		return {
 			name: ilike(issueCategories.name, query),
@@ -44,30 +48,23 @@ class _CategoryService extends BaseService<
 		};
 	}
 
-	override async insertImpl(_data: IssueCategoryInsertBody, _user: AuthUser): Promise<string> {
-		return await db.transaction(async (trans) => {
-			const existing = await db
+	override async insertImpl(
+		data: InsertPrepare<IssueCategoryInsertBody>,
+		_user: AuthUser,
+	): Promise<void> {
+		await db.transaction(async (trans) => {
+			const existing = await trans
 				.select()
 				.from(issueCategories)
-				.where(eq(issueCategories.name, _data.name));
+				.where(eq(issueCategories.name, data.name));
 
-			if (!existing || existing.length > 0) {
+			if (existing.length > 0) {
 				throw BadRequestError(
-					`The issue category with the name,  ${_data.name} already exists`,
+					`The issue category with the name,  ${data.name} already exists`,
 				);
 			}
 
-			const id = await trans.insert(issueCategories).values(_data).returning({
-				id: issueCategories.id,
-			});
-
-			if (!id || !id[0]) {
-				throw DatabaseError(
-					`The issue category with the name,  ${_data.name} could not be inserted`,
-				);
-			}
-
-			return id[0].id;
+			await trans.insert(issueCategories).values(data);
 		});
 	}
 

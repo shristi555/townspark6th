@@ -1,4 +1,5 @@
-import { cleanSearchQuery } from "@orm/core";
+import { db } from "@orm/client";
+import { cleanSearchQuery, type AnyTable } from "@orm/core";
 import type {
 	BaseSearchFilter,
 	BaseSearchFilterTSchema,
@@ -13,14 +14,31 @@ import type {
 	PaginationMeta,
 	TstzRange,
 } from "@schemas/utility_types";
-import { type AnyColumn, type SQL, and, asc, desc, gte, lte, or } from "drizzle-orm";
+import { and, asc, desc, eq, gte, lte, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
 import type { ContentType } from "elysia/types";
 
 import type { AppUser, AuthUser } from "@/auth/user_class";
-import { DatabaseError, InternalServerError, NotFoundError } from "@/error_handler";
+import {
+	DatabaseError,
+	InternalServerError,
+	NotFoundError,
+	type CallerErrorContext,
+} from "@/error_handler";
 import { PrivateImageStorageService } from "@/storage";
 
 export type SqlQuery = SQL | undefined;
+
+export type InsertPrepare<T> = T & {
+	id: string;
+	createdAt: Date;
+	updatedAt: Date;
+};
+
+export type BaseTable = AnyTable & {
+	id: AnyColumn;
+	createdAt: AnyColumn;
+	updatedAt: AnyColumn;
+};
 
 export abstract class BaseService<
 	TInsert,
@@ -38,6 +56,8 @@ export abstract class BaseService<
 		super(collectionName);
 	}
 
+	abstract get table(): BaseTable;
+
 	/**
 	 * Default parse method is json
 	 * override this to change the body parse method
@@ -47,7 +67,16 @@ export abstract class BaseService<
 		return "application/json";
 	}
 
-	abstract insertImpl(data: TInsert, user: AuthUser): Promise<string>;
+	prepareInsert(data: TInsert): InsertPrepare<TInsert> {
+		return {
+			...data,
+			id: Bun.randomUUIDv7(),
+			createdAt: new Date(),
+			updatedAt: new Date(),
+		};
+	}
+
+	abstract insertImpl(data: InsertPrepare<TInsert>, user: AuthUser): Promise<void>;
 	abstract updateImpl(id: string, data: TUpdate, user: AuthUser): Promise<void>;
 	abstract deleteImpl(id: string, user: AuthUser): Promise<void>;
 
@@ -68,11 +97,13 @@ export abstract class BaseService<
 			cause: "User must be logged in to perform insert operation",
 		});
 
+		const preparedData = this.prepareInsert(data);
+
 		// perform the insert operation
-		const insertedId = await this.insertImpl(data, user);
+		await this.insertImpl(preparedData, user);
 
 		// return the inserted item
-		const insertedItem = await this.selectByIdImpl(insertedId, user);
+		const insertedItem = await this.selectByIdImpl(preparedData.id, user);
 		if (!insertedItem) {
 			throw DatabaseError("Inserted item not found", {
 				user: user.errorContext,
@@ -83,8 +114,33 @@ export abstract class BaseService<
 		return insertedItem;
 	}
 
+	async checkExists<T extends BaseTable>(table: T, id: string): Promise<boolean> {
+		const [row] = await db
+			.select({ _: sql`1` })
+			.from(this.table)
+			.where(eq(this.table.id, id))
+			.limit(1);
+
+		return row !== undefined;
+	}
+
+	async ensureExists(id: string, errorCtx: CallerErrorContext) {
+		const exists = await this.checkExists(this.table, id);
+		if (!exists) {
+			throw NotFoundError(
+				`The ${this.collectionName} with ${id} not does not exists`,
+				errorCtx,
+			);
+		}
+	}
+
 	async update(id: string, data: TUpdate, user: AppUser): Promise<TSelect> {
 		user.ensureLoggedIn();
+
+		await this.ensureExists(id, {
+			operation: `update ${this.collectionName}`,
+			user: user.errorContext,
+		});
 
 		// perform the update operation
 		await this.updateImpl(id, data, user);
@@ -123,17 +179,13 @@ export abstract class BaseService<
 	async delete(id: string, user: AppUser): Promise<DeleteResponse> {
 		user.ensureLoggedIn();
 
-		const existing = await this.selectByIdImpl(id, user);
-		if (!existing) {
-			throw NotFoundError("The item you are trying to delete does not exist", {
-				user: user.errorContext,
-				cause: "Item not found in the database",
-				operation: "Database delete operation",
-			});
-		}
+		const exists = await this.ensureExists(id, {
+			user: user.errorContext,
+			cause: "Item not found in the database",
+			operation: "Database delete operation",
+		});
 
-		// perform the delete operation
-		await this.deleteImpl(existing.id, user);
+		await this.deleteImpl(id, user);
 	}
 
 	getMeta(filters: TSearchFilter, totalItems: number): PaginationMeta {
@@ -164,16 +216,8 @@ export abstract class BaseService<
 		const { orderByDirection } = filters;
 		const orderMap = this.orderFieldMap;
 
-		const fallbackField = Object.keys(orderMap)[0];
-
-		const finalOrderField = (filters.orderByField ?? fallbackField) as keyof typeof orderMap;
-
-		const targetColumn = finalOrderField ? orderMap[finalOrderField] : undefined;
-		if (!targetColumn) {
-			throw DatabaseError(`Invalid orderByField: ${String(finalOrderField)}`, {
-				cause: `The orderByField "${String(finalOrderField)}" is not a valid field for ordering in the ${this.collectionName} collection.`,
-			});
-		}
+		const finalOrderField = filters.orderByField as keyof typeof orderMap;
+		const targetColumn = orderMap[finalOrderField] ?? this.table.createdAt;
 
 		return orderByDirection === "descending" ? desc(targetColumn) : asc(targetColumn);
 	}

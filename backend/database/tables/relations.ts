@@ -20,6 +20,7 @@ export const issueCategoryRelations = relations(issueCategories, ({ many }) => (
 
 export const municipalityRelations = relations(municipalities, ({ many }) => ({
 	wards: many(wards),
+	issues: many(issues),
 }));
 
 export const wardRelations = relations(wards, ({ one }) => ({
@@ -34,6 +35,10 @@ export const issueRelations = relations(issues, ({ one, many }) => ({
 	category: one(issueCategories, {
 		fields: [issues.categoryId],
 		references: [issueCategories.id],
+	}),
+	municipality: one(municipalities, {
+		fields: [issues.municipalityId],
+		references: [municipalities.id],
 	}),
 	updates: many(issueUpdates),
 	likes: many(issueLikes),

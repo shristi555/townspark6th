@@ -106,8 +106,8 @@ export type IssueSearchResult = Infer<typeof issueSearchResultSchema>;
 export const issueDetailsSchema = t.Object(
 	{
 		...issueSchema.properties,
-		progress: Ref(issueProgressListSchema),
-		relatedIssues: Ref(issueListSchema),
+		updates: Ref(issueProgressListSchema),
+		// relatedIssues: Ref(issueListSchema),
 		comments: Ref(issueCommentDetailsListSchema),
 	},
 	{
@@ -118,10 +118,10 @@ export const issueDetailsSchema = t.Object(
 
 export type IssueDetails = Infer<typeof issueDetailsSchema>;
 
-export const issueSearchFields = ["name", "category", "municipality_name"] as const;
+export const issueSearchFields = ["name", "category"] as const;
 export type IssueSearchFields = (typeof issueSearchFields)[number];
 
-export const issueOrderByFields = ["name", "category", "municipality_name"] as const;
+export const issueOrderByFields = ["name", "category"] as const;
 export type IssueOrderByFields = (typeof issueOrderByFields)[number];
 
 export const issueSearchFieldSchema = buildSearchFieldEnum(issueSearchFields, {
