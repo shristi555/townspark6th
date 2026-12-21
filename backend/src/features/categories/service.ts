@@ -108,7 +108,10 @@ class _CategoryService extends BaseService<
 					sql`count(${issues.id}) filter (where ${issues.status} <> 'resolved')`.mapWith(
 						Number,
 					),
-				totalMunicipalities: sql<number>`0`, // TODO: needs an issue -> ward/municipality link
+				totalMunicipalities:
+					sql`count(distinct ${issues.municipalityId}) from ${issues} where ${issues.categoryId} = ${issueCategories.id}`.mapWith(
+						Number,
+					),
 			})
 			.from(issueCategories)
 			.leftJoin(issues, eq(issues.categoryId, issueCategories.id))

@@ -16,6 +16,7 @@ import { geometry } from "@orm/geometry-types";
 import { user } from "./auth";
 import { issueCategories } from "./categories";
 import { issueStatusEnum, updateReviewEnum } from "./enums";
+import { municipalities } from "./locations";
 
 export const issues = pgTable(
 	"issues",
@@ -27,6 +28,9 @@ export const issues = pgTable(
 		categoryId: uuid("category_id")
 			.notNull()
 			.references(() => issueCategories.id, { onDelete: "restrict" }),
+		municipalityId: uuid("municipality_id")
+			.notNull()
+			.references(() => municipalities.id, { onDelete: "restrict" }),
 
 		name: varchar("name", { length: 200 }).notNull(),
 		description: text("description").notNull(),

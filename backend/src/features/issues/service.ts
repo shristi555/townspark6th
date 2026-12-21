@@ -129,10 +129,7 @@ class _IssueService extends BaseService<
 				.insert(issues)
 				.values({
 					reporterId: user.id,
-					categoryId: data.categoryId,
-					name: data.name,
-					description: data.description,
-					location: data.location,
+					...data,
 					images,
 				})
 				.returning({ id: issues.id });
