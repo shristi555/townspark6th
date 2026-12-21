@@ -403,7 +403,7 @@ function findGitRoot(): string {
 async function main(): Promise<void> {
 	const backendUrl = process.env.BACKEND_URL || "http://localhost:3000";
 	const swaggerUrl = new URL("/openapi/json", backendUrl).toString();
-	const savePath = path.join(findGitRoot(), "../swagger_clean.json");
+	const savePath = path.join(findGitRoot(), "swagger_clean.json");
 
 	process.env.SKIP_S3_CHECK = "true";
 	const { app } = await import(".");

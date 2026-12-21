@@ -1,9 +1,9 @@
 import openapi from "@elysia/openapi";
-import { elysiaModels } from "@schemas/elysia_models";
 import { Elysia } from "elysia";
 
 import { auth } from "./auth/better-auth-config";
 import { authModule } from "./auth/routes";
+import { issueRoutes } from "./features/routes";
 import { validateS3Connection } from "./storage";
 import { mediaRoutes } from "./storage/routes";
 
@@ -28,7 +28,7 @@ export const app = new Elysia()
 	.use(mediaRoutes)
 	.use(authModule)
 	.mount(auth.handler)
-	.use(elysiaModels);
+	.use(issueRoutes);
 
 if (import.meta.main) {
 	app.listen(3000);

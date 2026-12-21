@@ -8,6 +8,13 @@
       "when": 1797692952855,
       "tag": "0000_steep_omega_flight",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1797869204354,
+      "tag": "0001_same_omega_flight",
+      "breakpoints": true
     }
   ]
 }

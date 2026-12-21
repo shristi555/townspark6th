@@ -15,7 +15,7 @@ import type { InferOrderByMap, InferSearchFieldMap } from "@schemas/search_filte
 import { issues } from "@tables/issues";
 import { eq } from "drizzle-orm";
 
-import type { AuthUser } from "@/auth/user_class";
+import type { AppUser, AuthUser } from "@/auth/user_class";
 import { BadRequestError } from "@/error_handler";
 
 import { BaseService, type BaseTable, type InsertPrepare, type SqlQuery } from "../base_service";
@@ -114,7 +114,7 @@ class _MunicipalityService extends BaseService<
 
 	override async selectByIdImpl(
 		id: string,
-		_user: AuthUser,
+		_user: AppUser,
 		_baseConditions?: SqlQuery[],
 	): Promise<MunicipalityDetails | undefined> {
 		return await db.query.municipalities.findFirst({
@@ -127,7 +127,7 @@ class _MunicipalityService extends BaseService<
 
 	override async search(
 		filters: MunicipalitySearchFilter,
-		_user: AuthUser,
+		_user: AppUser,
 		baseConditions: SqlQuery[] = [],
 	): Promise<MunicipalitySearchResult> {
 		const dbFilters = this.buildDbFilters(filters, baseConditions);

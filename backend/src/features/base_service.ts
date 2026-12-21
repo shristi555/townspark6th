@@ -82,13 +82,13 @@ export abstract class BaseService<
 
 	abstract selectByIdImpl(
 		id: string,
-		user: AuthUser,
+		user: AppUser,
 		baseConditions?: SqlQuery[],
 	): Promise<TDetails | undefined>;
 
 	abstract search(
 		filters: TSearchFilter,
-		user: AuthUser,
+		user: AppUser,
 		baseConditions?: SqlQuery[],
 	): Promise<TSearchResult>;
 
@@ -158,8 +158,6 @@ export abstract class BaseService<
 	}
 
 	async selectById(id: string, user: AppUser): Promise<TDetails> {
-		user.ensureLoggedIn();
-
 		const selectedItem = await this.selectByIdImpl(id, user);
 		if (!selectedItem) {
 			throw NotFoundError("The item you are trying to fetch does not exist", {

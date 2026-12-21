@@ -22,7 +22,7 @@ import { BadRequestError } from "@/error_handler";
 
 import { BaseService, type BaseTable, type InsertPrepare, type SqlQuery } from "../base_service";
 
-function getExtraFields(user: AuthUser) {
+function getExtraFields(user: AppUser) {
 	return {
 		likesCount:
 			sql<number>`(select count(*) from ${issueLikes} where ${issueLikes.issueId} = ${issues.id})`
@@ -120,7 +120,7 @@ class _IssueService extends BaseService<
 
 	async selectByIdImpl(
 		id: string,
-		user: AuthUser,
+		user: AppUser,
 		baseConditions: SqlQuery[] = [],
 	): Promise<IssueDetails | undefined> {
 		const res: IssueDetails | undefined = await db.query.issues.findFirst({
@@ -146,7 +146,7 @@ class _IssueService extends BaseService<
 
 	async search(
 		filters: IssueSearchFilter,
-		user: AuthUser,
+		user: AppUser,
 		baseConditions: SqlQuery[] = [],
 	): Promise<IssueSearchResult> {
 		const conditions = [

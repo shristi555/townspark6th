@@ -14,7 +14,7 @@ import {
 import type { InferOrderByMap, InferSearchFieldMap } from "@schemas/search_filters";
 import { count, eq, sql } from "drizzle-orm";
 
-import type { AuthUser } from "@/auth/user_class";
+import type { AppUser, AuthUser } from "@/auth/user_class";
 import { BadRequestError } from "@/error_handler";
 
 import { BaseService, type BaseTable, type InsertPrepare, type SqlQuery } from "../base_service";
@@ -82,7 +82,7 @@ class _CategoryService extends BaseService<
 
 	override async selectByIdImpl(
 		_id: string,
-		_user: AuthUser,
+		_user: AppUser,
 		_baseConditions?: SqlQuery[],
 	): Promise<IssueCategoryDetails | undefined> {
 		// Single round trip; all counting happens in Postgres (no rows are loaded/decoded
@@ -120,7 +120,7 @@ class _CategoryService extends BaseService<
 
 	override async search(
 		filters: IssueCategorySearchFilter,
-		user: AuthUser,
+		_user: AppUser,
 		baseConditions?: SqlQuery[],
 	): Promise<IssueCategorySearchResult> {
 		const dbFilters = this.buildDbFilters(filters);
