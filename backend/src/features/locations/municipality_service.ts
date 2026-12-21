@@ -12,8 +12,11 @@ import {
 	type MunicipalityUpdateBody,
 } from "@schemas/location_models";
 import type { InferOrderByMap, InferSearchFieldMap } from "@schemas/search_filters";
+import { issues } from "@tables/issues";
+import { eq } from "drizzle-orm";
 
 import type { AuthUser } from "@/auth/user_class";
+import { BadRequestError } from "@/error_handler";
 
 import { BaseService, type BaseTable, type InsertPrepare, type SqlQuery } from "../base_service";
 
@@ -70,28 +73,74 @@ class _MunicipalityService extends BaseService<
 		});
 	}
 
-	override updateImpl(id: string, data: MunicipalityUpdateBody, user: AuthUser): Promise<void> {
-		throw new Error("Method not implemented.");
-	}
-
-	override deleteImpl(id: string, user: AuthUser): Promise<void> {
-		throw new Error("Method not implemented.");
-	}
-
-	override selectByIdImpl(
+	override async updateImpl(
 		id: string,
-		user: AuthUser,
-		baseConditions?: SqlQuery[],
-	): Promise<MunicipalityDetails | undefined> {
-		throw new Error("Method not implemented.");
+		data: MunicipalityUpdateBody,
+		_user: AuthUser,
+	): Promise<void> {
+		await db.transaction(async (tx) => {
+			const { wards: newWards, ...municipalityData } = data;
+			if (Object.keys(municipalityData).length > 0) {
+				await tx
+					.update(municipalities)
+					.set(municipalityData)
+					.where(eq(municipalities.id, id));
+			}
+
+			if (newWards !== undefined) {
+				await tx.delete(wards).where(eq(wards.municipalityId, id));
+				if (newWards.length > 0) {
+					await tx.insert(wards).values(
+						newWards.map((w): WardDbInsert => ({ municipalityId: id, ...w })),
+					);
+				}
+			}
+		});
 	}
 
-	override search(
+	override async deleteImpl(id: string, _user: AuthUser): Promise<void> {
+		const [linkedIssue] = await db
+			.select({ id: issues.id })
+			.from(issues)
+			.where(eq(issues.municipalityId, id))
+			.limit(1);
+
+		if (linkedIssue) {
+			throw BadRequestError("Cannot delete municipality because it has linked issues.");
+		}
+
+		await db.delete(municipalities).where(eq(municipalities.id, id));
+	}
+
+	override async selectByIdImpl(
+		id: string,
+		_user: AuthUser,
+		_baseConditions?: SqlQuery[],
+	): Promise<MunicipalityDetails | undefined> {
+		return await db.query.municipalities.findFirst({
+			where: eq(municipalities.id, id),
+			with: {
+				wards: true,
+			},
+		});
+	}
+
+	override async search(
 		filters: MunicipalitySearchFilter,
-		user: AuthUser,
-		baseConditions?: SqlQuery[],
+		_user: AuthUser,
+		baseConditions: SqlQuery[] = [],
 	): Promise<MunicipalitySearchResult> {
-		throw new Error("Method not implemented.");
+		const dbFilters = this.buildDbFilters(filters, baseConditions);
+
+		const [data, totalItems] = await Promise.all([
+			db.query.municipalities.findMany({ ...dbFilters }),
+			db.$count(municipalities, dbFilters.where),
+		]);
+
+		return {
+			data,
+			meta: this.getMeta(filters, totalItems),
+		};
 	}
 }
 
