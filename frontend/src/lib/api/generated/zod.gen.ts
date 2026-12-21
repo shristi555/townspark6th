@@ -286,7 +286,17 @@ export const zVerificationWritable = z.object({
 
 export const zPostAuthSignupBody = zSignupBody;
 
+/**
+ * Returned on successful login or signup; session cookie is set automatically
+ */
+export const zPostAuthSignupResponse = zAuthResponse;
+
 export const zPostAuthLoginBody = zLoginBody;
+
+/**
+ * Returned on successful login or signup; session cookie is set automatically
+ */
+export const zPostAuthLoginResponse = zAuthResponse;
 
 export const zGetAuthGoogleLoginQuery = z.object({
   callbackURL: z.url(),
@@ -296,22 +306,77 @@ export const zGetAuthGoogleLoginQuery = z.object({
 
 export const zPostAuthForgotPasswordBody = zForgotPasswordBody;
 
+/**
+ * Standard Better Auth status response
+ */
+export const zPostAuthForgotPasswordResponse = zAuthStatus;
+
 export const zPostAuthResetPasswordBody = zResetPasswordBody;
 
+/**
+ * Standard Better Auth status response
+ */
+export const zPostAuthResetPasswordResponse = zAuthStatus;
+
 export const zPostAuthSendVerificationEmailBody = zSendVerificationBody;
+
+/**
+ * Standard Better Auth status response
+ */
+export const zPostAuthSendVerificationEmailResponse = zAuthStatus;
 
 export const zGetAuthVerifyEmailQuery = z.object({
   token: z.string(),
   callbackURL: z.url().optional()
 });
 
+/**
+ * Standard Better Auth status response
+ */
+export const zGetAuthVerifyEmailResponse = zAuthStatus;
+
+/**
+ * Current authenticated user and active session
+ */
+export const zGetAuthMeResponse = zAuthSession;
+
 export const zPatchAuthMeBody = zUpdateProfileBody;
 
+/**
+ * Standard Better Auth status response
+ */
+export const zPatchAuthMeResponse = zAuthStatus;
+
 export const zPostAuthChangePasswordBody = zChangePasswordBody;
+
+/**
+ * Returned on successful login or signup; session cookie is set automatically
+ */
+export const zPostAuthChangePasswordResponse = zAuthResponse;
+
+/**
+ * Standard Better Auth boolean success response
+ */
+export const zPostAuthLogoutResponse = zAuthSuccess;
+
+/**
+ * Response for status 200
+ */
+export const zGetAuthSessionsResponse = zSessionList;
 
 export const zDeleteAuthSessionsByTokenPath = z.object({
   token: z.string()
 });
+
+/**
+ * Standard Better Auth status response
+ */
+export const zDeleteAuthSessionsByTokenResponse = zAuthStatus;
+
+/**
+ * Standard Better Auth status response
+ */
+export const zPostAuthSessionsRevokeOthersResponse = zAuthStatus;
 
 export const zSocialSignInBody = z.object({
   callbackURL: z.string().optional(),
@@ -380,6 +445,16 @@ export const zSocialSignInBody = z.object({
   additionalData: z.record(z.string(), z.unknown()).optional()
 });
 
+/**
+ * Returns session details when idToken is provided, or an authorize URL otherwise
+ */
+export const zSocialSignInResponse = z.object({
+  token: z.string().optional(),
+  user: zUser.optional(),
+  url: z.string().optional(),
+  redirect: z.boolean()
+});
+
 export const zGetCallbackByIdPath = z.object({
   id: z.string()
 });
@@ -436,6 +511,15 @@ export const zSignOutBody = z.object({
   state: z.string().optional()
 });
 
+/**
+ * Success
+ */
+export const zSignOutResponse = z.object({
+  success: z.boolean().optional(),
+  url: z.string().optional(),
+  redirect: z.boolean().optional()
+});
+
 export const zSignUpWithEmailAndPasswordBody = z.object({
   name: z.string(),
   email: z.string(),
@@ -445,11 +529,37 @@ export const zSignUpWithEmailAndPasswordBody = z.object({
   rememberMe: z.boolean().optional()
 });
 
+/**
+ * Successfully created user
+ */
+export const zSignUpWithEmailAndPasswordResponse = z.object({
+  token: z.string().nullish(),
+  user: z.object({
+    id: z.string(),
+    email: z.email(),
+    name: z.string(),
+    image: z.url().nullish(),
+    emailVerified: z.boolean(),
+    createdAt: z.iso.datetime(),
+    updatedAt: z.iso.datetime()
+  })
+});
+
 export const zSignInEmailBody = z.object({
   email: z.string(),
   password: z.string(),
   callbackURL: z.string().optional(),
   rememberMe: z.boolean().optional()
+});
+
+/**
+ * Session response when idToken is provided
+ */
+export const zSignInEmailResponse = z.object({
+  redirect: z.literal(false),
+  token: z.string(),
+  url: z.string().nullish(),
+  user: zUser
 });
 
 export const zResetPasswordBody2 = z.object({
@@ -461,8 +571,22 @@ export const zResetPasswordQuery = z.object({
   token: z.string().optional()
 });
 
+/**
+ * Success
+ */
+export const zResetPasswordResponse = z.object({
+  status: z.boolean().optional()
+});
+
 export const zVerifyPasswordBody = z.object({
   password: z.string()
+});
+
+/**
+ * Success
+ */
+export const zVerifyPasswordResponse = z.object({
+  status: z.boolean().optional()
 });
 
 export const zGetVerifyEmailQuery = z.object({
@@ -470,14 +594,38 @@ export const zGetVerifyEmailQuery = z.object({
   callbackURL: z.string().optional()
 });
 
+/**
+ * Success
+ */
+export const zGetVerifyEmailResponse = z.object({
+  user: zUser,
+  status: z.boolean()
+});
+
 export const zSendVerificationEmailBody = z.object({
   email: z.string(),
   callbackURL: z.string().nullish()
 });
 
+/**
+ * Success
+ */
+export const zSendVerificationEmailResponse = z.object({
+  status: z.boolean().optional()
+});
+
 export const zChangeEmailBody = z.object({
   newEmail: z.string(),
   callbackURL: z.string().optional()
+});
+
+/**
+ * Email change request processed successfully
+ */
+export const zChangeEmailResponse = z.object({
+  user: zUser.optional(),
+  status: z.boolean(),
+  message: z.enum(['Email updated', 'Verification email sent']).optional()
 });
 
 export const zChangePasswordBody2 = z.object({
@@ -486,11 +634,41 @@ export const zChangePasswordBody2 = z.object({
   revokeOtherSessions: z.boolean().optional()
 });
 
+/**
+ * Password successfully changed
+ */
+export const zChangePasswordResponse = z.object({
+  token: z.string().nullish(),
+  user: z.object({
+    id: z.string(),
+    email: z.email(),
+    name: z.string(),
+    image: z.url().nullish(),
+    emailVerified: z.boolean(),
+    createdAt: z.iso.datetime(),
+    updatedAt: z.iso.datetime()
+  })
+});
+
 export const zUpdateSessionBody = z.record(z.string(), z.unknown());
+
+/**
+ * Success
+ */
+export const zUpdateSessionResponse = z.object({
+  session: zSession.optional()
+});
 
 export const zUpdateUserBody = z.object({
   name: z.string().optional(),
   image: z.string().nullish()
+});
+
+/**
+ * Success
+ */
+export const zUpdateUserResponse = z.object({
+  user: zUser.optional()
 });
 
 export const zDeleteUserBody = z.object({
@@ -499,9 +677,25 @@ export const zDeleteUserBody = z.object({
   token: z.string().optional()
 });
 
+/**
+ * User deletion processed successfully
+ */
+export const zDeleteUserResponse = z.object({
+  success: z.boolean(),
+  message: z.enum(['User deleted', 'Verification email sent'])
+});
+
 export const zRequestPasswordResetBody = z.object({
   email: z.string(),
   redirectTo: z.string().optional()
+});
+
+/**
+ * Success
+ */
+export const zRequestPasswordResetResponse = z.object({
+  status: z.boolean().optional(),
+  message: z.string().optional()
 });
 
 export const zResetPasswordCallbackPath = z.object({
@@ -512,13 +706,46 @@ export const zResetPasswordCallbackQuery = z.object({
   callbackURL: z.string()
 });
 
+/**
+ * Success
+ */
+export const zResetPasswordCallbackResponse = z.object({
+  token: z.string().optional()
+});
+
+/**
+ * Success
+ */
+export const zListUserSessionsResponse = z.array(zSession);
+
 export const zPostRevokeSessionBody = z.object({
   token: z.string()
 });
 
+/**
+ * Success
+ */
+export const zPostRevokeSessionResponse = z.object({
+  status: z.boolean()
+});
+
 export const zPostRevokeSessionsBody = z.record(z.string(), z.unknown());
 
+/**
+ * Success
+ */
+export const zPostRevokeSessionsResponse = z.object({
+  status: z.boolean()
+});
+
 export const zPostRevokeOtherSessionsBody = z.record(z.string(), z.unknown());
+
+/**
+ * Success
+ */
+export const zPostRevokeOtherSessionsResponse = z.object({
+  status: z.boolean()
+});
 
 export const zLinkSocialAccountBody = z.object({
   callbackURL: z.string().optional(),
@@ -578,13 +805,50 @@ export const zLinkSocialAccountBody = z.object({
   additionalData: z.record(z.string(), z.unknown()).optional()
 });
 
+/**
+ * Success
+ */
+export const zLinkSocialAccountResponse = z.object({
+  url: z.string().optional(),
+  redirect: z.boolean(),
+  status: z.boolean().optional()
+});
+
+/**
+ * Success
+ */
+export const zListUserAccountsResponse = z.array(z.object({
+  id: z.string(),
+  providerId: z.string(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+  accountId: z.string(),
+  userId: z.string(),
+  scopes: z.array(z.string())
+}));
+
 export const zGetDeleteUserCallbackQuery = z.object({
   token: z.string().optional(),
   callbackURL: z.string().optional()
 });
 
+/**
+ * User successfully deleted
+ */
+export const zGetDeleteUserCallbackResponse = z.object({
+  success: z.boolean(),
+  message: z.enum(['User deleted'])
+});
+
 export const zPostUnlinkAccountBody = z.object({
   accountId: z.string()
+});
+
+/**
+ * Success
+ */
+export const zPostUnlinkAccountResponse = z.object({
+  status: z.boolean().optional()
 });
 
 export const zPostRefreshTokenBody = z.union([
@@ -598,6 +862,18 @@ export const zPostRefreshTokenBody = z.union([
   })
 ]);
 
+/**
+ * Access token refreshed successfully
+ */
+export const zPostRefreshTokenResponse = z.object({
+  tokenType: z.string().optional(),
+  idToken: z.string().optional(),
+  accessToken: z.string().optional(),
+  refreshToken: z.string().optional(),
+  accessTokenExpiresAt: z.iso.datetime().optional(),
+  refreshTokenExpiresAt: z.iso.datetime().optional()
+});
+
 export const zPostGetAccessTokenBody = z.union([
   z.object({
     accountId: z.string(),
@@ -608,3 +884,43 @@ export const zPostGetAccessTokenBody = z.union([
     userId: z.string().optional()
   })
 ]);
+
+/**
+ * A Valid access token
+ */
+export const zPostGetAccessTokenResponse = z.object({
+  tokenType: z.string().optional(),
+  idToken: z.string().optional(),
+  accessToken: z.string().optional(),
+  accessTokenExpiresAt: z.iso.datetime().optional()
+});
+
+/**
+ * Success
+ */
+export const zGetAccountInfoResponse = z.strictObject({
+  user: z.object({
+    name: z.string().optional(),
+    email: z.string().nullish(),
+    image: z.string().optional(),
+    emailVerified: z.boolean()
+  }),
+  account: z.strictObject({
+    id: z.string(),
+    providerId: z.string(),
+    accountId: z.string()
+  }),
+  data: z.record(z.string(), z.unknown())
+});
+
+/**
+ * API is working
+ */
+export const zGetOkResponse = z.object({
+  ok: z.boolean()
+});
+
+/**
+ * The HTML content of the error page
+ */
+export const zGetErrorResponse = z.string();

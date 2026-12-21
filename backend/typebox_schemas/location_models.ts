@@ -102,6 +102,18 @@ export type MunicipalitySearchResult = Infer<typeof municipalitySearchResultSche
 
 export const wardListSchema = listOfObject(wardSchema);
 
+export const wardSearchResultSchema = withPagination(wardSchema);
+export type WardSearchResult = Infer<typeof wardSearchResultSchema>;
+
+export const wardDetailsSchema = t.Object(
+	{
+		...wardSchema.properties,
+		municipality: Ref(municipalitySchema),
+	},
+	{ $id: "WardDetails", description: "A ward together with its parent municipality" },
+);
+export type WardDetails = Infer<typeof wardDetailsSchema>;
+
 export const municipalityDetailsSchema = t.Object(
 	{
 		...municipalitySchema.properties,
@@ -164,6 +176,8 @@ export const locationElysiaModels = new Elysia({
 }).model({
 	Ward: wardSchema,
 	WardList: wardListSchema,
+	WardSearchResult: wardSearchResultSchema,
+	WardDetails: wardDetailsSchema,
 	WardInsertBody: wardInsertSchema,
 	WardUpdateBody: wardUpdateSchema,
 	MunicipalityWardInsertBody: municipalityWardInsertSchema,

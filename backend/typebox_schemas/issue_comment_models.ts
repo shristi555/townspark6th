@@ -7,7 +7,12 @@ import {
 } from "./search_filters";
 import type { Infer } from "./utility_types";
 import { baseInsertSchemaProperties, baseSelectSchemaProperties } from "./utility_types/crud_types";
-import { buildUpdateSchema, listOfObject, Ref, withPagination } from "./utility_types/reference_utility";
+import {
+	buildUpdateSchema,
+	listOfObject,
+	Ref,
+	withPagination,
+} from "./utility_types/reference_utility";
 import { optional, uuid } from "./utility_types/utility_models";
 
 const issueCommentBodySchema = t.Object({
@@ -73,7 +78,6 @@ export const issueCommentDetailsListSchema = listOfObject(issueCommentDetailsSch
 
 export const issueCommentSearchResultSchema = withPagination(issueCommentDetailsSchema);
 export type IssueCommentSearchResult = Infer<typeof issueCommentSearchResultSchema>;
-
 
 export const issueCommentSearchFields = ["body"] as const;
 export type IssueCommentSearchFields = (typeof issueCommentSearchFields)[number];

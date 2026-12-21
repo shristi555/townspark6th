@@ -51,35 +51,35 @@ export type IssueCategorySearchResult = Infer<typeof issueCategorySearchResultSc
 
 export const issueCategoryDetailsSchema = t.Object(
 	{
-	...issueCategorySchema.properties,
+		...issueCategorySchema.properties,
 
-	totalIssues: numericValue({
-		description: "The total number of issues belonging to this category",
-	}),
+		totalIssues: numericValue({
+			description: "The total number of issues belonging to this category",
+		}),
 
-	solvedIssues: numericValue({
-		description: "The total number of issues belonging to this category that have been solved",
-	}),
+		solvedIssues: numericValue({
+			description:
+				"The total number of issues belonging to this category that have been solved",
+		}),
 
-	pendingIssues: numericValue({
-		description: "The total number of issues belonging to this category that are pending",
-	}),
+		pendingIssues: numericValue({
+			description: "The total number of issues belonging to this category that are pending",
+		}),
 
-	totalMunicipalities: numericValue({
-		description:
-			"The total number of municipalities that have issues belonging to this category",
-	}),
+		totalMunicipalities: numericValue({
+			description:
+				"The total number of municipalities that have issues belonging to this category",
+		}),
 	},
 	{ $id: "IssueCategoryDetails", description: "An issue category with its statistics" },
 );
 
 export type IssueCategoryDetails = Infer<typeof issueCategoryDetailsSchema>;
 
-
 export const issueCategorySearchFields = ["name"] as const;
 export type IssueCategorySearchFields = (typeof issueCategorySearchFields)[number];
 
-export const issueCategoryOrderByFields = ["name", "created_at"] as const;
+export const issueCategoryOrderByFields = ["name"] as const;
 export type IssueCategoryOrderByFields = (typeof issueCategoryOrderByFields)[number];
 
 export const issueCategorySearchFieldSchema = buildSearchFieldEnum(issueCategorySearchFields, {

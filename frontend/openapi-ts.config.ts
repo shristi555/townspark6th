@@ -8,7 +8,7 @@ export default defineConfig({
 		{
 			name: "zod",
 			requests: true,
-			responses: false,
+			responses: true,
 			$resolvers: {
 				string(ctx) {
 					const { $, schema, symbols } = ctx;

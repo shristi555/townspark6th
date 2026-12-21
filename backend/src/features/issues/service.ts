@@ -102,10 +102,6 @@ class _IssueService extends BaseService<
 		super("issues", issueSearchFilterSchema);
 	}
 
-	// ---------------------------------------------------------------------
-	// search / order maps
-	// ---------------------------------------------------------------------
-
 	override getSearchMap(query: string): Record<IssueSearchFields, SQL | undefined> {
 		return {
 			name: ilike(issues.name, query),
@@ -121,10 +117,6 @@ class _IssueService extends BaseService<
 			municipality_name: nearestMunicipalityName,
 		};
 	}
-
-	// ---------------------------------------------------------------------
-	// CRUD implementations
-	// ---------------------------------------------------------------------
 
 	async insertImpl(data: IssueInsertBody, user: AuthUser): Promise<string> {
 		await this.assertCategoryExists(data.categoryId, user);
@@ -142,7 +134,6 @@ class _IssueService extends BaseService<
 					description: data.description,
 					location: data.location,
 					images,
-					// status, counters and timestamps come from the column defaults
 				})
 				.returning({ id: issues.id });
 

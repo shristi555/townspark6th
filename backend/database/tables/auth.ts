@@ -102,11 +102,6 @@ export type VerificationDbInsert = typeof verification.$inferInsert;
 export type VerificationDbSelect = typeof verification.$inferSelect;
 export type VerificationDbUpdate = Partial<VerificationDbInsert>;
 
-export const userRelations = relations(user, ({ many }) => ({
-	sessions: many(session),
-	accounts: many(account),
-}));
-
 export const sessionRelations = relations(session, ({ one }) => ({
 	user: one(user, { fields: [session.userId], references: [user.id] }),
 }));

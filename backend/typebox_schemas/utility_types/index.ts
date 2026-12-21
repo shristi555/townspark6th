@@ -97,6 +97,7 @@ export type StripNeverProps<T> = {
 	[K in keyof T as [T[K]] extends [never] ? never : K]: T[K];
 };
 
+
 export type Infer<T extends TSchema> = StripNeverProps<Static<T>>;
 
 export const elysiaUtilityModels = new Elysia({
