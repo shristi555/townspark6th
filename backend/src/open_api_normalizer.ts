@@ -345,6 +345,45 @@ function normalizeEmptyObjects(node: SchemaObject): void {
 	}
 }
 
+/**
+ * Elysia's `t.Ref("Id")` emits a bare `{ $ref: "Id" }`. @elysia/openapi only rewrites
+ * these to `#/components/schemas/Id` for bodies/responses; query/path/header parameters
+ * (flattened from the object schema) keep the bare id. Fix those here.
+ *
+ * In OpenAPI 3.0, siblings of `$ref` (nullable, default, description) are ignored by
+ * tooling, so when present the ref is wrapped as `allOf: [{ $ref }]` (the standard 3.0 idiom).
+ */
+function normalizeRefs(node: SchemaObject): void {
+	if (typeof node.$ref !== "string") return;
+
+	if (!node.$ref.startsWith("#")) {
+		node.$ref = `#/components/schemas/${node.$ref}`;
+	}
+
+	const siblingKeys = Object.keys(node).filter((k) => k !== "$ref");
+	if (siblingKeys.length === 0) return;
+
+	const ref = node.$ref;
+	delete node.$ref;
+	node.allOf = [{ $ref: ref }];
+}
+
+function findUnresolvedRefs(spec: unknown): string[] {
+	const root = spec as { components?: { schemas?: Record<string, unknown> } };
+	const known = new Set(Object.keys(root.components?.schemas ?? {}));
+	const missing = new Set<string>();
+	const prefix = "#/components/schemas/";
+
+	walkBottomUp(spec, (node) => {
+		if (typeof node.$ref !== "string") return;
+		if (!node.$ref.startsWith(prefix) || !known.has(node.$ref.slice(prefix.length))) {
+			missing.add(node.$ref);
+		}
+	});
+
+	return [...missing];
+}
+
 function stripNonStandardProps(node: SchemaObject): void {
 	// delete node.$id;
 	// delete node.error;
@@ -354,6 +393,7 @@ function stripNonStandardProps(node: SchemaObject): void {
 export function normalizeOpenApiSpec(spec: unknown, config: NormalizationConfig = CONFIG): unknown {
 	walkBottomUp(spec, (node, key) => {
 		normalizeFiles(node);
+		normalizeRefs(node);
 		normalizeAnyOf(node);
 		normalizeEnumDefaults(node, key, config.enumDefaults);
 		normalizeEmptyObjects(node);
@@ -419,6 +459,11 @@ async function main(): Promise<void> {
 	fs.writeFileSync(savePath, `${JSON.stringify(spec, null, 2)}\n`, "utf-8");
 
 	console.log(`Normalized OpenAPI spec saved to ${savePath}`);
+
+	const unresolved = findUnresolvedRefs(spec);
+	if (unresolved.length > 0) {
+		console.warn(`Warning: unresolved $ref(s):\n  - ${unresolved.join("\n  - ")}`);
+	}
 
 	const remaining = findRemainingAnyOf(spec);
 	if (remaining.length > 0) {
