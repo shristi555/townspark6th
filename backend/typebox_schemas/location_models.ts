@@ -9,8 +9,8 @@ import {
 	baseInsertSchemaProperties,
 	baseSelectSchemaProperties,
 	buildUpdateSchema,
-	listOfObject,
 	latLongSchema,
+	listOfObject,
 	Ref,
 	uuid,
 	withPagination,
@@ -124,11 +124,10 @@ export const municipalityDetailsSchema = t.Object(
 
 export type MunicipalityDetails = Infer<typeof municipalityDetailsSchema>;
 
-
 export const municipalitySearchFields = ["name"] as const;
 export type MunicipalitySearchFields = (typeof municipalitySearchFields)[number];
 
-export const municipalityOrderByFields = ["name", "created_at"] as const;
+export const municipalityOrderByFields = ["name"] as const;
 export type MunicipalityOrderByFields = (typeof municipalityOrderByFields)[number];
 
 export const municipalitySearchFieldSchema = buildSearchFieldEnum(municipalitySearchFields, {
