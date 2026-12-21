@@ -1,9 +1,22 @@
 import { relations } from "drizzle-orm";
 
-import { user } from "./auth";
+import { account, session, user } from "./auth";
 import { issueCategories } from "./categories";
 import { issueComments, issueLikes, issues, issueUpdates } from "./issues";
 import { municipalities, wards } from "./locations";
+
+export const userRelations = relations(user, ({ many }) => ({
+	sessions: many(session),
+	accounts: many(account),
+	issues: many(issues),
+	issueUpdates: many(issueUpdates),
+	issueLikes: many(issueLikes),
+	issueComments: many(issueComments),
+}));
+
+export const issueCategoryRelations = relations(issueCategories, ({ many }) => ({
+	issues: many(issues),
+}));
 
 export const municipalityRelations = relations(municipalities, ({ many }) => ({
 	wards: many(wards),
@@ -18,7 +31,10 @@ export const wardRelations = relations(wards, ({ one }) => ({
 
 export const issueRelations = relations(issues, ({ one, many }) => ({
 	reporter: one(user, { fields: [issues.reporterId], references: [user.id] }),
-	category: one(issueCategories, { fields: [issues.categoryId], references: [issueCategories.id] }),
+	category: one(issueCategories, {
+		fields: [issues.categoryId],
+		references: [issueCategories.id],
+	}),
 	updates: many(issueUpdates),
 	likes: many(issueLikes),
 	comments: many(issueComments),
