@@ -22,6 +22,24 @@ import { BadRequestError } from "@/error_handler";
 
 import { BaseService, type BaseTable, type InsertPrepare, type SqlQuery } from "../base_service";
 
+function getExtraFields(user: AuthUser) {
+	return {
+		likesCount:
+			sql<number>`(select count(*) from ${issueLikes} where ${issueLikes.issueId} = ${issues.id})`
+				.mapWith(Number)
+				.as("likesCount"),
+		commentsCount:
+			sql<number>`(select count(*) from ${issueComments} where ${issueComments.issueId} = ${issues.id})`
+				.mapWith(Number)
+				.as("commentsCount"),
+		isLiked: user.id
+			? sql<boolean>`exists(select 1 from ${issueLikes} where ${issueLikes.issueId} = ${issues.id} and ${issueLikes.userId} = ${user.id})`
+					.mapWith(Boolean)
+					.as("isLiked")
+			: sql<boolean>`false`.mapWith(Boolean).as("isLiked"),
+	};
+}
+
 class _IssueService extends BaseService<
 	IssueInsertBody,
 	IssueUpdateBody,
@@ -108,14 +126,7 @@ class _IssueService extends BaseService<
 		const res: IssueDetails | undefined = await db.query.issues.findFirst({
 			where: eq(issues.id, id),
 			extras: {
-				likesCount:
-					sql<number>`(select count(*) from ${issueLikes} where ${issueLikes.issueId} = ${issues.id})`
-						.mapWith(Number)
-						.as("likesCount"),
-				commentsCount:
-					sql<number>`(select count(*) from ${issueComments} where ${issueComments.issueId} = ${issues.id})`
-						.mapWith(Number)
-						.as("commentsCount"),
+				...getExtraFields(user),
 			},
 			with: {
 				category: true,
@@ -135,7 +146,7 @@ class _IssueService extends BaseService<
 
 	async search(
 		filters: IssueSearchFilter,
-		_user: AuthUser,
+		user: AuthUser,
 		baseConditions: SqlQuery[] = [],
 	): Promise<IssueSearchResult> {
 		const conditions = [
@@ -150,14 +161,7 @@ class _IssueService extends BaseService<
 			db.query.issues.findMany({
 				...dbFilters,
 				extras: {
-					likesCount:
-						sql<number>`(select count(*) from ${issueLikes} where ${issueLikes.issueId} = ${issues.id})`
-							.mapWith(Number)
-							.as("likesCount"),
-					commentsCount:
-						sql<number>`(select count(*) from ${issueComments} where ${issueComments.issueId} = ${issues.id})`
-							.mapWith(Number)
-							.as("commentsCount"),
+					...getExtraFields(user),
 				},
 				with: {
 					category: true,

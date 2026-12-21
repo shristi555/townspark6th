@@ -13,6 +13,7 @@ import {
 import {
 	baseInsertSchemaProperties,
 	baseSelectSchemaProperties,
+	booleanIndicator,
 	buildUpdateSchema,
 	latLongSchema,
 	listOfObject,
@@ -79,6 +80,7 @@ export const issueSchema = t.Object(
 			description: "The total comments of this issue",
 		}),
 
+		isLiked: booleanIndicator("weather this particular issue is liked by current user or not"),
 		/// following are the fields obtained after joins
 		/// available for just select queries
 		category: Ref(issueCategorySchema),
