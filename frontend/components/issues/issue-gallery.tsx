@@ -11,9 +11,10 @@ import { IssueGalleryInteractive } from "./issue-gallery-interactive";
 interface IssueGalleryProps {
 	images: string[]; // the storage keys of images since they will definately come from backend
 	className?: string;
+	priority?: boolean;
 }
 
-export function IssueGallery({ images, className = "" }: IssueGalleryProps) {
+export function IssueGallery({ images, priority = false, className = "" }: IssueGalleryProps) {
 	if (!images || images.length === 0) return null;
 
 	// Single image: 100% Server Component, 0 KB client JS
@@ -26,9 +27,8 @@ export function IssueGallery({ images, className = "" }: IssueGalleryProps) {
 					src={first}
 					alt={first}
 
-
 					sizePreset="content"
-					priority
+					priority={priority}
 					className="object-cover"
 				/>
 			</figure>

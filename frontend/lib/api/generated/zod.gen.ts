@@ -683,7 +683,8 @@ export const zIssueComment = z.object({
   issueId: z.uuid(),
   userId: z.string(),
   parentId: z.uuid().nullish().default(null),
-  body: z.string().min(1)
+  body: z.string().min(1),
+  author: zUserProfile
 });
 
 /**
@@ -704,6 +705,7 @@ export const zIssueCommentDetails = z.object({
   userId: z.string(),
   parentId: z.uuid().nullish().default(null),
   body: z.string().min(1),
+  author: zUserProfile,
   replies: zIssueCommentList
 });
 
