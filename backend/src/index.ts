@@ -37,8 +37,9 @@ export const app = new Elysia()
 	.use(issueRoutes);
 
 if (import.meta.main) {
-	app.listen(3000);
-	console.log("Server running on http://localhost:3000");
+	const port = process.env.PORT ?? 6969;
+	app.listen(port);
+	console.log(`Server running on http://localhost:${port}`);
 }
 
 export type App = typeof app;
