@@ -74,7 +74,7 @@ export function buildSearchFilterSchema<
 			),
 
 			searchField: optional(Ref(props.searchFields)),
-			orderByField: optional(Ref(props.orderByFields)),
+			SortField: optional(Ref(props.orderByFields)),
 			orderByDirection: optional(Ref(sortDirectionSchema)),
 			timeRange: optional(Ref(tstzRangeSchema)),
 

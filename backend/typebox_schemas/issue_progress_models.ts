@@ -92,5 +92,5 @@ export const issueProgressElysiaModels = new Elysia({
 	// search filters
 	IssueProgressSearchFilter: issueProgressSearchFilterSchema,
 	IssueProgressSearchField: issueProgressSearchFieldSchema,
-	IssueProgressOrderByField: issueProgressOrderByFieldSchema,
+	IssueProgressSortField: issueProgressOrderByFieldSchema,
 });

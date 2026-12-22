@@ -214,7 +214,7 @@ export abstract class BaseService<
 		const { orderByDirection } = filters;
 		const orderMap = this.orderFieldMap;
 
-		const finalOrderField = filters.orderByField as keyof typeof orderMap;
+		const finalOrderField = filters.SortField as keyof typeof orderMap;
 		const targetColumn = orderMap[finalOrderField] ?? this.table.createdAt;
 
 		return orderByDirection === "descending" ? desc(targetColumn) : asc(targetColumn);

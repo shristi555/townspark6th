@@ -189,10 +189,10 @@ export const locationElysiaModels = new Elysia({
 	// search filters
 	MunicipalitySearchFilter: municipalitySearchFilterSchema,
 	MunicipalitySearchField: municipalitySearchFieldSchema,
-	MunicipalityOrderByField: municipalityOrderByFieldSchema,
+	MunicipalitySortField: municipalityOrderByFieldSchema,
 
 	// search filters
 	WardSearchFilter: wardSearchFilterSchema,
 	WardSearchField: wardSearchFieldSchema,
-	WardOrderByField: wardOrderByFieldSchema,
+	WardSortField: wardOrderByFieldSchema,
 });

@@ -361,6 +361,11 @@ export const zIssueCategoryDetails = z.object({
 export const zIssueCategorySearchField = z.enum(['name']).default('name');
 
 /**
+ * The field to sort the IssueCategory by, if given the result will be ordered according to this field, either ascending or descending
+ */
+export const zIssueCategorySortField = z.enum(['name']).default('name');
+
+/**
  * IssueCategorySearchFilter
  *
  * The search filter for IssueCategory
@@ -368,17 +373,12 @@ export const zIssueCategorySearchField = z.enum(['name']).default('name');
 export const zIssueCategorySearchFilter = z.object({
   searchQuery: z.string().nullish().default(null),
   searchField: zIssueCategorySearchField.nullish(),
-  orderByField: z.unknown().nullish(),
+  SortField: zIssueCategorySortField.nullish(),
   orderByDirection: zSortDirection.nullish(),
   timeRange: zTstzRange.nullish(),
   page: z.coerce.number().gte(0).default(1),
   limit: z.coerce.number().gte(0).default(20)
 });
-
-/**
- * The field to sort the IssueCategory by, if given the result will be ordered according to this field, either ascending or descending
- */
-export const zIssueCategoryOrderByField = z.enum(['name']).default('name');
 
 /**
  * A ward of a municipality
@@ -531,6 +531,11 @@ export const zMunicipalityDetails = z.object({
 export const zMunicipalitySearchField = z.enum(['name']).default('name');
 
 /**
+ * The field to sort the Municipality by, if given the result will be ordered according to this field, either ascending or descending
+ */
+export const zMunicipalitySortField = z.enum(['name']).default('name');
+
+/**
  * MunicipalitySearchFilter
  *
  * The search filter for Municipality
@@ -538,7 +543,7 @@ export const zMunicipalitySearchField = z.enum(['name']).default('name');
 export const zMunicipalitySearchFilter = z.object({
   searchQuery: z.string().nullish().default(null),
   searchField: zMunicipalitySearchField.nullish(),
-  orderByField: z.unknown().nullish(),
+  SortField: zMunicipalitySortField.nullish(),
   orderByDirection: zSortDirection.nullish(),
   timeRange: zTstzRange.nullish(),
   page: z.coerce.number().gte(0).default(1),
@@ -546,14 +551,14 @@ export const zMunicipalitySearchFilter = z.object({
 });
 
 /**
- * The field to sort the Municipality by, if given the result will be ordered according to this field, either ascending or descending
- */
-export const zMunicipalityOrderByField = z.enum(['name']).default('name');
-
-/**
  * The field to search the Ward by, if given the result will be filtered according to this field, if not given all possible fields will be searched
  */
 export const zWardSearchField = z.enum(['name', 'municipality_name']).default('name');
+
+/**
+ * The field to sort the Ward by, if given the result will be ordered according to this field, either ascending or descending
+ */
+export const zWardSortField = z.enum(['name', 'created_at']).default('name');
 
 /**
  * WardSearchFilter
@@ -563,17 +568,12 @@ export const zWardSearchField = z.enum(['name', 'municipality_name']).default('n
 export const zWardSearchFilter = z.object({
   searchQuery: z.string().nullish().default(null),
   searchField: zWardSearchField.nullish(),
-  orderByField: z.unknown().nullish(),
+  SortField: zWardSortField.nullish(),
   orderByDirection: zSortDirection.nullish(),
   timeRange: zTstzRange.nullish(),
   page: z.coerce.number().gte(0).default(1),
   limit: z.coerce.number().gte(0).default(20)
 });
-
-/**
- * The field to sort the Ward by, if given the result will be ordered according to this field, either ascending or descending
- */
-export const zWardOrderByField = z.enum(['name', 'created_at']).default('name');
 
 /**
  * The payload to give when submitting a progress update on an issue
@@ -630,6 +630,11 @@ export const zIssueProgressList = z.array(zIssueProgress);
 export const zIssueProgressSearchField = z.enum(['title', 'description']).default('title');
 
 /**
+ * The field to sort the IssueProgress by, if given the result will be ordered according to this field, either ascending or descending
+ */
+export const zIssueProgressSortField = z.enum(['title', 'created_at']).default('title');
+
+/**
  * IssueProgressSearchFilter
  *
  * The search filter for IssueProgress
@@ -637,17 +642,12 @@ export const zIssueProgressSearchField = z.enum(['title', 'description']).defaul
 export const zIssueProgressSearchFilter = z.object({
   searchQuery: z.string().nullish().default(null),
   searchField: zIssueProgressSearchField.nullish(),
-  orderByField: z.unknown().nullish(),
+  SortField: zIssueProgressSortField.nullish(),
   orderByDirection: zSortDirection.nullish(),
   timeRange: zTstzRange.nullish(),
   page: z.coerce.number().gte(0).default(1),
   limit: z.coerce.number().gte(0).default(20)
 });
-
-/**
- * The field to sort the IssueProgress by, if given the result will be ordered according to this field, either ascending or descending
- */
-export const zIssueProgressOrderByField = z.enum(['title', 'created_at']).default('title');
 
 /**
  * The payload to give when commenting on an issue, give parentId for replies
@@ -730,6 +730,11 @@ export const zIssueCommentDetailsSearchResult = z.object({
 export const zIssueCommentSearchField = z.enum(['body']).default('body');
 
 /**
+ * The field to sort the IssueComment by, if given the result will be ordered according to this field, either ascending or descending
+ */
+export const zIssueCommentSortField = z.enum(['created_at']).default('created_at');
+
+/**
  * IssueCommentSearchFilter
  *
  * The search filter for IssueComment
@@ -737,17 +742,12 @@ export const zIssueCommentSearchField = z.enum(['body']).default('body');
 export const zIssueCommentSearchFilter = z.object({
   searchQuery: z.string().nullish().default(null),
   searchField: zIssueCommentSearchField.nullish(),
-  orderByField: z.unknown().nullish(),
+  SortField: zIssueCommentSortField.nullish(),
   orderByDirection: zSortDirection.nullish(),
   timeRange: zTstzRange.nullish(),
   page: z.coerce.number().gte(0).default(1),
   limit: z.coerce.number().gte(0).default(20)
 });
-
-/**
- * The field to sort the IssueComment by, if given the result will be ordered according to this field, either ascending or descending
- */
-export const zIssueCommentOrderByField = z.enum(['created_at']).default('created_at');
 
 /**
  * A like on an issue by a user
@@ -807,6 +807,11 @@ export const zIssueLikeStatus = z.object({
 export const zIssueLikeSearchField = z.enum(['user_name']).default('user_name');
 
 /**
+ * The field to sort the IssueLike by, if given the result will be ordered according to this field, either ascending or descending
+ */
+export const zIssueLikeSortField = z.enum(['created_at']).default('created_at');
+
+/**
  * IssueLikeSearchFilter
  *
  * The search filter for IssueLike
@@ -814,17 +819,12 @@ export const zIssueLikeSearchField = z.enum(['user_name']).default('user_name');
 export const zIssueLikeSearchFilter = z.object({
   searchQuery: z.string().nullish().default(null),
   searchField: zIssueLikeSearchField.nullish(),
-  orderByField: z.unknown().nullish(),
+  SortField: zIssueLikeSortField.nullish(),
   orderByDirection: zSortDirection.nullish(),
   timeRange: zTstzRange.nullish(),
   page: z.coerce.number().gte(0).default(1),
   limit: z.coerce.number().gte(0).default(20)
 });
-
-/**
- * The field to sort the IssueLike by, if given the result will be ordered according to this field, either ascending or descending
- */
-export const zIssueLikeOrderByField = z.enum(['created_at']).default('created_at');
 
 export const zIssueLikeResponse = z.object({
   isLiked: z.boolean(),
@@ -942,6 +942,11 @@ export const zIssueSearchResult = z.object({
 export const zIssueSearchField = z.enum(['name', 'category']).default('name');
 
 /**
+ * The field to sort the Issue by, if given the result will be ordered according to this field, either ascending or descending
+ */
+export const zIssueSortField = z.enum(['name', 'category']).default('name');
+
+/**
  * IssueSearchFilter
  *
  * The search filter for Issue
@@ -949,17 +954,12 @@ export const zIssueSearchField = z.enum(['name', 'category']).default('name');
 export const zIssueSearchFilter = z.object({
   searchQuery: z.string().nullish().default(null),
   searchField: zIssueSearchField.nullish(),
-  orderByField: z.unknown().nullish(),
+  SortField: zIssueSortField.nullish(),
   orderByDirection: zSortDirection.nullish(),
   timeRange: zTstzRange.nullish(),
   page: z.coerce.number().gte(0).default(1),
   limit: z.coerce.number().gte(0).default(20)
 });
-
-/**
- * The field to sort the Issue by, if given the result will be ordered according to this field, either ascending or descending
- */
-export const zIssueOrderByField = z.enum(['name', 'category']).default('name');
 
 export const zGetPublicMediaPath = z.object({
   storageKey: z.string()
@@ -1066,7 +1066,7 @@ export const zRevokeOtherSessionsResponse = zAuthStatus;
 export const zSearchIssuesQuery = z.object({
   searchQuery: z.string().nullish().default(null),
   searchField: zMunicipalitySearchField.nullish(),
-  orderByField: z.unknown().nullish(),
+  SortField: zMunicipalitySortField.nullish(),
   orderByDirection: zSortDirection.nullish(),
   timeRange: zTstzRange.nullish(),
   page: z.coerce.number().gte(0).default(1),
@@ -1118,7 +1118,7 @@ export const zUpdateIssuesResponse = zMunicipality;
 export const zSearchIssues2Query = z.object({
   searchQuery: z.string().nullish().default(null),
   searchField: zIssueCategorySearchField.nullish(),
-  orderByField: z.unknown().nullish(),
+  SortField: zIssueCategorySortField.nullish(),
   orderByDirection: zSortDirection.nullish(),
   timeRange: zTstzRange.nullish(),
   page: z.coerce.number().gte(0).default(1),
@@ -1170,7 +1170,7 @@ export const zUpdateIssues2Response = zIssueCategory;
 export const zSearchIssues3Query = z.object({
   searchQuery: z.string().nullish().default(null),
   searchField: zIssueSearchField.nullish(),
-  orderByField: z.unknown().nullish(),
+  SortField: zIssueSortField.nullish(),
   orderByDirection: zSortDirection.nullish(),
   timeRange: zTstzRange.nullish(),
   page: z.coerce.number().gte(0).default(1),

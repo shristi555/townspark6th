@@ -99,7 +99,7 @@ export const issueLikeElysiaModels = new Elysia({
 	// search filters
 	IssueLikeSearchFilter: issueLikeSearchFilterSchema,
 	IssueLikeSearchField: issueLikeSearchFieldSchema,
-	IssueLikeOrderByField: issueLikeOrderByFieldSchema,
+	IssueLikeSortField: issueLikeOrderByFieldSchema,
 
 	IssueLikeResponse: issueLikeResponseSchema,
 });

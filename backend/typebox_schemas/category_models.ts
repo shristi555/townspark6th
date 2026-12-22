@@ -110,5 +110,5 @@ export const categoryElysiaModels = new Elysia({
 	// search filters
 	IssueCategorySearchFilter: issueCategorySearchFilterSchema,
 	IssueCategorySearchField: issueCategorySearchFieldSchema,
-	IssueCategoryOrderByField: issueCategoryOrderByFieldSchema,
+	IssueCategorySortField: issueCategoryOrderByFieldSchema,
 });

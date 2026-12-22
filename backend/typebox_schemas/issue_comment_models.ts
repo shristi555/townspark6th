@@ -115,5 +115,5 @@ export const issueCommentElysiaModels = new Elysia({
 	// search filters
 	IssueCommentSearchFilter: issueCommentSearchFilterSchema,
 	IssueCommentSearchField: issueCommentSearchFieldSchema,
-	IssueCommentOrderByField: issueCommentOrderByFieldSchema,
+	IssueCommentSortField: issueCommentOrderByFieldSchema,
 });
