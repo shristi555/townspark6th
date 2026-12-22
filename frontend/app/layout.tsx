@@ -1,3 +1,5 @@
+import { getServerSession } from "@auth/server_side_service";
+import { AuthProvider } from "@providers/auth-provider";
 import type { Metadata } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 
@@ -35,7 +37,9 @@ export const metadata: Metadata = {
 	},
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+	const user = await getServerSession();
+
 	return (
 		<html
 			lang="en"
@@ -44,7 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 			<body
 				className="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased transition-colors duration-150 ease-out"
 				suppressHydrationWarning>
-				{children}
+				<AuthProvider initialUser={user}>{children}</AuthProvider>
 			</body>
 		</html>
 	);
