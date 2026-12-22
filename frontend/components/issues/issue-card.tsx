@@ -8,7 +8,7 @@ export function IssueCard({ issue }: { issue: Issue }) {
 	const isLiked = true;
 	return (
 		<article className="h-full p-4 rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline shadow-[0_4px_16px_-2px_rgba(15,29,46,0.05)] dark:shadow-[0_4px_20px_-2px_rgba(0,0,0,0.35)] flex flex-col gap-4 transition-colors transition-transform duration-200 hover:scale-[1.025]">
-			{/* Top Metadata Bar */}
+			{/* Top Metadata Bar
 			<header className="flex items-center justify-between gap-2 flex-wrap">
 				<div className="flex items-center gap-2 min-w-0">
 					<span className="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 text-label-sm font-label text-light-primary dark:text-dark-primary">
@@ -23,7 +23,7 @@ export function IssueCard({ issue }: { issue: Issue }) {
 						{issue.municipality.name}, {"500m"}
 					</span>
 				</div>
-			</header>
+			</header> */}
 
 			{/* Evidence Image Frame (16:10) */}
 			<Link
