@@ -99,7 +99,12 @@ class _IssueCommentService extends BaseService<
 		return await db.query.issueComments.findFirst({
 			where: eq(issueComments.id, id),
 			with: {
-				replies: true,
+				replies: {
+					with: {
+						author: true,
+					},
+				},
+				author: true,
 			},
 		});
 	}

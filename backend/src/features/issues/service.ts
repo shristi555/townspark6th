@@ -136,7 +136,12 @@ class _IssueService extends BaseService<
 				municipality: true,
 				comments: {
 					with: {
-						replies: true,
+						replies: {
+							with: {
+								author: true,
+							},
+						},
+						author: true,
 					},
 				},
 			},

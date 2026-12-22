@@ -5,7 +5,7 @@ import {
 	buildSearchFieldEnum,
 	buildSearchFilterSchema,
 } from "./search_filters";
-import type { Infer } from "./utility_types";
+import { userProfileSchema, type Infer } from "./utility_types";
 import { baseInsertSchemaProperties, baseSelectSchemaProperties } from "./utility_types/crud_types";
 import {
 	buildUpdateSchema,
@@ -55,6 +55,8 @@ export const issueCommentSchema = t.Object(
 		userId: t.String({ description: "The id of the commenter" }),
 		parentId: optional(uuid("parent comment")),
 		...issueCommentBodySchema.properties,
+
+		author: Ref(userProfileSchema),
 	},
 	{ $id: "IssueComment", description: "A comment or reply on an issue" },
 );

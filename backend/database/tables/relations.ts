@@ -57,7 +57,7 @@ export const issueLikeRelations = relations(issueLikes, ({ one }) => ({
 
 export const issueCommentRelations = relations(issueComments, ({ one, many }) => ({
 	issue: one(issues, { fields: [issueComments.issueId], references: [issues.id] }),
-	user: one(user, { fields: [issueComments.userId], references: [user.id] }),
+	author: one(user, { fields: [issueComments.userId], references: [user.id] }),
 	parent: one(issueComments, {
 		fields: [issueComments.parentId],
 		references: [issueComments.id],
