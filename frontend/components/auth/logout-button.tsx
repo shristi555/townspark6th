@@ -1,6 +1,6 @@
 "use client";
 
-import { useAuth } from "@providers/auth_provider";
+import { useAuth } from "@providers/auth-provider";
 import { Loader2, LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
