@@ -1,6 +1,7 @@
 import { getServerUser } from "@auth/server_side_service";
 
 import { LoginButton } from "@/components/auth";
+import { SsrCarousel } from "@/components/carousel/carousel";
 import { CommentThread } from "@/components/comments/comment-thread";
 import { IssueCard } from "@/components/issues/issue-card";
 import { IssueGallery } from "@/components/issues/issue-gallery";
@@ -302,6 +303,8 @@ export default async function Home() {
 			<ProgressTimeline entries={dummyTimelineEntries}></ProgressTimeline>
 
 			<CommentThread comments={dummyComments}></CommentThread>
+
+			<SsrCarousel images={dummyImages}></SsrCarousel>
 		</>
 	);
 }

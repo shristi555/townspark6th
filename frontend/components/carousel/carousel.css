@@ -1,0 +1,185 @@
+.ssr-carousel-root {
+	position: relative;
+	anchor-scope: --ssr-carousel;
+}
+
+.ssr-carousel-track {
+	display: flex;
+	overflow-x: auto;
+	overflow-y: hidden;
+	scroll-snap-type: x mandatory;
+	scroll-behavior: smooth;
+	overscroll-behavior-x: contain;
+	scrollbar-width: none;
+	anchor-name: --ssr-carousel;
+	scroll-marker-group: after;
+}
+
+.ssr-carousel-track::-webkit-scrollbar {
+	display: none;
+}
+
+/* Each slide fills 100% of the track width */
+.ssr-carousel-slide {
+	position: relative;
+	flex: 0 0 100%;
+	width: 100%;
+}
+
+/* Hidden snapper target that drives native scroll-snap */
+.ssr-carousel-snapper {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	scroll-snap-align: center;
+	scroll-snap-stop: always;
+	pointer-events: none;
+}
+
+/* =========================================================
+   Native 0-JS Previous / Next Buttons (Chromium 135+)
+   ========================================================= */
+.ssr-carousel-track::scroll-button(left),
+.ssr-carousel-track::scroll-button(right) {
+	position: absolute;
+	position-anchor: --ssr-carousel;
+	top: anchor(center);
+	transform: translateY(-50%);
+	z-index: 20;
+
+	display: grid;
+	place-items: center;
+	width: 2.25rem;
+	height: 2.25rem;
+	border-radius: 9999px;
+	border: 1px solid rgb(255 255 255 / 0.25);
+	background: rgb(15 23 42 / 0.65);
+	color: #fff;
+	font-size: 1.25rem;
+	line-height: 1;
+	cursor: pointer;
+	backdrop-filter: blur(4px);
+	transition:
+		opacity 150ms ease,
+		background-color 150ms ease;
+}
+
+.ssr-carousel-track::scroll-button(left) {
+	content: "‹" / "Previous slide";
+	left: calc(anchor(left) + 0.75rem);
+}
+
+.ssr-carousel-track::scroll-button(right) {
+	content: "›" / "Next slide";
+	right: calc(anchor(right) + 0.75rem);
+}
+
+.ssr-carousel-track::scroll-button(*):hover:not(:disabled) {
+	background: rgb(15 23 42 / 0.88);
+}
+
+.ssr-carousel-track::scroll-button(*):focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+.ssr-carousel-track::scroll-button(*):disabled {
+	opacity: 0.25;
+	cursor: default;
+}
+
+/* =========================================================
+   Native 0-JS Pagination Dots (Chromium 135+)
+   ========================================================= */
+.ssr-carousel-track::scroll-marker-group {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	gap: 0.5rem;
+	margin-top: 0.75rem;
+}
+
+.ssr-carousel-slide::scroll-marker {
+	content: "";
+	width: 0.5rem;
+	height: 0.5rem;
+	border-radius: 9999px;
+	background: color-mix(in srgb, currentColor 28%, transparent);
+	cursor: pointer;
+	transition:
+		width 180ms ease,
+		background-color 180ms ease;
+}
+
+.ssr-carousel-slide::scroll-marker:target-current {
+	width: 1.5rem;
+	background: currentColor;
+}
+
+/* =========================================================
+   CSS Snapper Autoplay (Desktop / Hover-Capable Only)
+   ========================================================= */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+	.ssr-carousel-track[data-autoplay="true"] .ssr-carousel-snapper {
+		animation-name: ssr-carousel-tonext, ssr-carousel-snap;
+		animation-timing-function: ease;
+		animation-duration: var(--carousel-duration, 4s);
+		animation-iteration-count: infinite;
+	}
+
+	.ssr-carousel-track[data-autoplay="true"] .ssr-carousel-slide:last-child .ssr-carousel-snapper {
+		animation-name: ssr-carousel-tostart, ssr-carousel-snap;
+	}
+
+	/* Pause immediately on hover or keyboard focus so manual navigation never fights the timer */
+	.ssr-carousel-root:hover .ssr-carousel-snapper,
+	.ssr-carousel-root:focus-within .ssr-carousel-snapper {
+		animation-name: none;
+	}
+}
+
+@keyframes ssr-carousel-tonext {
+	75% {
+		left: 0;
+	}
+	95% {
+		left: 100%;
+	}
+	98% {
+		left: 100%;
+	}
+	99% {
+		left: 0;
+	}
+}
+
+@keyframes ssr-carousel-tostart {
+	75% {
+		left: 0;
+	}
+	95% {
+		left: var(--carousel-rewind, 0%);
+	}
+	98% {
+		left: var(--carousel-rewind, 0%);
+	}
+	99% {
+		left: 0;
+	}
+}
+
+@keyframes ssr-carousel-snap {
+	96% {
+		scroll-snap-align: center;
+	}
+	97% {
+		scroll-snap-align: none;
+	}
+	99% {
+		scroll-snap-align: none;
+	}
+	100% {
+		scroll-snap-align: center;
+	}
+}
