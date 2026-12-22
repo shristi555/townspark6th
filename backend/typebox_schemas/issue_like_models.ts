@@ -95,7 +95,6 @@ export const issueLikeElysiaModels = new Elysia({
 	IssueLikeDetails: issueLikeDetailsSchema,
 	IssueLikeDetailsList: issueLikeDetailsListSchema,
 	IssueLikeDetailsSearchResult: issueLikeSearchResultSchema,
-	IssueLikeToggleResponse: issueLikeToggleResponseSchema,
 	IssueLikeStatus: issueLikeStatusSchema,
 	// search filters
 	IssueLikeSearchFilter: issueLikeSearchFilterSchema,

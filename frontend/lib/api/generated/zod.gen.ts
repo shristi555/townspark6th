@@ -280,8 +280,6 @@ export const zUserProfile = z.object({
   image: z.string().nullish().default(null)
 });
 
-export const zUserRole = z.enum(['user', 'admin']).default('user');
-
 export const zIssueStatus = z.enum([
   'pending',
   'in_progress',
@@ -795,15 +793,6 @@ export const zIssueLikeDetailsSearchResult = z.object({
 });
 
 /**
- * The result of toggling a like on an issue
- */
-export const zIssueLikeToggleResponse = z.object({
-  issueId: z.uuid(),
-  isLiked: z.boolean(),
-  likesCount: z.coerce.number()
-});
-
-/**
  * The like status of an issue for the current user
  */
 export const zIssueLikeStatus = z.object({
@@ -836,6 +825,11 @@ export const zIssueLikeSearchFilter = z.object({
  * The field to sort the IssueLike by, if given the result will be ordered according to this field, either ascending or descending
  */
 export const zIssueLikeOrderByField = z.enum(['created_at']).default('created_at');
+
+export const zIssueLikeResponse = z.object({
+  isLiked: z.boolean(),
+  newLikes: z.coerce.number()
+});
 
 /**
  * The payload to give when creating a new issue
@@ -1071,6 +1065,110 @@ export const zRevokeOtherSessionsResponse = zAuthStatus;
 
 export const zSearchIssuesQuery = z.object({
   searchQuery: z.string().nullish().default(null),
+  searchField: zMunicipalitySearchField.nullish(),
+  orderByField: z.unknown().nullish(),
+  orderByDirection: zSortDirection.nullish(),
+  timeRange: zTstzRange.nullish(),
+  page: z.coerce.number().gte(0).default(1),
+  limit: z.coerce.number().gte(0).default(20)
+});
+
+/**
+ * The search result of Municipality with pagination meta attached, its data field is the list of Municipality
+ */
+export const zSearchIssuesResponse = zMunicipalitySearchResult;
+
+/**
+ * The payload to give when creating a new municipality
+ */
+export const zInsertIssuesBody = zMunicipalityInsertBody;
+
+/**
+ * A municipality
+ */
+export const zInsertIssuesResponse = zMunicipality;
+
+export const zDeleteIssuesPath = z.object({
+  id: z.string()
+});
+
+export const zGetIssuesByIdPath = z.object({
+  id: z.string()
+});
+
+/**
+ * A municipality with all of its wards
+ */
+export const zGetIssuesByIdResponse = zMunicipalityDetails;
+
+/**
+ * Model for updating a Municipality entity, all fields are optional
+ */
+export const zUpdateIssuesBody = zMunicipalityUpdateBody;
+
+export const zUpdateIssuesPath = z.object({
+  id: z.string()
+});
+
+/**
+ * A municipality
+ */
+export const zUpdateIssuesResponse = zMunicipality;
+
+export const zSearchIssues2Query = z.object({
+  searchQuery: z.string().nullish().default(null),
+  searchField: zIssueCategorySearchField.nullish(),
+  orderByField: z.unknown().nullish(),
+  orderByDirection: zSortDirection.nullish(),
+  timeRange: zTstzRange.nullish(),
+  page: z.coerce.number().gte(0).default(1),
+  limit: z.coerce.number().gte(0).default(20)
+});
+
+/**
+ * The search result of IssueCategory with pagination meta attached, its data field is the list of IssueCategory
+ */
+export const zSearchIssues2Response = zIssueCategorySearchResult;
+
+/**
+ * The payload to give when creating a new issue category
+ */
+export const zInsertIssues2Body = zIssueCategoryInsertBody;
+
+/**
+ * An issue category
+ */
+export const zInsertIssues2Response = zIssueCategory;
+
+export const zDeleteIssues2Path = z.object({
+  id: z.string()
+});
+
+export const zGetIssuesById2Path = z.object({
+  id: z.string()
+});
+
+/**
+ * An issue category with its statistics
+ */
+export const zGetIssuesById2Response = zIssueCategoryDetails;
+
+/**
+ * Model for updating a IssueCategory entity, all fields are optional
+ */
+export const zUpdateIssues2Body = zIssueCategoryUpdateBody;
+
+export const zUpdateIssues2Path = z.object({
+  id: z.string()
+});
+
+/**
+ * An issue category
+ */
+export const zUpdateIssues2Response = zIssueCategory;
+
+export const zSearchIssues3Query = z.object({
+  searchQuery: z.string().nullish().default(null),
   searchField: zIssueSearchField.nullish(),
   orderByField: z.unknown().nullish(),
   orderByDirection: zSortDirection.nullish(),
@@ -1082,41 +1180,41 @@ export const zSearchIssuesQuery = z.object({
 /**
  * The search result of Issue with pagination meta attached, its data field is the list of Issue
  */
-export const zSearchIssuesResponse = zIssueSearchResult;
+export const zSearchIssues3Response = zIssueSearchResult;
 
 /**
  * The payload to give when creating a new issue
  */
-export const zInsertIssuesBody = zIssueInsertBody;
+export const zInsertIssues3Body = zIssueInsertBody;
 
 /**
  * An issue reported by a citizen
  */
-export const zInsertIssuesResponse = zIssue;
+export const zInsertIssues3Response = zIssue;
 
-export const zDeleteIssuesPath = z.object({
+export const zDeleteIssues3Path = z.object({
   id: z.string()
 });
 
-export const zGetIssuesByIdPath = z.object({
+export const zGetIssuesById3Path = z.object({
   id: z.string()
 });
 
 /**
  * An issue with its progress, comments and related issues
  */
-export const zGetIssuesByIdResponse = zIssueDetails;
+export const zGetIssuesById3Response = zIssueDetails;
 
 /**
  * Model for updating a Issue entity, all fields are optional
  */
-export const zUpdateIssuesBody = zIssueUpdateBody;
+export const zUpdateIssues3Body = zIssueUpdateBody;
 
-export const zUpdateIssuesPath = z.object({
+export const zUpdateIssues3Path = z.object({
   id: z.string()
 });
 
 /**
  * An issue reported by a citizen
  */
-export const zUpdateIssuesResponse = zIssue;
+export const zUpdateIssues3Response = zIssue;

@@ -1,10 +1,8 @@
 import { pgEnum } from "@orm/core";
 
-import {
-	possibleIssueStatuses,
-	possibleReviewStatuses,
-	possibleUserRoles,
-} from "../../typebox_schemas/enums";
+import { possibleUserRoles } from "@/auth/user_class";
+
+import { possibleIssueStatuses, possibleReviewStatuses } from "../../typebox_schemas/enums";
 
 /**
  * All values come from `typebox_schemas/enums.ts`, the single source of truth.
