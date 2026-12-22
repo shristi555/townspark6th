@@ -107,7 +107,6 @@ export abstract class AppUser {
 				id: this.user.id,
 				email: this.user.email,
 				role: this.user.role,
-				isGuide: this.user.isGuide,
 			};
 		}
 		return "Unauthenticated user";
@@ -146,9 +145,6 @@ export abstract class AppUser {
 	/**
 	 * Type guard: Checks if the current instance is logged in AND is an approved guide.
 	 */
-	isGuideUser(): this is GuideUser {
-		return this.isLoggedIn() && Boolean(this.user.isGuide);
-	}
 
 	// -------------------------------------------------------------------------
 	// Assertions (redirect on failure — the Next.js equivalent of throwing)
@@ -203,17 +199,6 @@ export abstract class AppUser {
 	ensureNormalUser(guardOptions?: GuardOptions): asserts this is NormalUser {
 		this.requireLoggedIn(guardOptions);
 		if (!isNormalUserRole(this.user.role)) {
-			redirect(guardOptions?.forbiddenRedirect ?? defaultGuardOptions.forbiddenRedirect);
-		}
-	}
-
-	/**
-	 * Assertion: Promotes `AppUser | OptionalUser | AuthUser` to `GuideUser` in-place.
-	 * Redirects to `loginRedirect` if not authenticated, `forbiddenRedirect` if not a guide.
-	 */
-	ensureGuideUser(guardOptions?: GuardOptions): asserts this is GuideUser {
-		this.requireLoggedIn(guardOptions);
-		if (!this.user.isGuide) {
 			redirect(guardOptions?.forbiddenRedirect ?? defaultGuardOptions.forbiddenRedirect);
 		}
 	}

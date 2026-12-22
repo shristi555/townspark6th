@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import PasswordInput from "../inputs/password-input";
-import RawImageInput from "../inputs/raw-image-input";
+import { ImagePicker } from "../inputs/image-picker";
 
 export function SignupForm({ className, ...props }: React.ComponentProps<"form">) {
 	const router = useRouter();
@@ -82,11 +82,11 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
 				)}
 
 				<div className="flex flex-col gap-6">
-					<RawImageInput
+					<ImagePicker
 						name="image"
 						control={form.control}
 						label="Profile Picture"
-						description="Upload a high-quality profile picture (max 5MB, JPEG/PNG/WEBP)."
+						description="Upload a profile picture (JPG, PNG, WEBP, GIF, AVIF, or HEIC)."
 					/>
 
 					<div className="gap-6">

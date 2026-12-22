@@ -2,26 +2,53 @@
 
 import * as z from 'zod';
 
-/**
- * The direction to sort the result by, either ascending or descending
- */
-export const zSortDirection = z.enum(['ascending', 'descending']).default('ascending');
-
-export const zBackendErrorFormat = z.object({
-  message: z.string(),
-  validationErrors: z.array(z.object({
-    name: z.string(),
-    message: z.string(),
-    originalMessage: z.string().optional(),
-    originalSummary: z.string().optional(),
-    originalPath: z.string().optional(),
-    originalExpected: z.unknown().optional(),
-    originalReceived: z.unknown().optional(),
-    type: z.string().optional()
-  }))
+export const zStorageKeyParam = z.object({
+  storageKey: z.string()
 });
 
 /**
+ * FieldError
+ */
+export const zFieldError = z.object({
+  name: z.string(),
+  message: z.string(),
+  originalMessage: z.string().optional(),
+  originalSummary: z.string().optional(),
+  originalPath: z.string().optional(),
+  originalExpected: z.unknown().optional(),
+  originalReceived: z.unknown().optional(),
+  type: z.string().optional()
+});
+
+/**
+ * FieldErrorArray
+ *
+ * Array of validation errors for each field
+ */
+export const zFieldErrorArray = z.array(zFieldError);
+
+export const zUnprocessableEntityError = zFieldErrorArray;
+
+/**
+ * NormalBackendError
+ *
+ * the message of error
+ */
+export const zNormalBackendError = z.string();
+
+/**
+ * BackendErrorFormat
+ *
+ * The consistent backend error format, no matter what error is we always return this format and this format only
+ */
+export const zBackendErrorFormat = z.object({
+  message: zNormalBackendError,
+  validationErrors: zFieldErrorArray
+});
+
+/**
+ * AuthUser
+ *
  * Authenticated user profile
  */
 export const zAuthUser = z.object({
@@ -31,40 +58,13 @@ export const zAuthUser = z.object({
   emailVerified: z.boolean(),
   image: z.string().nullable(),
   role: z.string(),
-  isGuide: z.boolean().default(false),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime()
 });
 
 /**
- * Current authenticated user and active session
- */
-export const zAuthSession = z.object({
-  user: z.object({
-    id: z.string(),
-    name: z.string(),
-    email: z.string(),
-    emailVerified: z.boolean(),
-    image: z.string().nullable(),
-    role: z.string(),
-    isGuide: z.boolean().default(false),
-    createdAt: z.iso.datetime(),
-    updatedAt: z.iso.datetime()
-  }),
-  session: z.object({
-    id: z.string(),
-    userId: z.string(),
-    token: z.string(),
-    expiresAt: z.iso.datetime(),
-    ipAddress: z.string().nullable(),
-    userAgent: z.string().nullable(),
-    impersonatedBy: z.string().nullish(),
-    createdAt: z.iso.datetime(),
-    updatedAt: z.iso.datetime()
-  })
-}).nullable();
-
-/**
+ * SessionRecord
+ *
  * Active session record
  */
 export const zSessionRecord = z.object({
@@ -79,39 +79,36 @@ export const zSessionRecord = z.object({
   updatedAt: z.iso.datetime()
 });
 
-export const zSessionList = z.array(z.object({
-  id: z.string(),
-  userId: z.string(),
-  token: z.string(),
-  expiresAt: z.iso.datetime(),
-  ipAddress: z.string().nullable(),
-  userAgent: z.string().nullable(),
-  impersonatedBy: z.string().nullish(),
-  createdAt: z.iso.datetime(),
-  updatedAt: z.iso.datetime()
-}));
+/**
+ * AuthSessionData
+ *
+ * Current authenticated user and active session
+ */
+export const zAuthSession = z.object({
+  user: zAuthUser,
+  session: zSessionRecord
+}).nullable();
 
 /**
+ * SessionList
+ */
+export const zSessionList = z.array(zSessionRecord);
+
+/**
+ * AuthResponse
+ *
  * Returned on successful login or signup; session cookie is set automatically
  */
 export const zAuthResponse = z.object({
-  user: z.object({
-    id: z.string(),
-    name: z.string(),
-    email: z.string(),
-    emailVerified: z.boolean(),
-    image: z.string().nullable(),
-    role: z.string(),
-    isGuide: z.boolean().default(false),
-    createdAt: z.iso.datetime(),
-    updatedAt: z.iso.datetime()
-  }),
+  user: zAuthUser,
   token: z.string().nullable(),
   redirect: z.boolean().optional(),
   url: z.string().optional()
 });
 
 /**
+ * AuthStatus
+ *
  * Standard Better Auth status response
  */
 export const zAuthStatus = z.object({
@@ -120,6 +117,8 @@ export const zAuthStatus = z.object({
 });
 
 /**
+ * AuthSuccess
+ *
  * Standard Better Auth boolean success response
  */
 export const zAuthSuccess = z.object({
@@ -127,6 +126,8 @@ export const zAuthSuccess = z.object({
 });
 
 /**
+ * AuthError
+ *
  * Standard Better Auth error response
  */
 export const zAuthError = z.object({
@@ -134,6 +135,19 @@ export const zAuthError = z.object({
   message: z.string()
 });
 
+/**
+ * CurrentAuthSession
+ *
+ * Current authenticated user and active session
+ */
+export const zCurrentAuthSession = z.object({
+  user: zAuthUser,
+  session: zSessionRecord
+});
+
+/**
+ * SignupBody
+ */
 export const zSignupBody = z.object({
   name: z.string().min(2).max(100),
   email: z.email(),
@@ -141,786 +155,968 @@ export const zSignupBody = z.object({
   image: z.file().optional()
 });
 
+/**
+ * LoginBody
+ */
 export const zLoginBody = z.object({
   email: z.email(),
   password: z.string().min(6).max(100),
-  callbackURL: z.url().optional(),
+  callbackURL: z.string().optional(),
   rememberMe: z.boolean().optional().default(true)
 });
 
+/**
+ * GoogleLoginQuery
+ */
 export const zGoogleLoginQuery = z.object({
-  callbackURL: z.url(),
-  newUserCallbackURL: z.url().optional(),
-  errorCallbackURL: z.url().optional()
+  callbackURL: z.string(),
+  newUserCallbackURL: z.string().optional(),
+  errorCallbackURL: z.string().optional()
 });
 
+/**
+ * ForgotPasswordBody
+ */
 export const zForgotPasswordBody = z.object({
   email: z.email(),
-  redirectTo: z.url()
+  redirectTo: z.string()
 });
 
+/**
+ * ResetPasswordBody
+ */
 export const zResetPasswordBody = z.object({
   newPassword: z.string().min(6).max(100),
   token: z.string()
 });
 
+/**
+ * ChangePasswordBody
+ */
 export const zChangePasswordBody = z.object({
   currentPassword: z.string(),
   newPassword: z.string().min(6).max(100),
   revokeOtherSessions: z.boolean().optional().default(false)
 });
 
+/**
+ * UpdateProfileBody
+ */
 export const zUpdateProfileBody = z.object({
   name: z.string().min(2).max(100).optional(),
   image: z.file().optional()
 });
 
+/**
+ * SendVerificationBody
+ */
 export const zSendVerificationBody = z.object({
   email: z.email(),
-  callbackURL: z.url().optional()
+  callbackURL: z.string().optional()
 });
 
+/**
+ * VerifyEmailQuery
+ */
 export const zVerifyEmailQuery = z.object({
   token: z.string(),
-  callbackURL: z.url().optional()
+  callbackURL: z.string().optional()
 });
 
-export const zDeleteResponse = z.object({
-  success: z.boolean().default(true),
-  message: z.string().optional()
+/**
+ * PaginationRequest
+ *
+ * The request schema for pagination, to be given when requesting paginated data or any searchable data
+ */
+export const zPaginationRequest = z.object({
+  page: z.coerce.number().gte(0).default(1),
+  limit: z.coerce.number().gte(0).default(20)
 });
 
-export const zToggleLikeResponse = z.object({
+/**
+ * PaginationMeta
+ *
+ * The meta schema for pagination, to be given when returning paginated data or any searchable data
+ */
+export const zPaginationMeta = z.object({
+  page: z.coerce.number().gte(0).default(1),
+  limit: z.coerce.number().gte(0).default(20),
+  totalPages: z.coerce.number().default(1),
+  totalItems: z.coerce.number(),
+  hasPreviousPage: z.boolean(),
+  hasNextPage: z.boolean()
+});
+
+export const zLatitude = z.coerce.number().gte(-90).lte(90);
+
+export const zLongitude = z.coerce.number().gte(-180).lte(180);
+
+export const zEarthRadius = z.coerce.number().gte(0).lte(6371008.8);
+
+export const zLatLong = z.tuple([z.unknown(), z.unknown()]);
+
+export const zLongLat = z.tuple([z.unknown(), z.unknown()]);
+
+export const zIdParam = z.object({
+  id: z.uuid()
+});
+
+/**
+ * TstzRange
+ *
+ * A range of time with start and end, both in ISO 8601 format
+ */
+export const zTstzRange = z.object({
+  start: z.iso.datetime(),
+  end: z.iso.datetime()
+});
+
+/**
+ * The minimal user profile for showing in the ui cards
+ */
+export const zUserProfile = z.object({
+  name: z.string(),
+  id: z.string(),
+  image: z.string().nullish().default(null)
+});
+
+export const zUserRole = z.enum(['user', 'admin']).default('user');
+
+export const zIssueStatus = z.enum([
+  'pending',
+  'in_progress',
+  'resolved'
+]).default('pending');
+
+export const zReviewStatus = z.enum([
+  'pending',
+  'approved',
+  'rejected'
+]).default('pending');
+
+/**
+ * SortDirection
+ *
+ * The direction to sort the results by
+ */
+export const zSortDirection = z.enum(['ascending', 'descending']).default('descending');
+
+/**
+ * The payload to give when creating a new issue category
+ */
+export const zIssueCategoryInsertBody = z.object({
+  id: z.unknown(),
+  createdAt: z.unknown(),
+  updatedAt: z.unknown(),
+  name: z.string().max(100)
+});
+
+/**
+ * IssueCategoryUpdateBody
+ *
+ * Model for updating a IssueCategory entity, all fields are optional
+ */
+export const zIssueCategoryUpdateBody = z.object({
+  name: z.string().max(100).optional(),
+  id: z.unknown().optional(),
+  createdAt: z.unknown().optional(),
+  updatedAt: z.unknown().optional()
+});
+
+/**
+ * An issue category
+ */
+export const zIssueCategory = z.object({
+  id: z.uuid(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+  name: z.string().max(100)
+});
+
+/**
+ * IssueCategorySearchResult
+ *
+ * The search result of IssueCategory with pagination meta attached, its data field is the list of IssueCategory
+ */
+export const zIssueCategorySearchResult = z.object({
+  meta: zPaginationMeta,
+  data: z.array(zIssueCategory)
+});
+
+/**
+ * An issue category with its statistics
+ */
+export const zIssueCategoryDetails = z.object({
+  id: z.uuid(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+  name: z.string().max(100),
+  totalIssues: z.coerce.number(),
+  solvedIssues: z.coerce.number(),
+  pendingIssues: z.coerce.number(),
+  totalMunicipalities: z.coerce.number()
+});
+
+/**
+ * The field to search the IssueCategory by, if given the result will be filtered according to this field, if not given all possible fields will be searched
+ */
+export const zIssueCategorySearchField = z.enum(['name']).default('name');
+
+/**
+ * IssueCategorySearchFilter
+ *
+ * The search filter for IssueCategory
+ */
+export const zIssueCategorySearchFilter = z.object({
+  searchQuery: z.string().nullish().default(null),
+  searchField: zIssueCategorySearchField.nullish(),
+  orderByField: z.unknown().nullish(),
+  orderByDirection: zSortDirection.nullish(),
+  timeRange: zTstzRange.nullish(),
+  page: z.coerce.number().gte(0).default(1),
+  limit: z.coerce.number().gte(0).default(20)
+});
+
+/**
+ * The field to sort the IssueCategory by, if given the result will be ordered according to this field, either ascending or descending
+ */
+export const zIssueCategoryOrderByField = z.enum(['name']).default('name');
+
+/**
+ * A ward of a municipality
+ */
+export const zWard = z.object({
+  id: z.uuid(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+  municipalityId: z.uuid(),
+  name: z.string(),
+  location: zLatLong
+});
+
+/**
+ * WardList
+ *
+ * The list of Ward, with individual items of Ward
+ */
+export const zWardList = z.array(zWard);
+
+/**
+ * WardSearchResult
+ *
+ * The search result of Ward with pagination meta attached, its data field is the list of Ward
+ */
+export const zWardSearchResult = z.object({
+  meta: zPaginationMeta,
+  data: z.array(zWard)
+});
+
+/**
+ * The payload to give when creating a new ward
+ */
+export const zWardInsertBody = z.object({
+  id: z.unknown(),
+  createdAt: z.unknown(),
+  updatedAt: z.unknown(),
+  municipalityId: z.uuid(),
+  name: z.string(),
+  location: zLatLong
+});
+
+/**
+ * WardUpdateBody
+ *
+ * Model for updating a Ward entity, all fields are optional
+ */
+export const zWardUpdateBody = z.object({
+  municipalityId: z.uuid().optional(),
+  name: z.string().optional(),
+  location: zLatLong.optional(),
+  id: z.unknown().optional(),
+  createdAt: z.unknown().optional(),
+  updatedAt: z.unknown().optional()
+});
+
+/**
+ * A ward to be created together with its municipality
+ */
+export const zMunicipalityWardInsertBody = z.object({
+  id: z.unknown(),
+  createdAt: z.unknown(),
+  updatedAt: z.unknown(),
+  name: z.string(),
+  location: zLatLong
+});
+
+/**
+ * MunicipalityWardInsertBodyList
+ *
+ * The list of MunicipalityWardInsertBody, with individual items of MunicipalityWardInsertBody
+ */
+export const zMunicipalityWardInsertBodyList = z.array(zMunicipalityWardInsertBody);
+
+/**
+ * The payload to give when creating a new municipality
+ */
+export const zMunicipalityInsertBody = z.object({
+  id: z.unknown(),
+  createdAt: z.unknown(),
+  updatedAt: z.unknown(),
+  name: z.string().max(150),
+  location: zLatLong,
+  wards: zMunicipalityWardInsertBodyList
+});
+
+/**
+ * MunicipalityUpdateBody
+ *
+ * Model for updating a Municipality entity, all fields are optional
+ */
+export const zMunicipalityUpdateBody = z.object({
+  name: z.string().max(150).optional(),
+  location: zLatLong.optional(),
+  wards: zMunicipalityWardInsertBodyList.optional(),
+  id: z.unknown().optional(),
+  createdAt: z.unknown().optional(),
+  updatedAt: z.unknown().optional()
+});
+
+/**
+ * A municipality
+ */
+export const zMunicipality = z.object({
+  id: z.uuid(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+  name: z.string().max(150),
+  location: zLatLong
+});
+
+/**
+ * A ward together with its parent municipality
+ */
+export const zWardDetails = z.object({
+  id: z.uuid(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+  municipalityId: z.uuid(),
+  name: z.string(),
+  location: zLatLong,
+  municipality: zMunicipality
+});
+
+/**
+ * MunicipalitySearchResult
+ *
+ * The search result of Municipality with pagination meta attached, its data field is the list of Municipality
+ */
+export const zMunicipalitySearchResult = z.object({
+  meta: zPaginationMeta,
+  data: z.array(zMunicipality)
+});
+
+/**
+ * A municipality with all of its wards
+ */
+export const zMunicipalityDetails = z.object({
+  id: z.uuid(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+  name: z.string().max(150),
+  location: zLatLong,
+  wards: zWardList
+});
+
+/**
+ * The field to search the Municipality by, if given the result will be filtered according to this field, if not given all possible fields will be searched
+ */
+export const zMunicipalitySearchField = z.enum(['name']).default('name');
+
+/**
+ * MunicipalitySearchFilter
+ *
+ * The search filter for Municipality
+ */
+export const zMunicipalitySearchFilter = z.object({
+  searchQuery: z.string().nullish().default(null),
+  searchField: zMunicipalitySearchField.nullish(),
+  orderByField: z.unknown().nullish(),
+  orderByDirection: zSortDirection.nullish(),
+  timeRange: zTstzRange.nullish(),
+  page: z.coerce.number().gte(0).default(1),
+  limit: z.coerce.number().gte(0).default(20)
+});
+
+/**
+ * The field to sort the Municipality by, if given the result will be ordered according to this field, either ascending or descending
+ */
+export const zMunicipalityOrderByField = z.enum(['name']).default('name');
+
+/**
+ * The field to search the Ward by, if given the result will be filtered according to this field, if not given all possible fields will be searched
+ */
+export const zWardSearchField = z.enum(['name', 'municipality_name']).default('name');
+
+/**
+ * WardSearchFilter
+ *
+ * The search filter for Ward
+ */
+export const zWardSearchFilter = z.object({
+  searchQuery: z.string().nullish().default(null),
+  searchField: zWardSearchField.nullish(),
+  orderByField: z.unknown().nullish(),
+  orderByDirection: zSortDirection.nullish(),
+  timeRange: zTstzRange.nullish(),
+  page: z.coerce.number().gte(0).default(1),
+  limit: z.coerce.number().gte(0).default(20)
+});
+
+/**
+ * The field to sort the Ward by, if given the result will be ordered according to this field, either ascending or descending
+ */
+export const zWardOrderByField = z.enum(['name', 'created_at']).default('name');
+
+/**
+ * The payload to give when submitting a progress update on an issue
+ */
+export const zIssueProgressInsertBody = z.object({
+  id: z.unknown(),
+  createdAt: z.unknown(),
+  updatedAt: z.unknown(),
+  issueId: z.uuid(),
+  title: z.string().max(200),
+  description: z.string(),
+  newStatus: z.enum([
+    'pending',
+    'in_progress',
+    'resolved'
+  ]).default('pending'),
+  proofImages: z.array(z.file()).nullish()
+});
+
+/**
+ * A progress update of an issue
+ */
+export const zIssueProgress = z.object({
+  id: z.uuid(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+  issueId: z.uuid(),
+  title: z.string().max(200),
+  description: z.string(),
+  newStatus: z.enum([
+    'pending',
+    'in_progress',
+    'resolved'
+  ]).default('pending'),
+  authorId: z.string(),
+  review: z.enum([
+    'pending',
+    'approved',
+    'rejected'
+  ]).default('pending'),
+  proofImages: z.array(z.string()).nullish().default(null)
+});
+
+/**
+ * IssueProgressList
+ *
+ * The list of IssueProgress, with individual items of IssueProgress
+ */
+export const zIssueProgressList = z.array(zIssueProgress);
+
+/**
+ * The field to search the IssueProgress by, if given the result will be filtered according to this field, if not given all possible fields will be searched
+ */
+export const zIssueProgressSearchField = z.enum(['title', 'description']).default('title');
+
+/**
+ * IssueProgressSearchFilter
+ *
+ * The search filter for IssueProgress
+ */
+export const zIssueProgressSearchFilter = z.object({
+  searchQuery: z.string().nullish().default(null),
+  searchField: zIssueProgressSearchField.nullish(),
+  orderByField: z.unknown().nullish(),
+  orderByDirection: zSortDirection.nullish(),
+  timeRange: zTstzRange.nullish(),
+  page: z.coerce.number().gte(0).default(1),
+  limit: z.coerce.number().gte(0).default(20)
+});
+
+/**
+ * The field to sort the IssueProgress by, if given the result will be ordered according to this field, either ascending or descending
+ */
+export const zIssueProgressOrderByField = z.enum(['title', 'created_at']).default('title');
+
+/**
+ * The payload to give when commenting on an issue, give parentId for replies
+ */
+export const zIssueCommentInsertBody = z.object({
+  id: z.unknown(),
+  createdAt: z.unknown(),
+  updatedAt: z.unknown(),
+  issueId: z.uuid(),
+  parentId: z.uuid().nullish().default(null),
+  body: z.string().min(1)
+});
+
+/**
+ * IssueCommentUpdateBody
+ *
+ * Model for updating a IssueCommentBody entity, all fields are optional
+ */
+export const zIssueCommentUpdateBody = z.object({
+  body: z.string().min(1).optional(),
+  id: z.unknown().optional(),
+  createdAt: z.unknown().optional(),
+  updatedAt: z.unknown().optional()
+});
+
+/**
+ * A comment or reply on an issue
+ */
+export const zIssueComment = z.object({
+  id: z.uuid(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+  issueId: z.uuid(),
+  userId: z.string(),
+  parentId: z.uuid().nullish().default(null),
+  body: z.string().min(1)
+});
+
+/**
+ * IssueCommentList
+ *
+ * The list of IssueComment, with individual items of IssueComment
+ */
+export const zIssueCommentList = z.array(zIssueComment);
+
+/**
+ * A comment together with all of its replies
+ */
+export const zIssueCommentDetails = z.object({
+  id: z.uuid(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+  issueId: z.uuid(),
+  userId: z.string(),
+  parentId: z.uuid().nullish().default(null),
+  body: z.string().min(1),
+  replies: zIssueCommentList
+});
+
+/**
+ * IssueCommentDetailsList
+ *
+ * The list of IssueCommentDetails, with individual items of IssueCommentDetails
+ */
+export const zIssueCommentDetailsList = z.array(zIssueCommentDetails);
+
+/**
+ * IssueCommentDetailsSearchResult
+ *
+ * The search result of IssueCommentDetails with pagination meta attached, its data field is the list of IssueCommentDetails
+ */
+export const zIssueCommentDetailsSearchResult = z.object({
+  meta: zPaginationMeta,
+  data: z.array(zIssueCommentDetails)
+});
+
+/**
+ * The field to search the IssueComment by, if given the result will be filtered according to this field, if not given all possible fields will be searched
+ */
+export const zIssueCommentSearchField = z.enum(['body']).default('body');
+
+/**
+ * IssueCommentSearchFilter
+ *
+ * The search filter for IssueComment
+ */
+export const zIssueCommentSearchFilter = z.object({
+  searchQuery: z.string().nullish().default(null),
+  searchField: zIssueCommentSearchField.nullish(),
+  orderByField: z.unknown().nullish(),
+  orderByDirection: zSortDirection.nullish(),
+  timeRange: zTstzRange.nullish(),
+  page: z.coerce.number().gte(0).default(1),
+  limit: z.coerce.number().gte(0).default(20)
+});
+
+/**
+ * The field to sort the IssueComment by, if given the result will be ordered according to this field, either ascending or descending
+ */
+export const zIssueCommentOrderByField = z.enum(['created_at']).default('created_at');
+
+/**
+ * A like on an issue by a user
+ */
+export const zIssueLike = z.object({
+  issueId: z.uuid(),
+  userId: z.string(),
+  createdAt: z.iso.datetime()
+});
+
+/**
+ * IssueLikeList
+ *
+ * The list of IssueLike, with individual items of IssueLike
+ */
+export const zIssueLikeList = z.array(zIssueLike);
+
+/**
+ * A like on an issue together with the user profile
+ */
+export const zIssueLikeDetails = z.object({
+  issueId: z.uuid(),
+  userId: z.string(),
+  createdAt: z.iso.datetime(),
+  user: zUserProfile
+});
+
+/**
+ * IssueLikeDetailsList
+ *
+ * The list of IssueLikeDetails, with individual items of IssueLikeDetails
+ */
+export const zIssueLikeDetailsList = z.array(zIssueLikeDetails);
+
+/**
+ * IssueLikeDetailsSearchResult
+ *
+ * The search result of IssueLikeDetails with pagination meta attached, its data field is the list of IssueLikeDetails
+ */
+export const zIssueLikeDetailsSearchResult = z.object({
+  meta: zPaginationMeta,
+  data: z.array(zIssueLikeDetails)
+});
+
+/**
+ * The result of toggling a like on an issue
+ */
+export const zIssueLikeToggleResponse = z.object({
+  issueId: z.uuid(),
   isLiked: z.boolean(),
-  newLikeCount: z.coerce.number()
+  likesCount: z.coerce.number()
 });
 
-export const zUser = z.object({
-  id: z.string().readonly(),
-  name: z.string(),
-  email: z.string(),
-  emailVerified: z.boolean().readonly().default(false),
-  image: z.string().optional(),
+/**
+ * The like status of an issue for the current user
+ */
+export const zIssueLikeStatus = z.object({
+  issueId: z.uuid(),
+  isLiked: z.boolean(),
+  likesCount: z.coerce.number()
+});
+
+/**
+ * The field to search the IssueLike by, if given the result will be filtered according to this field, if not given all possible fields will be searched
+ */
+export const zIssueLikeSearchField = z.enum(['user_name']).default('user_name');
+
+/**
+ * IssueLikeSearchFilter
+ *
+ * The search filter for IssueLike
+ */
+export const zIssueLikeSearchFilter = z.object({
+  searchQuery: z.string().nullish().default(null),
+  searchField: zIssueLikeSearchField.nullish(),
+  orderByField: z.unknown().nullish(),
+  orderByDirection: zSortDirection.nullish(),
+  timeRange: zTstzRange.nullish(),
+  page: z.coerce.number().gte(0).default(1),
+  limit: z.coerce.number().gte(0).default(20)
+});
+
+/**
+ * The field to sort the IssueLike by, if given the result will be ordered according to this field, either ascending or descending
+ */
+export const zIssueLikeOrderByField = z.enum(['created_at']).default('created_at');
+
+/**
+ * The payload to give when creating a new issue
+ */
+export const zIssueInsertBody = z.object({
+  id: z.unknown(),
+  createdAt: z.unknown(),
+  updatedAt: z.unknown(),
+  categoryId: z.uuid(),
+  municipalityId: z.uuid(),
+  location: zLatLong,
+  name: z.string().max(200),
+  description: z.string().min(100),
+  images: z.array(z.file())
+});
+
+/**
+ * IssueUpdateBody
+ *
+ * Model for updating a Issue entity, all fields are optional
+ */
+export const zIssueUpdateBody = z.object({
+  categoryId: z.uuid().optional(),
+  municipalityId: z.uuid().optional(),
+  location: zLatLong.optional(),
+  name: z.string().max(200).optional(),
+  description: z.string().min(100).optional(),
+  images: z.array(z.file()).optional(),
+  id: z.unknown().optional(),
+  createdAt: z.unknown().optional(),
+  updatedAt: z.unknown().optional()
+});
+
+/**
+ * An issue reported by a citizen
+ */
+export const zIssue = z.object({
+  id: z.uuid(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
-  role: z.string().readonly().default('user'),
-  isGuide: z.boolean().readonly().optional().default(false)
+  categoryId: z.uuid(),
+  municipalityId: z.uuid(),
+  location: zLatLong,
+  name: z.string().max(200),
+  description: z.string().min(100),
+  reporterId: z.string(),
+  status: z.enum([
+    'pending',
+    'in_progress',
+    'resolved'
+  ]).default('pending'),
+  images: z.array(z.string()),
+  likesCount: z.coerce.number(),
+  commentsCount: z.coerce.number(),
+  isLiked: z.boolean(),
+  category: zIssueCategory,
+  reporter: zUserProfile,
+  municipality: zMunicipality
 });
 
-export const zSession = z.object({
-  id: z.string().readonly(),
-  expiresAt: z.iso.datetime(),
-  token: z.string(),
+/**
+ * IssueList
+ *
+ * The list of Issue, with individual items of Issue
+ */
+export const zIssueList = z.array(zIssue);
+
+/**
+ * An issue with its progress, comments and related issues
+ */
+export const zIssueDetails = z.object({
+  id: z.uuid(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
-  ipAddress: z.string().optional(),
-  userAgent: z.string().optional(),
-  userId: z.string()
+  categoryId: z.uuid(),
+  municipalityId: z.uuid(),
+  location: zLatLong,
+  name: z.string().max(200),
+  description: z.string().min(100),
+  reporterId: z.string(),
+  status: z.enum([
+    'pending',
+    'in_progress',
+    'resolved'
+  ]).default('pending'),
+  images: z.array(z.string()),
+  likesCount: z.coerce.number(),
+  commentsCount: z.coerce.number(),
+  isLiked: z.boolean(),
+  category: zIssueCategory,
+  reporter: zUserProfile,
+  municipality: zMunicipality,
+  updates: zIssueProgressList,
+  comments: zIssueCommentDetailsList
 });
 
-export const zAccount = z.object({
-  id: z.string().readonly(),
-  accountId: z.string(),
-  providerId: z.string(),
-  userId: z.string(),
-  accessToken: z.string().optional(),
-  refreshToken: z.string().optional(),
-  idToken: z.string().optional(),
-  accessTokenExpiresAt: z.iso.datetime().optional(),
-  refreshTokenExpiresAt: z.iso.datetime().optional(),
-  scope: z.string().optional(),
-  password: z.string().optional(),
-  createdAt: z.iso.datetime(),
-  updatedAt: z.iso.datetime()
+/**
+ * IssueSearchResult
+ *
+ * The search result of Issue with pagination meta attached, its data field is the list of Issue
+ */
+export const zIssueSearchResult = z.object({
+  meta: zPaginationMeta,
+  data: z.array(zIssue)
 });
 
-export const zVerification = z.object({
-  id: z.string().readonly(),
-  identifier: z.string(),
-  value: z.string(),
-  expiresAt: z.iso.datetime(),
-  createdAt: z.iso.datetime(),
-  updatedAt: z.iso.datetime()
+/**
+ * The field to search the Issue by, if given the result will be filtered according to this field, if not given all possible fields will be searched
+ */
+export const zIssueSearchField = z.enum(['name', 'category']).default('name');
+
+/**
+ * IssueSearchFilter
+ *
+ * The search filter for Issue
+ */
+export const zIssueSearchFilter = z.object({
+  searchQuery: z.string().nullish().default(null),
+  searchField: zIssueSearchField.nullish(),
+  orderByField: z.unknown().nullish(),
+  orderByDirection: zSortDirection.nullish(),
+  timeRange: zTstzRange.nullish(),
+  page: z.coerce.number().gte(0).default(1),
+  limit: z.coerce.number().gte(0).default(20)
 });
 
-export const zUserWritable = z.object({
-  name: z.string(),
-  email: z.string(),
-  image: z.string().optional(),
-  createdAt: z.iso.datetime(),
-  updatedAt: z.iso.datetime()
+/**
+ * The field to sort the Issue by, if given the result will be ordered according to this field, either ascending or descending
+ */
+export const zIssueOrderByField = z.enum(['name', 'category']).default('name');
+
+export const zGetPublicMediaPath = z.object({
+  storageKey: z.string()
 });
 
-export const zSessionWritable = z.object({
-  expiresAt: z.iso.datetime(),
-  token: z.string(),
-  createdAt: z.iso.datetime(),
-  updatedAt: z.iso.datetime(),
-  ipAddress: z.string().optional(),
-  userAgent: z.string().optional(),
-  userId: z.string()
+export const zGetPrivateMediaPath = z.object({
+  storageKey: z.string()
 });
 
-export const zAccountWritable = z.object({
-  accountId: z.string(),
-  providerId: z.string(),
-  userId: z.string(),
-  accessToken: z.string().optional(),
-  refreshToken: z.string().optional(),
-  idToken: z.string().optional(),
-  accessTokenExpiresAt: z.iso.datetime().optional(),
-  refreshTokenExpiresAt: z.iso.datetime().optional(),
-  scope: z.string().optional(),
-  password: z.string().optional(),
-  createdAt: z.iso.datetime(),
-  updatedAt: z.iso.datetime()
-});
-
-export const zVerificationWritable = z.object({
-  identifier: z.string(),
-  value: z.string(),
-  expiresAt: z.iso.datetime(),
-  createdAt: z.iso.datetime(),
-  updatedAt: z.iso.datetime()
-});
-
-export const zPostAuthSignupBody = zSignupBody;
+export const zSignUpBody = zSignupBody;
 
 /**
  * Returned on successful login or signup; session cookie is set automatically
  */
-export const zPostAuthSignupResponse = zAuthResponse;
+export const zSignUpResponse = zAuthResponse;
 
-export const zPostAuthLoginBody = zLoginBody;
+export const zLogInBody = zLoginBody;
 
 /**
  * Returned on successful login or signup; session cookie is set automatically
  */
-export const zPostAuthLoginResponse = zAuthResponse;
+export const zLogInResponse = zAuthResponse;
 
-export const zGetAuthGoogleLoginQuery = z.object({
-  callbackURL: z.url(),
-  newUserCallbackURL: z.url().optional(),
-  errorCallbackURL: z.url().optional()
+export const zLoginWithGoogleQuery = z.object({
+  callbackURL: z.string(),
+  newUserCallbackURL: z.string().optional(),
+  errorCallbackURL: z.string().optional()
 });
 
-export const zPostAuthForgotPasswordBody = zForgotPasswordBody;
+export const zRequestPasswordResetBody = zForgotPasswordBody;
 
 /**
  * Standard Better Auth status response
  */
-export const zPostAuthForgotPasswordResponse = zAuthStatus;
+export const zRequestPasswordResetResponse = zAuthStatus;
 
-export const zPostAuthResetPasswordBody = zResetPasswordBody;
-
-/**
- * Standard Better Auth status response
- */
-export const zPostAuthResetPasswordResponse = zAuthStatus;
-
-export const zPostAuthSendVerificationEmailBody = zSendVerificationBody;
+export const zResetPasswordBody2 = zResetPasswordBody;
 
 /**
  * Standard Better Auth status response
  */
-export const zPostAuthSendVerificationEmailResponse = zAuthStatus;
+export const zResetPasswordResponse = zAuthStatus;
 
-export const zGetAuthVerifyEmailQuery = z.object({
+export const zSendVerificationEmailBody = zSendVerificationBody;
+
+/**
+ * Standard Better Auth status response
+ */
+export const zSendVerificationEmailResponse = zAuthStatus;
+
+export const zVerifyEmailQuery2 = z.object({
   token: z.string(),
-  callbackURL: z.url().optional()
+  callbackURL: z.string().optional()
 });
 
 /**
  * Standard Better Auth status response
  */
-export const zGetAuthVerifyEmailResponse = zAuthStatus;
+export const zVerifyEmailResponse = zAuthStatus;
 
 /**
  * Current authenticated user and active session
  */
-export const zGetAuthMeResponse = zAuthSession;
+export const zGetCurrentSessionResponse = zCurrentAuthSession;
 
-export const zPatchAuthMeBody = zUpdateProfileBody;
+export const zUpdateProfileBody2 = zUpdateProfileBody;
 
 /**
  * Standard Better Auth status response
  */
-export const zPatchAuthMeResponse = zAuthStatus;
+export const zUpdateProfileResponse = zAuthStatus;
 
-export const zPostAuthChangePasswordBody = zChangePasswordBody;
+export const zChangePasswordBody2 = zChangePasswordBody;
 
 /**
  * Returned on successful login or signup; session cookie is set automatically
  */
-export const zPostAuthChangePasswordResponse = zAuthResponse;
+export const zChangePasswordResponse = zAuthResponse;
 
 /**
  * Standard Better Auth boolean success response
  */
-export const zPostAuthLogoutResponse = zAuthSuccess;
+export const zLogOutResponse = zAuthSuccess;
 
 /**
  * Response for status 200
  */
-export const zGetAuthSessionsResponse = zSessionList;
+export const zGetAllActiveSessionsResponse = zSessionList;
 
-export const zDeleteAuthSessionsByTokenPath = z.object({
+export const zRevokeSpecificSessionPath = z.object({
   token: z.string()
 });
 
 /**
  * Standard Better Auth status response
  */
-export const zDeleteAuthSessionsByTokenResponse = zAuthStatus;
+export const zRevokeSpecificSessionResponse = zAuthStatus;
 
 /**
  * Standard Better Auth status response
  */
-export const zPostAuthSessionsRevokeOthersResponse = zAuthStatus;
+export const zRevokeOtherSessionsResponse = zAuthStatus;
 
-export const zSocialSignInBody = z.object({
-  callbackURL: z.string().optional(),
-  newUserCallbackURL: z.string().optional(),
-  errorCallbackURL: z.string().optional(),
-  provider: z.union([
-    z.enum([
-      'apple',
-      'atlassian',
-      'cloudflare',
-      'cognito',
-      'discord',
-      'facebook',
-      'figma',
-      'github',
-      'microsoft',
-      'google',
-      'huggingface',
-      'slack',
-      'spotify',
-      'twitch',
-      'twitter',
-      'dropbox',
-      'kick',
-      'linear',
-      'linkedin',
-      'gitlab',
-      'tiktok',
-      'reddit',
-      'roblox',
-      'salesforce',
-      'vk',
-      'zoom',
-      'notion',
-      'kakao',
-      'naver',
-      'line',
-      'paybin',
-      'paypal',
-      'polar',
-      'railway',
-      'vercel',
-      'wechat'
-    ]),
-    z.string()
-  ]),
-  disableRedirect: z.boolean().optional(),
-  idToken: z.object({
-    token: z.string(),
-    nonce: z.string().optional(),
-    accessToken: z.string().optional(),
-    refreshToken: z.string().optional(),
-    expiresAt: z.coerce.number().optional(),
-    user: z.object({
-      name: z.object({
-        firstName: z.string().optional(),
-        lastName: z.string().optional()
-      }).optional(),
-      email: z.string().optional()
-    }).optional()
-  }).optional(),
-  scopes: z.array(z.string()).optional(),
-  requestSignUp: z.boolean().optional(),
-  loginHint: z.string().optional(),
-  additionalParams: z.record(z.string(), z.unknown()).optional(),
-  additionalData: z.record(z.string(), z.unknown()).optional()
+export const zSearchIssuesQuery = z.object({
+  searchQuery: z.string().nullish().default(null),
+  searchField: zIssueSearchField.nullish(),
+  orderByField: z.unknown().nullish(),
+  orderByDirection: zSortDirection.nullish(),
+  timeRange: zTstzRange.nullish(),
+  page: z.coerce.number().gte(0).default(1),
+  limit: z.coerce.number().gte(0).default(20)
 });
 
 /**
- * Returns session details when idToken is provided, or an authorize URL otherwise
+ * The search result of Issue with pagination meta attached, its data field is the list of Issue
  */
-export const zSocialSignInResponse = z.object({
-  token: z.string().optional(),
-  user: zUser.optional(),
-  url: z.string().optional(),
-  redirect: z.boolean()
-});
+export const zSearchIssuesResponse = zIssueSearchResult;
 
-export const zGetCallbackByIdPath = z.object({
+/**
+ * The payload to give when creating a new issue
+ */
+export const zInsertIssuesBody = zIssueInsertBody;
+
+/**
+ * An issue reported by a citizen
+ */
+export const zInsertIssuesResponse = zIssue;
+
+export const zDeleteIssuesPath = z.object({
   id: z.string()
 });
 
-export const zGetCallbackByIdQuery = z.object({
-  code: z.string().optional(),
-  error: z.string().optional(),
-  device_id: z.string().optional(),
-  error_description: z.string().optional(),
-  state: z.string().optional(),
-  user: z.string().optional(),
-  iss: z.string().optional()
-});
-
-export const zPostCallbackByIdBody = z.object({
-  code: z.string().optional(),
-  error: z.string().optional(),
-  device_id: z.string().optional(),
-  error_description: z.string().optional(),
-  state: z.string().optional(),
-  user: z.string().optional(),
-  iss: z.string().optional()
-});
-
-export const zPostCallbackByIdPath = z.object({
+export const zGetIssuesByIdPath = z.object({
   id: z.string()
 });
 
-export const zPostCallbackByIdQuery = z.object({
-  code: z.string().optional(),
-  error: z.string().optional(),
-  device_id: z.string().optional(),
-  error_description: z.string().optional(),
-  state: z.string().optional(),
-  user: z.string().optional(),
-  iss: z.string().optional()
-});
+/**
+ * An issue with its progress, comments and related issues
+ */
+export const zGetIssuesByIdResponse = zIssueDetails;
 
-export const zGetSessionQuery = z.object({
-  disableCookieCache: z.boolean().optional(),
-  disableRefresh: z.boolean().optional()
-});
+/**
+ * Model for updating a Issue entity, all fields are optional
+ */
+export const zUpdateIssuesBody = zIssueUpdateBody;
 
-export const zGetSessionPostBody = z.record(z.string(), z.unknown());
-
-export const zGetSessionPostQuery = z.object({
-  disableCookieCache: z.boolean().optional(),
-  disableRefresh: z.boolean().optional()
-});
-
-export const zSignOutBody = z.object({
-  callbackURL: z.string().optional(),
-  disableRedirect: z.boolean().optional(),
-  state: z.string().optional()
+export const zUpdateIssuesPath = z.object({
+  id: z.string()
 });
 
 /**
- * Success
+ * An issue reported by a citizen
  */
-export const zSignOutResponse = z.object({
-  success: z.boolean().optional(),
-  url: z.string().optional(),
-  redirect: z.boolean().optional()
-});
-
-export const zSignUpWithEmailAndPasswordBody = z.object({
-  name: z.string(),
-  email: z.string(),
-  password: z.string(),
-  image: z.string().optional(),
-  callbackURL: z.string().optional(),
-  rememberMe: z.boolean().optional()
-});
-
-/**
- * Successfully created user
- */
-export const zSignUpWithEmailAndPasswordResponse = z.object({
-  token: z.string().nullish(),
-  user: z.object({
-    id: z.string(),
-    email: z.email(),
-    name: z.string(),
-    image: z.url().nullish(),
-    emailVerified: z.boolean(),
-    createdAt: z.iso.datetime(),
-    updatedAt: z.iso.datetime()
-  })
-});
-
-export const zSignInEmailBody = z.object({
-  email: z.string(),
-  password: z.string(),
-  callbackURL: z.string().optional(),
-  rememberMe: z.boolean().optional()
-});
-
-/**
- * Session response when idToken is provided
- */
-export const zSignInEmailResponse = z.object({
-  redirect: z.literal(false),
-  token: z.string(),
-  url: z.string().nullish(),
-  user: zUser
-});
-
-export const zResetPasswordBody2 = z.object({
-  newPassword: z.string(),
-  token: z.string().optional()
-});
-
-export const zResetPasswordQuery = z.object({
-  token: z.string().optional()
-});
-
-/**
- * Success
- */
-export const zResetPasswordResponse = z.object({
-  status: z.boolean().optional()
-});
-
-export const zVerifyPasswordBody = z.object({
-  password: z.string()
-});
-
-/**
- * Success
- */
-export const zVerifyPasswordResponse = z.object({
-  status: z.boolean().optional()
-});
-
-export const zGetVerifyEmailQuery = z.object({
-  token: z.string(),
-  callbackURL: z.string().optional()
-});
-
-/**
- * Success
- */
-export const zGetVerifyEmailResponse = z.object({
-  user: zUser,
-  status: z.boolean()
-});
-
-export const zSendVerificationEmailBody = z.object({
-  email: z.string(),
-  callbackURL: z.string().nullish()
-});
-
-/**
- * Success
- */
-export const zSendVerificationEmailResponse = z.object({
-  status: z.boolean().optional()
-});
-
-export const zChangeEmailBody = z.object({
-  newEmail: z.string(),
-  callbackURL: z.string().optional()
-});
-
-/**
- * Email change request processed successfully
- */
-export const zChangeEmailResponse = z.object({
-  user: zUser.optional(),
-  status: z.boolean(),
-  message: z.enum(['Email updated', 'Verification email sent']).optional()
-});
-
-export const zChangePasswordBody2 = z.object({
-  newPassword: z.string(),
-  currentPassword: z.string(),
-  revokeOtherSessions: z.boolean().optional()
-});
-
-/**
- * Password successfully changed
- */
-export const zChangePasswordResponse = z.object({
-  token: z.string().nullish(),
-  user: z.object({
-    id: z.string(),
-    email: z.email(),
-    name: z.string(),
-    image: z.url().nullish(),
-    emailVerified: z.boolean(),
-    createdAt: z.iso.datetime(),
-    updatedAt: z.iso.datetime()
-  })
-});
-
-export const zUpdateSessionBody = z.record(z.string(), z.unknown());
-
-/**
- * Success
- */
-export const zUpdateSessionResponse = z.object({
-  session: zSession.optional()
-});
-
-export const zUpdateUserBody = z.object({
-  name: z.string().optional(),
-  image: z.string().nullish()
-});
-
-/**
- * Success
- */
-export const zUpdateUserResponse = z.object({
-  user: zUser.optional()
-});
-
-export const zDeleteUserBody = z.object({
-  callbackURL: z.string().optional(),
-  password: z.string().optional(),
-  token: z.string().optional()
-});
-
-/**
- * User deletion processed successfully
- */
-export const zDeleteUserResponse = z.object({
-  success: z.boolean(),
-  message: z.enum(['User deleted', 'Verification email sent'])
-});
-
-export const zRequestPasswordResetBody = z.object({
-  email: z.string(),
-  redirectTo: z.string().optional()
-});
-
-/**
- * Success
- */
-export const zRequestPasswordResetResponse = z.object({
-  status: z.boolean().optional(),
-  message: z.string().optional()
-});
-
-export const zResetPasswordCallbackPath = z.object({
-  token: z.string()
-});
-
-export const zResetPasswordCallbackQuery = z.object({
-  callbackURL: z.string()
-});
-
-/**
- * Success
- */
-export const zResetPasswordCallbackResponse = z.object({
-  token: z.string().optional()
-});
-
-/**
- * Success
- */
-export const zListUserSessionsResponse = z.array(zSession);
-
-export const zPostRevokeSessionBody = z.object({
-  token: z.string()
-});
-
-/**
- * Success
- */
-export const zPostRevokeSessionResponse = z.object({
-  status: z.boolean()
-});
-
-export const zPostRevokeSessionsBody = z.record(z.string(), z.unknown());
-
-/**
- * Success
- */
-export const zPostRevokeSessionsResponse = z.object({
-  status: z.boolean()
-});
-
-export const zPostRevokeOtherSessionsBody = z.record(z.string(), z.unknown());
-
-/**
- * Success
- */
-export const zPostRevokeOtherSessionsResponse = z.object({
-  status: z.boolean()
-});
-
-export const zLinkSocialAccountBody = z.object({
-  callbackURL: z.string().optional(),
-  provider: z.union([
-    z.enum([
-      'apple',
-      'atlassian',
-      'cloudflare',
-      'cognito',
-      'discord',
-      'facebook',
-      'figma',
-      'github',
-      'microsoft',
-      'google',
-      'huggingface',
-      'slack',
-      'spotify',
-      'twitch',
-      'twitter',
-      'dropbox',
-      'kick',
-      'linear',
-      'linkedin',
-      'gitlab',
-      'tiktok',
-      'reddit',
-      'roblox',
-      'salesforce',
-      'vk',
-      'zoom',
-      'notion',
-      'kakao',
-      'naver',
-      'line',
-      'paybin',
-      'paypal',
-      'polar',
-      'railway',
-      'vercel',
-      'wechat'
-    ]),
-    z.string()
-  ]),
-  idToken: z.object({
-    token: z.string(),
-    nonce: z.string().optional(),
-    accessToken: z.string().optional(),
-    refreshToken: z.string().optional()
-  }).optional(),
-  requestSignUp: z.boolean().optional(),
-  scopes: z.array(z.string()).optional(),
-  errorCallbackURL: z.string().optional(),
-  disableRedirect: z.boolean().optional(),
-  loginHint: z.string().optional(),
-  additionalParams: z.record(z.string(), z.unknown()).optional(),
-  additionalData: z.record(z.string(), z.unknown()).optional()
-});
-
-/**
- * Success
- */
-export const zLinkSocialAccountResponse = z.object({
-  url: z.string().optional(),
-  redirect: z.boolean(),
-  status: z.boolean().optional()
-});
-
-/**
- * Success
- */
-export const zListUserAccountsResponse = z.array(z.object({
-  id: z.string(),
-  providerId: z.string(),
-  createdAt: z.iso.datetime(),
-  updatedAt: z.iso.datetime(),
-  accountId: z.string(),
-  userId: z.string(),
-  scopes: z.array(z.string())
-}));
-
-export const zGetDeleteUserCallbackQuery = z.object({
-  token: z.string().optional(),
-  callbackURL: z.string().optional()
-});
-
-/**
- * User successfully deleted
- */
-export const zGetDeleteUserCallbackResponse = z.object({
-  success: z.boolean(),
-  message: z.enum(['User deleted'])
-});
-
-export const zPostUnlinkAccountBody = z.object({
-  accountId: z.string()
-});
-
-/**
- * Success
- */
-export const zPostUnlinkAccountResponse = z.object({
-  status: z.boolean().optional()
-});
-
-export const zPostRefreshTokenBody = z.union([
-  z.object({
-    accountId: z.string(),
-    userId: z.string().optional()
-  }),
-  z.object({
-    useAccountCookie: z.literal(true),
-    userId: z.string().optional()
-  })
-]);
-
-/**
- * Access token refreshed successfully
- */
-export const zPostRefreshTokenResponse = z.object({
-  tokenType: z.string().optional(),
-  idToken: z.string().optional(),
-  accessToken: z.string().optional(),
-  refreshToken: z.string().optional(),
-  accessTokenExpiresAt: z.iso.datetime().optional(),
-  refreshTokenExpiresAt: z.iso.datetime().optional()
-});
-
-export const zPostGetAccessTokenBody = z.union([
-  z.object({
-    accountId: z.string(),
-    userId: z.string().optional()
-  }),
-  z.object({
-    useAccountCookie: z.literal(true),
-    userId: z.string().optional()
-  })
-]);
-
-/**
- * A Valid access token
- */
-export const zPostGetAccessTokenResponse = z.object({
-  tokenType: z.string().optional(),
-  idToken: z.string().optional(),
-  accessToken: z.string().optional(),
-  accessTokenExpiresAt: z.iso.datetime().optional()
-});
-
-/**
- * Success
- */
-export const zGetAccountInfoResponse = z.strictObject({
-  user: z.object({
-    name: z.string().optional(),
-    email: z.string().nullish(),
-    image: z.string().optional(),
-    emailVerified: z.boolean()
-  }),
-  account: z.strictObject({
-    id: z.string(),
-    providerId: z.string(),
-    accountId: z.string()
-  }),
-  data: z.record(z.string(), z.unknown())
-});
-
-/**
- * API is working
- */
-export const zGetOkResponse = z.object({
-  ok: z.boolean()
-});
-
-/**
- * The HTML content of the error page
- */
-export const zGetErrorResponse = z.string();
+export const zUpdateIssuesResponse = zIssue;
