@@ -93,7 +93,7 @@ function SelectInput<TFieldValues extends FieldValues, TName extends FieldPath<T
 							className="min-w-[120px]">
 							<SelectValue placeholder={placeholder || "Select"} />
 						</SelectTrigger>
-						<SelectContent position="item-aligned">
+						<SelectContent>
 							{selectOptions.map((option) => (
 								<SelectItem key={option.value} value={option.value}>
 									{option.label}
