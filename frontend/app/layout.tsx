@@ -1,45 +1,50 @@
-import { getServerSession } from "@/lib/auth/fetch";
-import { Inter, Poppins } from "next/font/google";
-import { cookies } from "next/headers";
-
-import { RootProviders } from "@/components/providers/root-providers";
+import type { Metadata } from "next";
+import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 
 import "./globals.css";
 
-const poppins = Poppins({
+const plusJakartaSans = Plus_Jakarta_Sans({
 	subsets: ["latin"],
 	weight: ["400", "500", "600", "700"],
-	variable: "--font-poppins",
+	variable: "--font-plus-jakarta-sans",
 	display: "swap",
 });
 
-const inter = Inter({
+const jetbrainsMono = JetBrains_Mono({
 	subsets: ["latin"],
-	weight: ["400", "500", "600", "700"],
-	variable: "--font-inter",
+	weight: ["500", "600"],
+	variable: "--font-jetbrains-mono",
 	display: "swap",
 });
 
-export interface RootLayoutProps {
-	children: React.ReactNode;
-}
+export const metadata: Metadata = {
+	title: "Townspark — Civic Issue Reporting & Locality Tracking",
+	description:
+		"Civic issue reporting, 500m duplicate verification, and municipal progress tracking platform for Lalitpur Metropolitan City and Kathmandu Valley.",
+	openGraph: {
+		title: "Townspark — Civic Issue Reporting & Locality Tracking",
+		description:
+			"Report neighborhood issues, prevent duplicates with 500m nearby checks, and track transparent resolution timelines.",
+		type: "website",
+	},
+	twitter: {
+		card: "summary_large_image",
+		title: "Townspark — Civic Issue Reporting & Locality Tracking",
+		description:
+			"Report neighborhood issues, prevent duplicates with 500m nearby checks, and track transparent resolution timelines.",
+	},
+};
 
-export default async function RootLayout({ children }: RootLayoutProps) {
-	const cookieStore = await cookies();
-	const themeCookie = cookieStore.get("theme");
-	const themeMode = themeCookie?.value || "system";
-
-	const user = await getServerSession();
-
+export default function RootLayout({ children }: { children: React.ReactNode }) {
 	return (
 		<html
 			lang="en"
-			suppressHydrationWarning
-			className={`${poppins.variable} ${inter.variable} scroll-smooth`}>
-			<body className="bg-background text-foreground font-primary antialiased selection:bg-primary/20 selection:text-primary min-h-screen">
-				<RootProviders userSession={user} themeMode={themeMode}>
-					{children}
-				</RootProviders>
+			className={`${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
+			suppressHydrationWarning>
+			<body
+				className="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased transition-colors duration-150 ease-out"
+				suppressHydrationWarning>
+				{children}
 			</body>
 		</html>
 	);

@@ -119,6 +119,7 @@ type Date$1 = Date;
   type UnionEnumOptions = import("@townspark/backend/types").UnionEnumOptions;
   type UnprocessableEntityError = import("@townspark/backend/types").UnprocessableEntityError;
   type UpdateProfileBody = import("@townspark/backend/types").UpdateProfileBody;
+  type UserProfile = import("@townspark/backend/types").UserProfile;
   type UserSelect = import("@townspark/backend/types").UserSelect;
   type VerifyEmailQuery = import("@townspark/backend/types").VerifyEmailQuery;
   type Ward = import("@townspark/backend/types").Ward;

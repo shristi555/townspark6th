@@ -91,6 +91,8 @@ export const userProfileSchema = t.Object(
 	},
 );
 
+export type UserProfile = Static<typeof userProfileSchema>;
+
 export type StripNeverProps<T> = {
 	[K in keyof T as [T[K]] extends [never] ? never : K]: T[K];
 };
