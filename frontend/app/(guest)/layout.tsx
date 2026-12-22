@@ -1,4 +1,4 @@
-import { getServerUser } from "@auth/fetch";
+import { getServerUser } from "@/lib/auth/fetch";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 

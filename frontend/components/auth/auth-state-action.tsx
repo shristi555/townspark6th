@@ -1,5 +1,5 @@
-import { getServerUser } from "@auth/fetch";
-import type { AppUser } from "@auth/user_class";
+import { getServerUser } from "@/lib/auth/fetch";
+import type { AppUser } from "@/lib/auth/user_class";
 
 import { LoginButton } from "./login-button";
 import { UserDropdown } from "./user-dropdown-shell";

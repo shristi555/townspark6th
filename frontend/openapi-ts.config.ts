@@ -3,7 +3,7 @@ import { defineConfig } from "@hey-api/openapi-ts";
 
 export default defineConfig({
 	input: "../swagger_clean.json",
-	output: "src/lib/api/generated",
+	output: "./lib/api/generated",
 	plugins: [
 		{
 			name: "zod",

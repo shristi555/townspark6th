@@ -1,5 +1,5 @@
-import { getImageUrl } from "@api/images/get-image-url";
-import { type AppUser } from "@auth/user_class";
+import { type AppUser } from "@/lib/auth/user_class";
+import { getImageUrl } from "@/lib/image/get-image-url";
 import UserDefaultIcon from "@icons/user-default-icon";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";

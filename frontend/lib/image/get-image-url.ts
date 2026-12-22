@@ -1,4 +1,4 @@
-import { API_URL, CDN_URL } from "@consts";
+import { API_URL, CDN_URL } from "@/lib/const";
 
 const DEFAULT_PLACEHOLDER = "/placeholder.svg";
 

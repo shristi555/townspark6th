@@ -1,4 +1,4 @@
-import type { AppUser } from "@auth/user_class";
+import type { AppUser } from "@/lib/auth/user_class";
 import { Compass, LayoutDashboard, MessageSquare, Settings, User } from "lucide-react";
 
 export const userMenuIcons = {

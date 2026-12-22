@@ -1,10 +1,10 @@
 "use client";
 
+import { AuthService } from "@/lib/auth/auth_service";
+import { BACKEND_URL } from "@/lib/const";
 import { decodeEdenError } from "@api/client";
 import { zLoginBody } from "@api/generated/zod.gen";
 import { useEdenForm } from "@api/hooks/use-eden-form";
-import { AuthService } from "@auth/auth_service";
-import { BACKEND_URL } from "@consts";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAuth } from "@providers/auth_provider";
 import { Loader2 } from "lucide-react";

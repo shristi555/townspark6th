@@ -1,4 +1,4 @@
-import { getImageUrl, getVaultUrl } from "@api/images/get-image-url";
+import { getImageUrl, getVaultUrl } from "@/lib/image/get-image-url";
 import Image, { type ImageProps } from "next/image";
 
 export interface AppImageProps extends Omit<ImageProps, "src"> {

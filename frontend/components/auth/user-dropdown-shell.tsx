@@ -1,4 +1,4 @@
-import type { AppUser } from "@auth/user_class";
+import type { AppUser } from "@/lib/auth/user_class";
 
 import { EmailWarning } from "./email-warning";
 import { LogoutButton } from "./logout-button";

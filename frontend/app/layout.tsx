@@ -1,4 +1,4 @@
-import { getServerSession } from "@auth/fetch";
+import { getServerSession } from "@/lib/auth/fetch";
 import { Inter, Poppins } from "next/font/google";
 import { cookies } from "next/headers";
 

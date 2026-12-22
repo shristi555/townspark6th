@@ -1,4 +1,4 @@
-import { BACKEND_URL } from "@consts";
+import { BACKEND_URL } from "@/lib/const";
 import { type Treaty, treaty } from "@elysia/eden";
 
 export const edenClient: Treaty.Create<App> = treaty<App>(BACKEND_URL, {

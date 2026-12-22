@@ -1,6 +1,6 @@
 "use client";
 
-import { getImageUrl } from "@api/images/get-image-url";
+import { getImageUrl } from "@/lib/image/get-image-url";
 import { Loader2, Trash2 } from "lucide-react";
 import Image from "next/image";
 import * as React from "react";

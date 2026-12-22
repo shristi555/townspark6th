@@ -1,9 +1,9 @@
 "use client";
 
+import { AuthService } from "@/lib/auth/auth_service";
 import { decodeEdenError } from "@api/client";
 import { zSignupBody } from "@api/generated/zod.gen";
 import { useEdenForm } from "@api/hooks/use-eden-form";
-import { AuthService } from "@auth/auth_service";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAuth } from "@providers/auth_provider";
 import { Loader2 } from "lucide-react";
@@ -17,8 +17,8 @@ import TextInput from "@/components/inputs/text-input";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-import PasswordInput from "../inputs/password-input";
 import { ImagePicker } from "../inputs/image-picker";
+import PasswordInput from "../inputs/password-input";
 
 export function SignupForm({ className, ...props }: React.ComponentProps<"form">) {
 	const router = useRouter();
