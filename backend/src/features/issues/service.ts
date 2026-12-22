@@ -1,5 +1,6 @@
 import { db } from "@orm/client";
 import { ilike } from "@orm/core";
+import type { IssueLikeResponse } from "@schemas/issue_like_models";
 import {
 	issueSearchFilterSchema,
 	type Issue,
@@ -15,7 +16,7 @@ import type { InferOrderByMap } from "@schemas/search_filters";
 import { issueCategories } from "@tables/categories";
 import { issueComments, issueLikes, issues, type IssueDbInsert } from "@tables/issues";
 import { municipalities } from "@tables/locations";
-import { eq, sql, type SQL } from "drizzle-orm";
+import { and, eq, sql, type SQL } from "drizzle-orm";
 
 import type { AppUser, AuthUser } from "@/auth/user_class";
 import { BadRequestError } from "@/error_handler";
@@ -211,6 +212,28 @@ class _IssueService extends BaseService<
 				cause: `Municipality ${municipalityId} not found`,
 			});
 		}
+	}
+
+	async toggleLike(issueId: string, user: AppUser): Promise<IssueLikeResponse> {
+		user.ensureLoggedIn();
+
+		return await db.transaction(async (tx) => {
+			const deleted = await tx
+				.delete(issueLikes)
+				.where(and(eq(issueLikes.issueId, issueId), eq(issueLikes.userId, user.id)))
+				.returning({ issueId: issueLikes.issueId });
+
+			let isLiked: boolean;
+			if (deleted.length > 0) {
+				isLiked = false;
+			} else {
+				await tx.insert(issueLikes).values({ issueId, userId: user.id });
+				isLiked = true;
+			}
+
+			const likesCount = await tx.$count(issueLikes, eq(issueLikes.issueId, issueId));
+			return { isLiked, newLikes: likesCount };
+		});
 	}
 }
 

@@ -3,7 +3,10 @@ import { Elysia } from "elysia";
 
 import { auth } from "./auth/better-auth-config";
 import { authModule } from "./auth/routes";
-import { issueRoutes } from "./features/routes";
+import { IssueCategorysRoutes } from "./features/categories/routes";
+import { issueCommentsRoutes } from "./features/comments/routes";
+import { issueRoutes } from "./features/issues/routes";
+import { municipalityRoutes } from "./features/municipality/routes";
 import { validateS3Connection } from "./storage";
 import { mediaRoutes } from "./storage/routes";
 
@@ -28,6 +31,9 @@ export const app = new Elysia()
 	.use(mediaRoutes)
 	.use(authModule)
 	.mount(auth.handler)
+	.use(municipalityRoutes)
+	.use(issueCommentsRoutes)
+	.use(IssueCategorysRoutes)
 	.use(issueRoutes);
 
 if (import.meta.main) {

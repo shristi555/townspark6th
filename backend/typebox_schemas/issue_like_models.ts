@@ -42,21 +42,6 @@ export const issueLikeDetailsListSchema = listOfObject(issueLikeDetailsSchema);
 export const issueLikeSearchResultSchema = withPagination(issueLikeDetailsSchema);
 export type IssueLikeSearchResult = Infer<typeof issueLikeSearchResultSchema>;
 
-export const issueLikeToggleResponseSchema = t.Object(
-	{
-		issueId: uuid("issue whose like was toggled"),
-		isLiked: booleanIndicator("whether the issue is currently liked by the user"),
-		likesCount: numericValue({
-			description: "The updated total likes count of the issue",
-		}),
-	},
-	{
-		$id: "IssueLikeToggleResponse",
-		description: "The result of toggling a like on an issue",
-	},
-);
-export type IssueLikeToggleResponse = Infer<typeof issueLikeToggleResponseSchema>;
-
 export const issueLikeStatusSchema = t.Object(
 	{
 		issueId: uuid("issue being checked"),
@@ -95,6 +80,13 @@ export const issueLikeSearchFilterSchema = buildSearchFilterSchema({
 export type IssueLikeSearchFilter = Infer<typeof issueLikeSearchFilterSchema>;
 export type IssueLikeSearchFilterTSchema = typeof issueLikeSearchFilterSchema;
 
+export const issueLikeResponseSchema = t.Object({
+	isLiked: booleanIndicator("Weather the issue is liked or not"),
+	newLikes: numericValue({ description: "Total likes count of the issue" }),
+});
+
+export type IssueLikeResponse = Infer<typeof issueLikeResponseSchema>;
+
 export const issueLikeElysiaModels = new Elysia({
 	name: "issue-like-models",
 }).model({
@@ -109,4 +101,6 @@ export const issueLikeElysiaModels = new Elysia({
 	IssueLikeSearchFilter: issueLikeSearchFilterSchema,
 	IssueLikeSearchField: issueLikeSearchFieldSchema,
 	IssueLikeOrderByField: issueLikeOrderByFieldSchema,
+
+	IssueLikeResponse: issueLikeResponseSchema,
 });

@@ -90,9 +90,9 @@ class _MunicipalityService extends BaseService<
 			if (newWards !== undefined) {
 				await tx.delete(wards).where(eq(wards.municipalityId, id));
 				if (newWards.length > 0) {
-					await tx.insert(wards).values(
-						newWards.map((w): WardDbInsert => ({ municipalityId: id, ...w })),
-					);
+					await tx
+						.insert(wards)
+						.values(newWards.map((w): WardDbInsert => ({ municipalityId: id, ...w })));
 				}
 			}
 		});
