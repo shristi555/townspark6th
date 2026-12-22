@@ -1,19 +1,22 @@
-import { type AppUser } from "@/lib/auth/user_class";
 import { cn } from "@/lib/utils";
 
 import { AppImage } from "./app-image";
 
 interface UserAvatarProps {
-	user: Pick<AppUser, "image" | "name"> | null | undefined;
+	user: UserProfile | null | undefined;
 	height?: number;
 	width?: number;
 	className?: string;
 }
 
+function checkImage(user: UserProfile | null | undefined): user is UserProfile & { image: string } {
+	return Boolean(user?.image);
+}
+
 export function UserAvatar({ user, height = 30, width = 30, className }: UserAvatarProps) {
 	const name = user?.name?.trim() || "";
 	const initial = name ? name.charAt(0).toUpperCase() : "U";
-	const hasImage = Boolean(user?.image);
+	const hasImage = checkImage(user);
 
 	const fontSize = Math.max(11, Math.floor(Math.min(width, height) * 0.42));
 
@@ -37,7 +40,7 @@ export function UserAvatar({ user, height = 30, width = 30, className }: UserAva
 			{/* Top layer: Covers the initial once loaded; hidden cleanly by the browser if broken */}
 			{hasImage && (
 				<AppImage
-					src={user?.image}
+					src={user.image}
 					alt=""
 					width={width}
 					height={height}
