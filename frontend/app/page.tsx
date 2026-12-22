@@ -2,6 +2,7 @@ import { getServerUser } from "@auth/server_side_service";
 
 import { LoginButton } from "@/components/auth";
 import { IssueCard } from "@/components/issues/issue-card";
+import { IssueGallery } from "@/components/issues/issue-gallery";
 import ResponsiveGrid from "@/components/responsive-grid";
 
 export default async function Home() {
@@ -54,6 +55,15 @@ export default async function Home() {
 		},
 	};
 
+	const dummyImages = [
+		"/images/issue-drainage.jpg",
+		"/images/issue-pothole.jpg   ",
+		"/images/issue-waste.jpg",
+		"/images/issue-park.jpg",
+		"/images/issue-streetlight.jpg",
+		"/images/issue-water-leak.jpg",
+	];
+
 	return (
 		<>
 			<h1>You are not logged in</h1>
@@ -67,6 +77,8 @@ export default async function Home() {
 				<IssueCard issue={dummyIssue}></IssueCard>
 				<IssueCard issue={dummyIssue}></IssueCard>
 			</ResponsiveGrid>
+
+			<IssueGallery images={dummyImages} />
 		</>
 	);
 }
