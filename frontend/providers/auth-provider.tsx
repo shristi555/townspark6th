@@ -3,16 +3,15 @@
 import { AuthService } from "@auth/auth_service";
 import { createAppUser } from "@auth/user_class";
 import {
-    type ReactNode,
-    createContext,
-    useCallback,
-    useContext,
-    useEffect,
-    useMemo,
-    useRef,
-    useState,
+	type ReactNode,
+	createContext,
+	useCallback,
+	useContext,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
 } from "react";
-
 
 export type AuthContextType = {
 	user: AppUser;
@@ -60,9 +59,9 @@ export function AuthProvider({
 		const requestId = ++requestIdRef.current;
 
 		try {
-			const { data } = await AuthService.getAppUser();
+			const data = await AuthService.getAppUser();
 			if (requestId === requestIdRef.current) {
-				setUser(data ?? createAppUser(null));
+				setUser(data);
 			}
 		} finally {
 			if (requestId === requestIdRef.current) {
@@ -135,7 +134,7 @@ export function AuthProvider({
 	const updateProfile = useCallback(
 		async (options: UpdateProfileBody) => {
 			setServerSideErrors(null);
-			const  res  = await AuthService.updateProfile(options);
+			const res = await AuthService.updateProfile(options);
 
 			if (res.error) {
 				setServerSideErrors(res.error.value);
@@ -153,7 +152,7 @@ export function AuthProvider({
 			const { error } = await AuthService.changePassword(options);
 
 			if (error) {
-				setServerSideErrors(error);
+				setServerSideErrors(error.value);
 				throw error;
 			}
 
@@ -167,7 +166,7 @@ export function AuthProvider({
 		const { error } = await AuthService.forgotPassword(options);
 
 		if (error) {
-			setServerSideErrors(error);
+			setServerSideErrors(error.value);
 			throw error;
 		}
 	}, []);
@@ -177,7 +176,7 @@ export function AuthProvider({
 		const { error } = await AuthService.resetPassword(options);
 
 		if (error) {
-			setServerSideErrors(error);
+			setServerSideErrors(error.value);
 			throw error;
 		}
 	}, []);
@@ -187,7 +186,7 @@ export function AuthProvider({
 		const { error } = await AuthService.sendVerificationEmail(options);
 
 		if (error) {
-			setServerSideErrors(error);
+			setServerSideErrors(error.value);
 			throw error;
 		}
 	}, []);
@@ -198,7 +197,7 @@ export function AuthProvider({
 			const { error } = await AuthService.revokeSession(token);
 
 			if (error) {
-				setServerSideErrors(error);
+				setServerSideErrors(error.value);
 				throw error;
 			}
 
@@ -212,7 +211,7 @@ export function AuthProvider({
 		const { error } = await AuthService.revokeOtherSessions();
 
 		if (error) {
-			setServerSideErrors(error);
+			setServerSideErrors(error.value);
 			throw error;
 		}
 

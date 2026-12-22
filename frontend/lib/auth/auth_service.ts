@@ -1,12 +1,13 @@
-import { BACKEND_URL, FRONTEND_URL } from "@/lib/const";
 import { getEden } from "@api/client";
+
+import { BACKEND_URL, FRONTEND_URL } from "@/lib/const";
+
+import { createAppUser } from "./user_class";
 
 export const AuthService = {
 	async signup(params: SignupBody) {
 		const eden = await getEden();
 		const res = await eden.auth.signup.post(params);
-
-		const { error } = res;
 
 		return res;
 	},
@@ -23,8 +24,18 @@ export const AuthService = {
 		return res;
 	},
 
-	async getAppUser() {
-		const eden = await getEden();
+	async getAppUser(): Promise<AppUser> {
+		const res = await this.getSession();
+		if (!res) {
+			console.error(`Error fetching session, no response`);
+			return createAppUser(null);
+		}
+
+		if (res.error) {
+			console.error(`Error fetching session, ${JSON.stringify(res.error.value, null, 2)}`);
+		}
+
+		return createAppUser(res.data);
 	},
 
 	/**
