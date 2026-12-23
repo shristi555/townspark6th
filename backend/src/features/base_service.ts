@@ -40,6 +40,16 @@ export type BaseTable = AnyTable & {
 	updatedAt: AnyColumn;
 };
 
+export async function checkIdExists<T extends BaseTable>(table: T, id: string): Promise<boolean> {
+	const [row] = await db
+		.select({ _: sql`1` })
+		.from(table)
+		.where(eq(table.id, id))
+		.limit(1);
+
+	return row !== undefined;
+}
+
 export abstract class BaseService<
 	TInsert,
 	TUpdate,
@@ -114,18 +124,8 @@ export abstract class BaseService<
 		return insertedItem;
 	}
 
-	async checkExists<T extends BaseTable>(table: T, id: string): Promise<boolean> {
-		const [row] = await db
-			.select({ _: sql`1` })
-			.from(this.table)
-			.where(eq(this.table.id, id))
-			.limit(1);
-
-		return row !== undefined;
-	}
-
 	async ensureExists(id: string, errorCtx: CallerErrorContext) {
-		const exists = await this.checkExists(this.table, id);
+		const exists = await checkIdExists(this.table, id);
 		if (!exists) {
 			throw NotFoundError(
 				`The ${this.collectionName} with ${id} not does not exists`,
