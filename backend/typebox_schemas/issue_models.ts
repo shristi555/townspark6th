@@ -4,32 +4,31 @@ import { issueCategorySchema } from "./category_models";
 import { issueStatusSchema } from "./enums";
 import { issueCommentDetailsListSchema } from "./issue_comment_models";
 import { issueProgressListSchema } from "./issue_progress_models";
-import { municipalitySchema } from "./location_models";
 import {
-    buildOrderByFieldEnum,
-    buildSearchFieldEnum,
-    buildSearchFilterSchema,
+	buildOrderByFieldEnum,
+	buildSearchFieldEnum,
+	buildSearchFilterSchema,
 } from "./search_filters";
 import {
-    baseInsertSchemaProperties,
-    baseSelectSchemaProperties,
-    booleanIndicator,
-    buildUpdateSchema,
-    latLongSchema,
-    listOfObject,
-    multipleImageInsert,
-    multipleImageSelect,
-    numericValue,
-    Ref,
-    userProfileSchema,
-    uuid,
-    withPagination,
-    type Infer,
+	baseInsertSchemaProperties,
+	baseSelectSchemaProperties,
+	booleanIndicator,
+	buildUpdateSchema,
+	latLongSchema,
+	listOfObject,
+	multipleImageInsert,
+	multipleImageSelect,
+	numericValue,
+	Ref,
+	userProfileSchema,
+	uuid,
+	withPagination,
+	type Infer,
 } from "./utility_types";
 
 const baseIssueSchema = t.Object({
 	categoryId: uuid("identification of category"),
-	municipalityId: uuid("identification of municipality"),
+	// municipalityId: uuid("identification of municipality"),
 
 	location: Ref(latLongSchema),
 
@@ -85,7 +84,7 @@ export const issueSchema = t.Object(
 		/// available for just select queries
 		category: Ref(issueCategorySchema),
 		reporter: Ref(userProfileSchema),
-		municipality: Ref(municipalitySchema),
+		// municipality: Ref(municipalitySchema),
 	},
 	{ $id: "Issue", description: "An issue reported by a citizen" },
 );

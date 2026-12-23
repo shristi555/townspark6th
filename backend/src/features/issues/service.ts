@@ -15,7 +15,6 @@ import {
 import type { InferOrderByMap } from "@schemas/search_filters";
 import { issueCategories } from "@tables/categories";
 import { issueComments, issueLikes, issues, type IssueDbInsert } from "@tables/issues";
-import { municipalities } from "@tables/locations";
 import { and, eq, sql, type SQL } from "drizzle-orm";
 
 import type { AppUser, AuthUser } from "@/auth/user_class";
@@ -81,7 +80,7 @@ class _IssueService extends BaseService<
 	async insertImpl(data: InsertPrepare<IssueInsertBody>, user: AuthUser): Promise<void> {
 		await db.transaction(async (tx) => {
 			await this.assertCategoryExists(data.categoryId, user);
-			await this.assertMunicipalityExists(data.municipalityId, user);
+			// await this.assertMunicipalityExists(data.municipalityId, user);
 
 			const images = await this.saveAllFiles(data.images, user);
 
@@ -98,9 +97,9 @@ class _IssueService extends BaseService<
 		if (data.categoryId) {
 			await this.assertCategoryExists(data.categoryId, user);
 		}
-		if (data.municipalityId) {
-			await this.assertMunicipalityExists(data.municipalityId, user);
-		}
+		// if (data.municipalityId) {
+		// 	await this.assertMunicipalityExists(data.municipalityId, user);
+		// }
 
 		let images = existing.images;
 		const oldImages = existing.images;
@@ -206,15 +205,15 @@ class _IssueService extends BaseService<
 		}
 	}
 
-	private async assertMunicipalityExists(municipalityId: string, user: AppUser): Promise<void> {
-		const exists = await checkIdExists(municipalities, municipalityId);
-		if (!exists) {
-			throw BadRequestError("The selected municipality does not exist", {
-				user: user.errorContext,
-				cause: `Municipality ${municipalityId} not found`,
-			});
-		}
-	}
+	// private async assertMunicipalityExists(municipalityId: string, user: AppUser): Promise<void> {
+	// 	const exists = await checkIdExists(municipalities, municipalityId);
+	// 	if (!exists) {
+	// 		throw BadRequestError("The selected municipality does not exist", {
+	// 			user: user.errorContext,
+	// 			cause: `Municipality ${municipalityId} not found`,
+	// 		});
+	// 	}
+	// }
 
 	async toggleLike(issueId: string, user: AppUser): Promise<ToggleLikeResponse> {
 		user.ensureLoggedIn();
