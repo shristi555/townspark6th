@@ -52,7 +52,7 @@ export default async function Home() {
 		createdAt: now,
 		updatedAt: now,
 		categoryId: "category-1",
-		municipalityId: "municipality-1",
+		// municipalityId: "municipality-1",
 		location: [27.7172, 85.324],
 		name: "Pothole on main road",
 		description: "A large pothole near the market junction is causing traffic problems.",
@@ -73,13 +73,13 @@ export default async function Home() {
 			name: "Ram Sharma",
 			image: null,
 		},
-		municipality: {
-			id: "municipality-1",
-			createdAt: now,
-			updatedAt: now,
-			name: "Kathmandu",
-			location: [27.7172, 85.324],
-		},
+		// municipality: {
+		// 	id: "municipality-1",
+		// 	createdAt: now,
+		// 	updatedAt: now,
+		// 	name: "Kathmandu",
+		// 	location: [27.7172, 85.324],
+		// },
 	};
 
 	const dummyImages = [
