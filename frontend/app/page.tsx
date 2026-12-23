@@ -6,6 +6,8 @@ import { CommentThread } from "@/components/comments/comment-thread";
 import { IssueCard } from "@/components/issues/issue-card";
 import { IssueGallery } from "@/components/issues/issue-gallery";
 import { ProgressTimeline, type TimelineEntry } from "@/components/issues/progress-timeline";
+import { LocationPicker } from "@/components/map/location-picker";
+import { MapViewOnly } from "@/components/map/map-only-view";
 import ResponsiveGrid from "@/components/responsive-grid";
 
 function getRandomInt(): string {
@@ -288,7 +290,12 @@ export default async function Home() {
 		<>
 			<h1>You are not logged in</h1>
 			<LoginButton></LoginButton>
-
+			<LocationPicker initialLatLng={[26.6736, 87.3812]} />
+			<LocationPicker initialLatLng={[27.6736, 85.3135]} circleSize={500} />
+			<MapViewOnly
+				latLng={[27.6736, 85.3135]}
+				placeName="Jawalakhel Chowk, Ward 4, Lalitpur"
+			/>
 			<ResponsiveGrid className="mx-8">
 				<IssueCard issue={dummyIssue}></IssueCard>
 				<IssueCard issue={dummyIssue}></IssueCard>
@@ -297,13 +304,9 @@ export default async function Home() {
 				<IssueCard issue={dummyIssue}></IssueCard>
 				<IssueCard issue={dummyIssue}></IssueCard>
 			</ResponsiveGrid>
-
 			<IssueGallery images={dummyImages} />
-
 			<ProgressTimeline entries={dummyTimelineEntries}></ProgressTimeline>
-
 			<CommentThread comments={dummyComments}></CommentThread>
-
 			<SsrCarousel images={dummyImages}></SsrCarousel>
 		</>
 	);

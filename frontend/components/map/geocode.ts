@@ -106,3 +106,20 @@ export function formatCoordinates([lat, lng]: LatLong): string {
 	const lngDir = lng >= 0 ? "E" : "W";
 	return `${Math.abs(lat).toFixed(4)}° ${latDir}, ${Math.abs(lng).toFixed(4)}° ${lngDir}`;
 }
+
+/**
+ * Returns the encoded final src for the map view,
+ * It is for the  standard view and not the leaflet,
+ *
+ * ### Usage
+ * - attach your Carto api key, in NEXT_PUBLIC_CARTO_API_KEY
+ *
+ *
+ * @param zoom the amount of zoom needed
+ * @param x the x coordinate
+ * @param y the y coordinate
+ */
+export function getMapViewSoruce(zoom: number, x: number, y: number) {
+	const API_KEY = process.env.NEXT_PUBLIC_CARTO_API_KEY;
+	return `https://basemaps.cartocdn.com/rastertiles/voyager/${zoom}/${x}/${y}.png?key=${API_KEY}`;
+}

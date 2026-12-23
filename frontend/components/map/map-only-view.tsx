@@ -1,7 +1,7 @@
 import { MapPin } from "lucide-react";
 
 import { AppImage } from "../image/app-image";
-import { formatCoordinates } from "./geocode";
+import { formatCoordinates, getMapViewSoruce } from "./geocode";
 
 interface MapViewOnlyProps {
 	latLng: LatLong;
@@ -78,7 +78,7 @@ export function MapViewOnly({
 							return (
 								<AppImage
 									key={`${tx}-${ty}`}
-									src={`https://a.basemaps.cartocdn.com/rastertiles/voyager/${zoom}/${tx}/${ty}@2x.png`}
+									src={getMapViewSoruce(zoom, tx, ty)}
 									alt=""
 									width={TILE_SIZE}
 									height={TILE_SIZE}
@@ -116,7 +116,7 @@ export function MapViewOnly({
 					target="_blank"
 					rel="noopener noreferrer"
 					className="absolute bottom-1.5 right-1.5 z-10 rounded bg-white/85 px-1.5 py-0.5 text-[10px] text-slate-700 hover:underline dark:bg-slate-900/80 dark:text-slate-300">
-					© OpenStreetMap · CARTO
+					© OpenStreetMap · Townspark
 				</a>
 			</div>
 

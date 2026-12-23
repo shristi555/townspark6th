@@ -48,12 +48,14 @@ export default function LeafletCanvas({
 			zoom,
 			zoomControl: true,
 		});
-
-		L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-			attribution: "© OpenStreetMap © CARTO",
-			maxZoom: 19,
-			subdomains: "abcd",
-		}).addTo(map);
+		L.tileLayer(
+			`https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${process.env.NEXT_PUBLIC_CARTO_API_KEY}`,
+			{
+				attribution: "© OpenStreetMap © Townspark",
+				maxZoom: 19,
+				subdomains: "abcd",
+			},
+		).addTo(map);
 
 		const marker = L.marker(latLng, {
 			icon: PIN_ICON,
