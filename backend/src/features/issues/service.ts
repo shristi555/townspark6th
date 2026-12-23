@@ -1,6 +1,6 @@
 import { db } from "@orm/client";
 import { ilike } from "@orm/core";
-import type { IssueLikeResponse } from "@schemas/issue_like_models";
+import type { ToggleLikeResponse } from "@schemas/issue_like_models";
 import {
 	issueSearchFilterSchema,
 	type Issue,
@@ -219,7 +219,7 @@ class _IssueService extends BaseService<
 		}
 	}
 
-	async toggleLike(issueId: string, user: AppUser): Promise<IssueLikeResponse> {
+	async toggleLike(issueId: string, user: AppUser): Promise<ToggleLikeResponse> {
 		user.ensureLoggedIn();
 
 		return await db.transaction(async (tx) => {

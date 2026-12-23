@@ -80,13 +80,7 @@ export const issueRoutes = new Elysia({
 		{
 			detail: openApiDetails.forDelete,
 		},
-	);
-
-export const likesRoutes = new Elysia({
-	name: "likes-routes",
-})
-	.use(optionalAuthPlugin)
-	.use(elysiaModels)
+	)
 	.patch(
 		"/:id/like",
 		async ({ params, user, status }) => {
