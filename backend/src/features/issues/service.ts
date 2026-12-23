@@ -21,7 +21,13 @@ import { and, eq, sql, type SQL } from "drizzle-orm";
 import type { AppUser, AuthUser } from "@/auth/user_class";
 import { BadRequestError } from "@/error_handler";
 
-import { BaseService, type BaseTable, type InsertPrepare, type SqlQuery } from "../base_service";
+import {
+	BaseService,
+	checkIdExists,
+	type BaseTable,
+	type InsertPrepare,
+	type SqlQuery,
+} from "../base_service";
 
 function getExtraFields(user: AppUser) {
 	return {
@@ -88,8 +94,12 @@ class _IssueService extends BaseService<
 	}
 	async updateImpl(id: string, data: IssueUpdateBody, user: AuthUser): Promise<void> {
 		const existing = await this.selectById(id, user);
-		await this.assertCategoryExists(data.categoryId, user);
-		await this.assertMunicipalityExists(data.municipalityId, user);
+		if (data.categoryId) {
+			await this.assertCategoryExists(data.categoryId, user);
+		}
+		if (data.municipalityId) {
+			await this.assertMunicipalityExists(data.municipalityId, user);
+		}
 
 		let images = existing.images;
 		const oldImages = existing.images;
@@ -182,18 +192,10 @@ class _IssueService extends BaseService<
 		return { data, meta };
 	}
 
-	private async assertCategoryExists(
-		categoryId: string | undefined,
-		user: AppUser,
-	): Promise<void> {
-		if (!categoryId) {
-			return;
-		}
+	private async assertCategoryExists(categoryId: string, user: AppUser): Promise<void> {
+		const exists = await checkIdExists(issueCategories, categoryId);
 
-		const row = await db.query.issueCategories.findFirst({
-			where: eq(issueCategories.id, categoryId),
-		});
-		if (!row) {
+		if (!exists) {
 			throw BadRequestError("The selected category does not exist", {
 				user: user.errorContext,
 				cause: `Category ${categoryId} not found`,
@@ -201,17 +203,9 @@ class _IssueService extends BaseService<
 		}
 	}
 
-	private async assertMunicipalityExists(
-		municipalityId: string | undefined,
-		user: AppUser,
-	): Promise<void> {
-		if (!municipalityId) return;
-
-		const row = await db.query.municipalities.findFirst({
-			where: eq(municipalities.id, municipalityId),
-		});
-
-		if (!row) {
+	private async assertMunicipalityExists(municipalityId: string, user: AppUser): Promise<void> {
+		const exists = await checkIdExists(municipalities, municipalityId);
+		if (!exists) {
 			throw BadRequestError("The selected municipality does not exist", {
 				user: user.errorContext,
 				cause: `Municipality ${municipalityId} not found`,
