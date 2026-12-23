@@ -255,7 +255,7 @@ export const zEarthRadius = z.coerce.number().gte(0).lte(6371008.8);
 
 export const zLatLong = z.tuple([z.unknown(), z.unknown()]);
 
-export const zLongLat = z.tuple([z.unknown(), z.unknown()]);
+export const zMultiPointGis = z.array(zLatLong);
 
 export const zIdParam = z.object({
   id: z.uuid()
@@ -881,12 +881,16 @@ export const zIssueSearchResult = z.object({
 /**
  * The field to search the Issue by, if given the result will be filtered according to this field, if not given all possible fields will be searched
  */
-export const zIssueSearchField = z.enum(['name', 'category']).default('name');
+export const zIssueSearchField = z.enum(['name']).default('name');
 
 /**
  * The field to sort the Issue by, if given the result will be ordered according to this field, either ascending or descending
  */
-export const zIssueSortField = z.enum(['name', 'category']).default('name');
+export const zIssueSortField = z.enum([
+  'name',
+  'category',
+  'creation_time'
+]).default('name');
 
 /**
  * IssueSearchFilter
@@ -900,7 +904,9 @@ export const zIssueSearchFilter = z.object({
   orderByDirection: zSortDirection.nullish(),
   timeRange: zTstzRange.nullish(),
   page: z.coerce.number().gte(0).default(1),
-  limit: z.coerce.number().gte(0).default(20)
+  limit: z.coerce.number().gte(0).default(20),
+  category: z.string().nullish().default(null),
+  location: zMultiPointGis.nullish()
 });
 
 export const zUserProfileDetails = z.object({
@@ -1207,7 +1213,9 @@ export const zSearchIssuesQuery = z.object({
   orderByDirection: zSortDirection.nullish(),
   timeRange: zTstzRange.nullish(),
   page: z.coerce.number().gte(0).default(1),
-  limit: z.coerce.number().gte(0).default(20)
+  limit: z.coerce.number().gte(0).default(20),
+  category: z.string().nullish().default(null),
+  location: zMultiPointGis.nullish()
 });
 
 /**

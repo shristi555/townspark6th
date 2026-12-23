@@ -18,7 +18,9 @@ import {
 	listOfObject,
 	multipleImageInsert,
 	multipleImageSelect,
+	multiPointGisSchema,
 	numericValue,
+	optional,
 	Ref,
 	userProfileSchema,
 	uuid,
@@ -119,10 +121,11 @@ export const issueDetailsSchema = t.Object(
 
 export type IssueDetails = Infer<typeof issueDetailsSchema>;
 
-export const issueSearchFields = ["name", "category"] as const;
+// removed category search, category is not searchable anymore, we provide filter for category itself
+export const issueSearchFields = ["name"] as const;
 export type IssueSearchFields = (typeof issueSearchFields)[number];
 
-export const issueOrderByFields = ["name", "category"] as const;
+export const issueOrderByFields = ["name", "category", "creation_time"] as const;
 export type IssueOrderByFields = (typeof issueOrderByFields)[number];
 
 export const issueSearchFieldSchema = buildSearchFieldEnum(issueSearchFields, {
@@ -133,12 +136,41 @@ export const issueOrderByFieldSchema = buildOrderByFieldEnum(issueOrderByFields,
 	itemName: "issue",
 });
 
-export const issueSearchFilterSchema = buildSearchFilterSchema({
+/**
+ * The base default search schema, for the type compitability and consistency
+ */
+const _issueSearchFilterSchema = buildSearchFilterSchema({
 	itemName: "issue",
 	searchFields: issueSearchFieldSchema,
 	orderByFields: issueOrderByFieldSchema,
 });
+
+export const issueSearchFilterSchema = t.Object(
+	{
+		..._issueSearchFilterSchema.properties,
+		category: optional(
+			t.String({
+				description:
+					"The name of the category to filter by, if provided only the issue matching the search query and this category is shown. ",
+			}),
+		),
+
+		location: optional(
+			Ref(multiPointGisSchema, {
+				description:
+					"If given the points, only the issues location within the given points is shown, uses ST_Within method to query the data",
+			}),
+		),
+	},
+	{
+		$id: "IssueSearchFilter",
+		title: "IssueSearchFilter",
+		description: "The search filter for Issue",
+	},
+);
+
 export type IssueSearchFilter = Infer<typeof issueSearchFilterSchema>;
+
 export type IssueSearchFilterTSchema = typeof issueSearchFilterSchema;
 
 export const issueElysiaModels = new Elysia({

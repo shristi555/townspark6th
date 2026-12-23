@@ -35,12 +35,16 @@ export const latLongSchema = t.Tuple([Ref(latitudeSchema), Ref(longitudeSchema)]
 	$id: "LatLong",
 });
 
-export const longLatSchema = t.Tuple([Ref(longitudeSchema), Ref(latitudeSchema)], {
-	$id: "LongLat",
-});
+// export const longLatSchema = t.Tuple([Ref(longitudeSchema), Ref(latitudeSchema)], {
+// 	$id: "LongLat",
+// });
 
 export type LatLong = Static<typeof latLongSchema>;
-export type LongLat = Static<typeof longLatSchema>;
+// export type LongLat = Static<typeof longLatSchema>;
+
+export const multiPointGisSchema = t.Array(Ref(latLongSchema));
+
+export type MultiPointGis = Static<typeof multiPointGisSchema>;
 
 export const geometryElysiaModels = new Elysia({
 	name: "geometry-models",
@@ -49,5 +53,9 @@ export const geometryElysiaModels = new Elysia({
 	Longitude: longitudeSchema,
 	EarthRadius: earthRadiusSchema,
 	LatLong: latLongSchema,
-	LongLat: longLatSchema,
+
+	// LONG LAT is no longer there it caused confusion, and we have consistent pattern now
+	// LongLat: longLatSchema,
+
+	MultiPointGis: multiPointGisSchema,
 });

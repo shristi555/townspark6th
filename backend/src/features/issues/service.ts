@@ -6,16 +6,15 @@ import {
 	type Issue,
 	type IssueDetails,
 	type IssueInsertBody,
-	type IssueSearchFields,
 	type IssueSearchFilter,
 	type IssueSearchFilterTSchema,
 	type IssueSearchResult,
 	type IssueUpdateBody,
 } from "@schemas/issue_models";
-import type { InferOrderByMap } from "@schemas/search_filters";
+import type { InferOrderByMap, InferSearchFieldMap } from "@schemas/search_filters";
 import { issueCategories } from "@tables/categories";
 import { issueComments, issueLikes, issues, type IssueDbInsert } from "@tables/issues";
-import { and, eq, sql, type SQL } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { ContentType } from "elysia/types";
 
 import type { AppUser, AuthUser } from "@/auth/user_class";
@@ -68,10 +67,9 @@ class _IssueService extends BaseService<
 		super("issues", issueSearchFilterSchema);
 	}
 
-	override getSearchMap(query: string): Record<IssueSearchFields, SQL | undefined> {
+	override getSearchMap(query: string): InferSearchFieldMap<IssueSearchFilterTSchema> {
 		return {
 			name: ilike(issues.name, query),
-			category: ilike(issueCategories.name, query),
 		};
 	}
 
@@ -79,6 +77,7 @@ class _IssueService extends BaseService<
 		return {
 			name: issues.name,
 			category: issueCategories.name,
+			creation_time: issues.createdAt,
 		};
 	}
 
