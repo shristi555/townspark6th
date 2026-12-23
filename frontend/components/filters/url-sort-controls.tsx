@@ -65,14 +65,14 @@ export function UrlSortControls({
 
 	return (
 		<div className={cn("flex items-center gap-2", className)}>
-			<Select
-				value={currentField || DEFAULT_SENTINEL}
-				onValueChange={handleFieldChange}>
+			<Select value={currentField || DEFAULT_SENTINEL} onValueChange={handleFieldChange}>
 				<SelectTrigger
 					aria-label={placeholder}
 					className="h-10 min-w-[150px] rounded-lg border-light-outline bg-light-surface-container text-light-on-surface dark:border-dark-outline dark:bg-dark-surface-container dark:text-dark-on-surface">
 					<SelectValue placeholder={placeholder}>
-						{currentField ? (labelByValue.get(currentField) ?? placeholder) : placeholder}
+						{currentField
+							? (labelByValue.get(currentField) ?? placeholder)
+							: placeholder}
 					</SelectValue>
 				</SelectTrigger>
 
@@ -89,7 +89,11 @@ export function UrlSortControls({
 			<button
 				type="button"
 				onClick={handleToggleDirection}
-				aria-label={isDescending ? "Sort descending (switch to ascending)" : "Sort ascending (switch to descending)"}
+				aria-label={
+					isDescending
+						? "Sort descending (switch to ascending)"
+						: "Sort ascending (switch to descending)"
+				}
 				title={isDescending ? "Descending" : "Ascending"}
 				className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-light-outline bg-light-surface-container px-3 font-label text-label-sm text-light-on-surface transition-colors hover:bg-light-secondary-container dark:border-dark-outline dark:bg-dark-surface-container dark:text-dark-on-surface dark:hover:bg-dark-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary cursor-pointer">
 				{isDescending ? (

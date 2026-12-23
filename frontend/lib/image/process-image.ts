@@ -1,4 +1,5 @@
 import type imageCompressionType from "browser-image-compression";
+
 import { createRawImageSchema, IMAGE_CONFIG, IMAGE_MB, isHeicFile } from "./config";
 
 export interface ProcessImagesOptions {
@@ -214,7 +215,10 @@ export async function processImages(
 						workingFile = converted;
 
 						// Skip double compression if worker already resized & fits budget
-						if (skipCompression || (resized && workingFile.size <= maxCompressedBytes)) {
+						if (
+							skipCompression ||
+							(resized && workingFile.size <= maxCompressedBytes)
+						) {
 							return workingFile;
 						}
 					}

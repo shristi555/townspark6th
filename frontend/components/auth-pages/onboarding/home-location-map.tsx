@@ -1,8 +1,8 @@
 "use client";
 
-import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
-import { useEffect, useState } from "react";
 import L from "leaflet";
+import { useEffect, useState } from "react";
+import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
 
 // Leaflet default icon fix
 import "leaflet/dist/leaflet.css";
@@ -37,9 +37,7 @@ export default function HomeLocationMap({
 	onLocationNameUpdate?: (name: string) => void;
 	value?: { lat: number; lng: number } | null;
 }) {
-	const [position, setPosition] = useState<{ lat: number; lng: number } | null>(
-		value || null,
-	);
+	const [position, setPosition] = useState<{ lat: number; lng: number } | null>(value || null);
 
 	useEffect(() => {
 		if (value) {
@@ -61,8 +59,7 @@ export default function HomeLocationMap({
 			<MapContainer
 				center={position ? [position.lat, position.lng] : [27.7172, 85.324]}
 				zoom={12}
-				className="h-full w-full"
-			>
+				className="h-full w-full">
 				<TileLayer
 					attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 					url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"

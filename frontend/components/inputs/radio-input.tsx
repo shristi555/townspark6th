@@ -1,23 +1,24 @@
 "use client";
 
 import {
-    Field,
-    FieldContent,
-    FieldDescription,
-    FieldError,
-    FieldLabel,
-    FieldLegend,
-    FieldSet,
-    FieldTitle,
+	type Control,
+	type FieldPath,
+	type FieldPathValue,
+	type FieldValues,
+	Controller,
+} from "react-hook-form";
+
+import {
+	Field,
+	FieldContent,
+	FieldDescription,
+	FieldError,
+	FieldLabel,
+	FieldLegend,
+	FieldSet,
+	FieldTitle,
 } from "@/components/ui/field";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import {
-    type Control,
-    type FieldPath,
-    type FieldPathValue,
-    type FieldValues,
-    Controller,
-} from "react-hook-form";
 
 export interface RadioInputProps<
 	TFieldValues extends FieldValues,

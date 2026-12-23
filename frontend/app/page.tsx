@@ -6,10 +6,7 @@ import { Suspense } from "react";
 
 import { AppLayout } from "@/components/app-layout";
 import { LoginButton, LogoutButton } from "@/components/auth";
-import {
-	IssueCategoryBar,
-	IssueCategoryBarSkeleton,
-} from "@/components/issues/issue-category-bar";
+import { IssueCategoryBar, IssueCategoryBarSkeleton } from "@/components/issues/issue-category-bar";
 import { IssueFeedSection, IssueFeedSkeleton } from "@/components/issues/issue-feed-section";
 import { IssueFeedToolbar } from "@/components/issues/issue-feed-toolbar";
 

@@ -1,10 +1,11 @@
 "use client";
 
+import { Loader2, Search, X } from "lucide-react";
+import * as React from "react";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { Loader2, Search, X } from "lucide-react";
-import * as React from "react";
 
 interface SearchBarProps extends React.InputHTMLAttributes<HTMLInputElement> {
 	onSearch?: (value: string) => void;
@@ -16,16 +17,7 @@ interface SearchBarProps extends React.InputHTMLAttributes<HTMLInputElement> {
 
 export const SearchBar = React.forwardRef<HTMLInputElement, SearchBarProps>(
 	(
-		{
-			onSearch,
-			onClear,
-			isLoading,
-			className,
-			containerClassName,
-			value,
-			onChange,
-			...props
-		},
+		{ onSearch, onClear, isLoading, className, containerClassName, value, onChange, ...props },
 		ref,
 	) => {
 		const [inputValue, setInputValue] = React.useState(value || "");

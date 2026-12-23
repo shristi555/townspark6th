@@ -1,5 +1,6 @@
-import { BACKEND_URL } from "@/lib/const";
 import { treaty } from "@elysia/eden";
+
+import { BACKEND_URL } from "@/lib/const";
 
 import type { AppEden } from "./client";
 

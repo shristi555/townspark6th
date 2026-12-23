@@ -1,7 +1,6 @@
 // import { Footer7 as Footer } from "@/components/footer7";
 import { cn } from "@/lib/utils";
 
-
 interface AppLayoutProps {
 	children: React.ReactNode;
 	contained?: boolean;

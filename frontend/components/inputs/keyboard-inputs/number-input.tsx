@@ -2,7 +2,7 @@
 
 import type { FieldPathByValue, FieldValues } from "react-hook-form";
 
-import { BaseInput, type BaseInputProps } from "./base-input";
+import { RHFInput, type RHFInputProps } from "./rhf-input";
 
 function parseNumberInput(raw: string): number | undefined {
 	if (raw.trim() === "") return undefined;
@@ -16,7 +16,7 @@ export type NumberInputProps<
 		TFieldValues,
 		number | null | undefined
 	>,
-> = Omit<BaseInputProps<TFieldValues, TName>, "type" | "parseValue">;
+> = Omit<RHFInputProps<TFieldValues, TName>, "type" | "parseValue">;
 
 function NumberInput<
 	TFieldValues extends FieldValues,
@@ -25,7 +25,7 @@ function NumberInput<
 		number | null | undefined
 	>,
 >(props: NumberInputProps<TFieldValues, TName>) {
-	return <BaseInput inputMode="decimal" {...props} type="number" parseValue={parseNumberInput} />;
+	return <RHFInput inputMode="decimal" {...props} type="number" parseValue={parseNumberInput} />;
 }
 
 export default NumberInput;

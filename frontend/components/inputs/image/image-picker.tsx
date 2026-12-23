@@ -1,6 +1,5 @@
 "use client";
 
-import { getImageUrl } from "@/lib/image/get-image-url";
 import { Loader2, Trash2 } from "lucide-react";
 import Image from "next/image";
 import * as React from "react";
@@ -8,6 +7,7 @@ import { type Control, type FieldPath, type FieldValues, useController } from "r
 import { toast } from "sonner";
 
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
+import { getImageUrl } from "@/lib/image/get-image-url";
 import { cn } from "@/lib/utils";
 
 import {

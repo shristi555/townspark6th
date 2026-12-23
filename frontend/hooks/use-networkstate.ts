@@ -82,9 +82,5 @@ function getServerSnapshot(): UseNetworkState {
  * ```
  */
 export function useNetworkState(): UseNetworkState {
-	return React.useSyncExternalStore(
-		subscribe,
-		getSnapshot,
-		getServerSnapshot,
-	);
+	return React.useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }

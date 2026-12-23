@@ -13,11 +13,12 @@ import type * as z from "zod";
 import { ImagePicker } from "@/components/inputs/image/image-picker";
 import TextInput from "@/components/inputs/keyboard-inputs/text-input";
 import { DEFAULT_LOCATION, LocationInput } from "@/components/inputs/location-input";
-import { SelectInput } from "@/components/inputs/select-input";
 import { TextAreaInput } from "@/components/inputs/text-area-input";
 import { Button } from "@/components/ui/button";
 import { IssuesService } from "@/lib/services/issue-service";
 import { cn } from "@/lib/utils";
+
+import RHFSelect from "../inputs/select-input/rhf-select";
 
 type ReportIssueFormValues = z.infer<typeof zIssueInsertBody>;
 
@@ -75,10 +76,7 @@ export function ReportIssueForm({ categories, className }: ReportIssueFormProps)
 
 	return (
 		<FormProvider {...form}>
-			<form
-				onSubmit={execute}
-				noValidate
-				className={cn("flex flex-col gap-6", className)}>
+			<form onSubmit={execute} noValidate className={cn("flex flex-col gap-6", className)}>
 				{rootErrorMessage && (
 					<div
 						role="alert"
@@ -123,15 +121,13 @@ export function ReportIssueForm({ categories, className }: ReportIssueFormProps)
 								showClearIcon
 							/>
 
-							<SelectInput
+							<RHFSelect
 								name="categoryId"
 								control={form.control}
 								label="Category"
 								selectMap={categorySelectMap}
 								placeholder={
-									hasCategories
-										? "Select a category"
-										: "No categories available"
+									hasCategories ? "Select a category" : "No categories available"
 								}
 								showSearchBar={categories.length > 5}
 								searchPlaceholder="Search categories..."

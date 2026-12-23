@@ -1,14 +1,15 @@
 "use client";
 
+import { type Control, type FieldPath, type FieldValues, Controller } from "react-hook-form";
+
 import {
-    Field,
-    FieldContent,
-    FieldDescription,
-    FieldError,
-    FieldLabel,
+	Field,
+	FieldContent,
+	FieldDescription,
+	FieldError,
+	FieldLabel,
 } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
-import { type Control, type FieldPath, type FieldValues, Controller } from "react-hook-form";
 
 export interface SwitchInputProps<
 	TFieldValues extends FieldValues,

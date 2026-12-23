@@ -1,9 +1,5 @@
 import { getEden } from "@api/client";
-import {
-	zIssueSearchField,
-	zIssueSearchFilter,
-	zIssueSortField,
-} from "@api/generated/zod.gen";
+import { zIssueSearchField, zIssueSearchFilter, zIssueSortField } from "@api/generated/zod.gen";
 import { emptySearchData } from "@consts";
 import { normalizeSearchFilters, type SearchParamsInput } from "@utils/url-helper";
 import { notFound } from "next/navigation";
@@ -122,7 +118,7 @@ export const searchIssues = cache(async (searchFilters: IssueSearchFilter) => {
 
 	if (!data) {
 		console.error(
-				"No data found for searched issues with filters: " +
+			"No data found for searched issues with filters: " +
 				JSON.stringify(searchFilters) +
 				": ",
 		);

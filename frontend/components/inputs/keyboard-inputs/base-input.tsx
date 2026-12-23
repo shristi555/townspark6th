@@ -2,39 +2,59 @@
 
 import ClearIcon from "@icons/clear";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import {
-	Controller,
-	type Control,
-	type FieldPath,
-	type FieldValues,
-	type FieldError as RHFFieldError,
-} from "react-hook-form";
 
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
 type NativeInputProps = Omit<
 	React.ComponentPropsWithoutRef<"input">,
-	"name" | "value" | "defaultValue" | "onChange" | "onBlur" | "ref"
+	"value" | "defaultValue" | "onChange" | "ref"
 >;
 
-export interface BaseInputProps<
-	TFieldValues extends FieldValues,
-	TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
-> extends NativeInputProps {
-	name: TName;
-	control: Control<TFieldValues>;
+export interface FieldErrorItem {
+	message: string;
+}
+
+export type BaseInputError = string | ReadonlyArray<FieldErrorItem>;
+
+export interface BaseInputCommonProps extends NativeInputProps {
+	ref?: React.Ref<HTMLInputElement>;
+	value?: unknown;
+	defaultValue?: unknown;
 	label?: string;
 	description?: string;
-	/** Delay in ms before committing to RHF. Omit or <= 0 for immediate updates. */
+	/** Accepts a single error string (standalone) or an error list (e.g. from RHF). */
+	error?: BaseInputError;
+	/** Overrides invalid state. Defaults to true whenever `error` is non-empty. */
+	invalid?: boolean;
+	/** Delay in ms before firing `onValueChange`. Omit or <= 0 for immediate updates. */
 	debounceTime?: number;
 	/** Show an inline clear button when the input has a value. Defaults to false. */
 	showClearIcon?: boolean;
-	/** Optional right-side slot (used by PasswordInput to replace clear icon). */
+	/** Leading icon inside the input (e.g. search icon). */
+	startIcon?: React.ReactNode;
+	/** Optional right-side slot (e.g. password toggle, replaces clear icon). */
 	endAdornment?: React.ReactNode;
-	/** Transforms raw input string into the value committed to RHF. */
-	parseValue?: (raw: string) => string | number | undefined;
 }
+
+type BaseInputValueProps<TValue> =
+	| {
+			onValueChange?: (value: string) => void;
+			parseValue?: undefined;
+	  }
+	| {
+			onValueChange?: (value: TValue) => void;
+			parseValue: (raw: string) => TValue;
+	  };
+
+export type BaseInputProps<TValue = string> = BaseInputCommonProps & BaseInputValueProps<TValue>;
+
+interface DebounceState {
+	timer: ReturnType<typeof setTimeout> | null;
+	pendingRaw: string | null;
+}
+
+const EMPTY_ERRORS: FieldErrorItem[] = [];
 
 function toInputString(value: unknown): string {
 	if (value === null || value === undefined) return "";
@@ -44,121 +64,99 @@ function toInputString(value: unknown): string {
 	return String(value);
 }
 
-/** Extracts every unique error message, supporting both default and criteriaMode: "all". */
-function extractFieldErrors(error: RHFFieldError | undefined): Array<{ message: string }> {
-	if (!error) return [];
-
-	const messages = new Set<string>();
-
-	if (error.types) {
-		for (const entry of Object.values(error.types)) {
-			if (typeof entry === "string" && entry.length > 0) {
-				messages.add(entry);
-			} else if (Array.isArray(entry)) {
-				for (const item of entry) {
-					if (typeof item === "string" && item.length > 0) {
-						messages.add(item);
-					}
-				}
-			}
-		}
-	}
-
-	if (messages.size === 0 && error.message) {
-		messages.add(error.message);
-	}
-
-	return Array.from(messages, (message) => ({ message }));
+function normalizeErrors(error: BaseInputError | undefined): FieldErrorItem[] {
+	if (!error) return EMPTY_ERRORS;
+	if (typeof error === "string") return error.length > 0 ? [{ message: error }] : EMPTY_ERRORS;
+	return error.length === 0 ? EMPTY_ERRORS : [...error];
 }
 
-type PendingCommit = { active: false } | { active: true; value: string | number | undefined };
+export function BaseInput<TValue = string>(props: BaseInputProps<TValue>) {
+	const {
+		ref,
+		value,
+		defaultValue,
+		label,
+		description,
+		error,
+		invalid,
+		debounceTime,
+		showClearIcon = false,
+		startIcon,
+		endAdornment,
+		id,
+		className,
+		disabled = false,
+		readOnly,
+		onBlur,
+		// Extracted so they are not spread onto the native <input>
+		onValueChange: _onValueChange,
+		parseValue: _parseValue,
+		...inputProps
+	} = props;
 
-interface BaseInputInnerProps extends NativeInputProps {
-	field: {
-		name: string;
-		value: unknown;
-		onChange: (value: unknown) => void;
-		onBlur: () => void;
-		ref: (instance: HTMLInputElement | null) => void;
-		disabled?: boolean;
-	};
-	error: RHFFieldError | undefined;
-	invalid: boolean;
-	label?: string;
-	description?: string;
-	debounceTime?: number;
-	showClearIcon: boolean;
-	endAdornment?: React.ReactNode;
-	parseValue?: (raw: string) => string | number | undefined;
-}
-
-function BaseInputInner({
-	field,
-	error,
-	invalid,
-	label,
-	description,
-	debounceTime,
-	showClearIcon,
-	endAdornment,
-	parseValue,
-	id,
-	className,
-	disabled,
-	readOnly,
-	...inputProps
-}: BaseInputInnerProps) {
 	const generatedId = useId();
 	const inputId = id ?? generatedId;
 	const descriptionId = `${inputId}-desc`;
 	const errorId = `${inputId}-error`;
 
+	const isControlled = value !== undefined;
+	const delay = typeof debounceTime === "number" && debounceTime > 0 ? debounceTime : 0;
+
 	const inputRef = useRef<HTMLInputElement | null>(null);
-	const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-	const pendingRef = useRef<PendingCommit>({ active: false });
+	const debounceRef = useRef<DebounceState | null>(null);
 
-	const [localValue, setLocalValue] = useState<string>(() => toInputString(field.value));
-	const [syncedExternal, setSyncedExternal] = useState<unknown>(field.value);
+	const [localValue, setLocalValue] = useState<string>(() =>
+		toInputString(isControlled ? value : defaultValue),
+	);
+	const [syncedExternal, setSyncedExternal] = useState<unknown>(value);
 
-	// Sync when RHF updates value externally (e.g. form.reset(), setValue())
-	// without overwriting intermediate typing states like "12." in NumberInput.
-	if (!Object.is(field.value, syncedExternal)) {
-		setSyncedExternal(field.value);
-		setLocalValue(toInputString(field.value));
+	// Sync when controlled value changes externally (e.g. form.reset(), setValue())
+	// without clobbering intermediate typing states like "12." in a numeric input.
+	if (isControlled && !Object.is(value, syncedExternal)) {
+		setSyncedExternal(value);
+		setLocalValue(toInputString(value));
 	}
 
-	const cancelDebounce = useCallback(() => {
-		if (timerRef.current !== null) {
-			clearTimeout(timerRef.current);
-			timerRef.current = null;
+	const commitRaw = (raw: string) => {
+		if (props.parseValue) {
+			const parsed = props.parseValue(raw);
+			if (isControlled) setSyncedExternal(parsed);
+			props.onValueChange?.(parsed);
+		} else {
+			if (isControlled) setSyncedExternal(raw);
+			props.onValueChange?.(raw);
 		}
-		pendingRef.current = { active: false };
+	};
+
+	const commitRef = useRef(commitRaw);
+	useEffect(() => {
+		commitRef.current = commitRaw;
+	});
+
+	const cancelDebounce = useCallback(() => {
+		const state = debounceRef.current;
+		if (!state) return;
+		if (state.timer !== null) {
+			clearTimeout(state.timer);
+			state.timer = null;
+		}
+		state.pendingRaw = null;
 	}, []);
 
-	const commitNow = useCallback(
-		(nextValue: string | number | undefined) => {
-			cancelDebounce();
-			setSyncedExternal(nextValue);
-			field.onChange(nextValue);
-		},
-		[cancelDebounce, field],
-	);
-
 	const flushDebounce = useCallback(() => {
-		if (!pendingRef.current.active) return;
-		const { value } = pendingRef.current;
-		commitNow(value);
-	}, [commitNow]);
+		const state = debounceRef.current;
+		if (!state || state.pendingRaw === null) return;
+		const raw = state.pendingRaw;
+		cancelDebounce();
+		commitRef.current(raw);
+	}, [cancelDebounce]);
 
-	// Cancel pending timer when external value changes or component unmounts.
-	useEffect(() => {
-		return cancelDebounce;
-	}, [syncedExternal, cancelDebounce]);
+	// Cancel pending timer when external value changes or on unmount.
+	useEffect(() => cancelDebounce, [syncedExternal, cancelDebounce]);
 
-	// Native form integration:
-	// - Capture-phase "submit" flushes pending value BEFORE RHF handleSubmit reads state.
-	// - Native "reset" kills any pending timer so stale values never resurrect.
+	// Only register native form listeners when debouncing is active.
 	useEffect(() => {
+		if (delay === 0) return;
 		const form = inputRef.current?.form;
 		if (!form) return;
 
@@ -169,77 +167,90 @@ function BaseInputInner({
 			form.removeEventListener("submit", flushDebounce, { capture: true });
 			form.removeEventListener("reset", cancelDebounce);
 		};
-	}, [flushDebounce, cancelDebounce]);
+	}, [delay, flushDebounce, cancelDebounce]);
 
 	const mergedRef = useCallback(
 		(node: HTMLInputElement | null) => {
 			inputRef.current = node;
-			field.ref(node);
+			if (typeof ref === "function") {
+				ref(node);
+			} else if (ref) {
+				ref.current = node;
+			}
 		},
-		[field],
+		[ref],
 	);
-
-	const isDisabled = disabled ?? field.disabled ?? false;
-	const hasDebounce = typeof debounceTime === "number" && debounceTime > 0;
 
 	const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
 		const raw = event.target.value;
 		setLocalValue(raw);
 
-		const parsed = parseValue ? parseValue(raw) : raw;
-
-		if (!hasDebounce) {
-			commitNow(parsed);
+		if (delay === 0) {
+			commitRaw(raw);
 			return;
 		}
 
-		pendingRef.current = { active: true, value: parsed };
-		if (timerRef.current !== null) {
-			clearTimeout(timerRef.current);
+		const state =
+			debounceRef.current ?? (debounceRef.current = { timer: null, pendingRaw: null });
+		state.pendingRaw = raw;
+		if (state.timer !== null) {
+			clearTimeout(state.timer);
 		}
-		timerRef.current = setTimeout(flushDebounce, debounceTime);
+		state.timer = setTimeout(flushDebounce, delay);
 	};
 
-	const handleBlur = () => {
+	const handleBlur: React.FocusEventHandler<HTMLInputElement> = (event) => {
 		flushDebounce();
-		field.onBlur();
+		onBlur?.(event);
 	};
 
 	const handleClear = () => {
+		cancelDebounce();
 		setLocalValue("");
-		commitNow(parseValue ? parseValue("") : "");
+		commitRaw("");
 		inputRef.current?.focus();
 	};
 
-	const errors = extractFieldErrors(error);
+	const errors = normalizeErrors(error);
+	const isInvalid = invalid ?? errors.length > 0;
 	const showClear =
-		showClearIcon && !endAdornment && !isDisabled && !readOnly && localValue.length > 0;
+		showClearIcon && !endAdornment && !disabled && !readOnly && localValue.length > 0;
 	const hasRightSlot = Boolean(endAdornment) || showClear;
 
-	const describedBy = [description ? descriptionId : null, errors.length > 0 ? errorId : null]
-		.filter((part): part is string => part !== null)
-		.join(" ");
+	let describedBy = description ? descriptionId : "";
+	if (errors.length > 0) {
+		describedBy = describedBy ? `${describedBy} ${errorId}` : errorId;
+	}
+
+	let inputClassName = className ?? "";
+	if (startIcon) inputClassName = inputClassName ? `${inputClassName} pl-9` : "pl-9";
+	if (hasRightSlot) inputClassName = inputClassName ? `${inputClassName} pr-9` : "pr-9";
 
 	return (
-		<Field data-invalid={invalid}>
+		<Field data-invalid={isInvalid}>
 			{label && <FieldLabel htmlFor={inputId}>{label}</FieldLabel>}
 
 			<div className="relative flex items-center">
+				{startIcon && (
+					<span
+						aria-hidden="true"
+						className="text-muted-foreground pointer-events-none absolute left-3 flex items-center [&>svg]:size-4">
+						{startIcon}
+					</span>
+				)}
+
 				<Input
 					{...inputProps}
 					id={inputId}
 					ref={mergedRef}
-					name={field.name}
 					value={localValue}
-					disabled={isDisabled}
+					disabled={disabled}
 					readOnly={readOnly}
-					aria-invalid={invalid}
+					aria-invalid={isInvalid}
 					aria-describedby={describedBy || undefined}
 					onChange={handleChange}
 					onBlur={handleBlur}
-					className={
-						hasRightSlot ? (className ? `${className} pr-9` : "pr-9") : className
-					}
+					className={inputClassName || undefined}
 				/>
 
 				{endAdornment ? (
@@ -259,26 +270,5 @@ function BaseInputInner({
 
 			{errors.length > 0 && <FieldError id={errorId} errors={errors} />}
 		</Field>
-	);
-}
-
-export function BaseInput<
-	TFieldValues extends FieldValues,
-	TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
->({ name, control, showClearIcon = false, ...rest }: BaseInputProps<TFieldValues, TName>) {
-	return (
-		<Controller
-			name={name}
-			control={control}
-			render={({ field, fieldState }) => (
-				<BaseInputInner
-					{...rest}
-					field={field}
-					error={fieldState.error}
-					invalid={fieldState.invalid}
-					showClearIcon={showClearIcon}
-				/>
-			)}
-		/>
 	);
 }

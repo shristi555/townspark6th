@@ -26,10 +26,10 @@ export async function IssueFeedSection({ searchParams }: IssueFeedSectionProps) 
 
 	const hasActiveFilters = Boolean(
 		filters.searchQuery ||
-			filters.category ||
-			filters.SortField ||
-			filters.orderByDirection ||
-			filters.timeRange,
+		filters.category ||
+		filters.SortField ||
+		filters.orderByDirection ||
+		filters.timeRange,
 	);
 
 	if (issues.length === 0) {
