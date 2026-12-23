@@ -2,14 +2,14 @@
 /**@todo implement real resend email client */
 
 export function sendEmailVerificationEmail(...args: unknown[]) {
-  console.log("This method is not implemented: (sendEmailVerificationEmail)");
+	console.log("This method is not implemented: (sendEmailVerificationEmail)");
 }
 export function sendNewLoginEmail(...args: unknown[]) {
-  console.log("This method is not implemented: (sendNewLoginEmail)");
+	console.log("This method is not implemented: (sendNewLoginEmail)");
 }
 export function sendResetPasswordEmail(...args: unknown[]) {
-  console.log("This method is not implemented: (sendResetPasswordEmail)");
+	console.log("This method is not implemented: (sendResetPasswordEmail)");
 }
 export function sendWelcomeEmail(...args: unknown[]) {
-  console.log("This method is not implemented: (sendWelcomeEmail)");
+	console.log("This method is not implemented: (sendWelcomeEmail)");
 }

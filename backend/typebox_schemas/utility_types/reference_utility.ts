@@ -1,28 +1,29 @@
 import {
-  type SchemaOptions,
-  type TNever,
-  type TObject,
-  type TProperties,
-  type TUnsafe,
+	type SchemaOptions,
+	type TNever,
+	type TObject,
+	type TProperties,
+	type TUnsafe,
 } from "@sinclair/typebox";
 import { type Static, type TSchema, t } from "elysia";
 import type { TEnumValue, TUnionEnum } from "elysia/type-system/types";
+
 import { paginationMetaSchema } from "./pagination_models";
 
 type EnumTuple = readonly [TEnumValue, ...TEnumValue[]];
 
 export interface EnumReferenceOptions<T extends TUnionEnum<EnumTuple>> extends Omit<
-  SchemaOptions,
-  "default"
+	SchemaOptions,
+	"default"
 > {
-  default?: T["enum"][number];
+	default?: T["enum"][number];
 }
 
 type ReferenceOptions<T extends TSchema> =
-  T extends TUnionEnum<EnumTuple> ? EnumReferenceOptions<T> : SchemaOptions;
+	T extends TUnionEnum<EnumTuple> ? EnumReferenceOptions<T> : SchemaOptions;
 
 type ReferenceSchema<T extends TSchema> = TUnsafe<Static<T>> &
-  (T extends TUnionEnum<infer Values> ? { default?: Values[number] } : unknown);
+	(T extends TUnionEnum<infer Values> ? { default?: Values[number] } : unknown);
 
 /**
  * Creates a reference to another schema.
@@ -37,14 +38,14 @@ type ReferenceSchema<T extends TSchema> = TUnsafe<Static<T>> &
  * - the referenced schema must have an $id, otherwise it will throw an error
  */
 export function Ref<T extends TSchema>(
-  schema: T,
-  options?: ReferenceOptions<NoInfer<T>>,
+	schema: T,
+	options?: ReferenceOptions<NoInfer<T>>,
 ): ReferenceSchema<T> {
-  if (!schema.$id) {
-    throw new Error("Schema must have an $id to be referenced");
-  }
+	if (!schema.$id) {
+		throw new Error("Schema must have an $id to be referenced");
+	}
 
-  return t.Unsafe<Static<T>>(t.Ref(schema.$id!, options)) as ReferenceSchema<T>;
+	return t.Unsafe<Static<T>>(t.Ref(schema.$id!, options)) as ReferenceSchema<T>;
 }
 
 // export function EnumRef<T extends TUnionEnum<EnumTuple>>(
@@ -75,90 +76,90 @@ export function Ref<T extends TSchema>(
  * @returns
  */
 export function listOfObject<T extends TSchema>(schema: T) {
-  if (!schema.$id) {
-    throw new Error("Schema must have an $id to be referenced");
-  }
+	if (!schema.$id) {
+		throw new Error("Schema must have an $id to be referenced");
+	}
 
-  const arrayId = `${schema.$id}List`;
+	const arrayId = `${schema.$id}List`;
 
-  return t.Array(Ref(schema), {
-    description: `The list of ${schema.$id}, with individual items of ${schema.$id}`,
-    $id: arrayId,
-    title: arrayId,
-  });
+	return t.Array(Ref(schema), {
+		description: `The list of ${schema.$id}, with individual items of ${schema.$id}`,
+		$id: arrayId,
+		title: arrayId,
+	});
 }
 
 // type TObjectProperties = Parameters<typeof t.Object>[0];
 type TObjectOptions = NonNullable<Parameters<typeof t.Object>[1]>;
 
 export function withPagination<T extends TSchema>(mainSchema: T, options?: TObjectOptions) {
-  if (!mainSchema.$id) {
-    throw new Error("Schema must have an $id to be referenced");
-  }
+	if (!mainSchema.$id) {
+		throw new Error("Schema must have an $id to be referenced");
+	}
 
-  const listSchema = t.Array(Ref(mainSchema));
-  const parentId = mainSchema.$id;
-  const resultId = `${parentId}SearchResult` as const;
+	const listSchema = t.Array(Ref(mainSchema));
+	const parentId = mainSchema.$id;
+	const resultId = `${parentId}SearchResult` as const;
 
-  return t.Object(
-    {
-      meta: Ref(paginationMetaSchema),
-      data: listSchema,
-    },
-    {
-      $id: resultId,
-      title: resultId,
-      description: `The search result of ${parentId} with pagination meta attached, its data field is the list of ${parentId}`,
-      ...options,
-    },
-  );
+	return t.Object(
+		{
+			meta: Ref(paginationMetaSchema),
+			data: listSchema,
+		},
+		{
+			$id: resultId,
+			title: resultId,
+			description: `The search result of ${parentId} with pagination meta attached, its data field is the list of ${parentId}`,
+			...options,
+		},
+	);
 }
 
 const forbiddenField = (field: string) =>
-  t.Never({
-    error: `'${field}' is not allowed in update payloads`,
-  });
+	t.Never({
+		error: `'${field}' is not allowed in update payloads`,
+	});
 
 const FORBIDDEN_UPDATE_KEYS = ["id", "createdAt", "updatedAt"] as const;
 type ForbiddenUpdateKey = (typeof FORBIDDEN_UPDATE_KEYS)[number];
 
 type UpdateProperties<P extends TProperties> = Omit<P, ForbiddenUpdateKey> & {
-  [K in Extract<keyof P, ForbiddenUpdateKey>]: TNever;
+	[K in Extract<keyof P, ForbiddenUpdateKey>]: TNever;
 };
 
 function omitForbidden<P extends TProperties>(properties: P): Omit<P, ForbiddenUpdateKey> {
-  const { id: _id, createdAt: _createdAt, updatedAt: _updatedAt, ...rest } = properties;
-  return rest;
+	const { id: _id, createdAt: _createdAt, updatedAt: _updatedAt, ...rest } = properties;
+	return rest;
 }
 
 export function buildUpdateSchema<P extends TProperties>(
-  schema: TObject<P>,
-  options?: TObjectOptions,
+	schema: TObject<P>,
+	options?: TObjectOptions,
 ) {
-  if (!schema.$id) {
-    throw new Error("Schema must have an $id to be referenced");
-  }
+	if (!schema.$id) {
+		throw new Error("Schema must have an $id to be referenced");
+	}
 
-  const baseId = schema.$id.replace(/InsertBody$/, "");
-  const resultId = `${baseId}UpdateBody`;
+	const baseId = schema.$id.replace(/InsertBody$/, "");
+	const resultId = `${baseId}UpdateBody`;
 
-  const forbidden: Partial<Record<ForbiddenUpdateKey, TNever>> = {};
-  for (const key of FORBIDDEN_UPDATE_KEYS) {
-    if (key in schema.properties) {
-      forbidden[key] = forbiddenField(key);
-    }
-  }
+	const forbidden: Partial<Record<ForbiddenUpdateKey, TNever>> = {};
+	for (const key of FORBIDDEN_UPDATE_KEYS) {
+		if (key in schema.properties) {
+			forbidden[key] = forbiddenField(key);
+		}
+	}
 
-  const properties = Object.assign(
-    {},
-    omitForbidden(schema.properties),
-    forbidden,
-  ) as UpdateProperties<P>;
+	const properties = Object.assign(
+		{},
+		omitForbidden(schema.properties),
+		forbidden,
+	) as UpdateProperties<P>;
 
-  return t.Partial(t.Object(properties), {
-    $id: resultId,
-    title: resultId,
-    description: `Model for updating a ${baseId} entity, all fields are optional`,
-    ...options,
-  });
+	return t.Partial(t.Object(properties), {
+		$id: resultId,
+		title: resultId,
+		description: `Model for updating a ${baseId} entity, all fields are optional`,
+		...options,
+	});
 }

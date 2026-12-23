@@ -1,11 +1,11 @@
 import { t, type Static, type TSchema } from "elysia";
 
 export function uuid(name: string) {
-  return t.String({
-    format: "uuid",
-    description: `The unique identifier used for ${name}`,
-    examples: ["550e8400-e29b-41d4-a716-446655440000"],
-  });
+	return t.String({
+		format: "uuid",
+		description: `The unique identifier used for ${name}`,
+		examples: ["550e8400-e29b-41d4-a716-446655440000"],
+	});
 }
 
 /**
@@ -16,10 +16,10 @@ export function uuid(name: string) {
  * @returns
  */
 export function dateTime(name: string) {
-  return t.Date({
-    description: `The date and time for ${name}, in ISO 8601 format`,
-    examples: ["2023-08-30T12:34:56Z"],
-  });
+	return t.Date({
+		description: `The date and time for ${name}, in ISO 8601 format`,
+		examples: ["2023-08-30T12:34:56Z"],
+	});
 }
 
 /**
@@ -35,24 +35,24 @@ export function dateTime(name: string) {
  * @returns
  */
 export function optional<T extends TSchema>(schema: T) {
-  return t.Optional(
-    t.Nullable(schema, {
-      default: null,
-      description: "Nullable field,  supports both undefined and null, ",
-    }),
-  );
+	return t.Optional(
+		t.Nullable(schema, {
+			default: null,
+			description: "Nullable field,  supports both undefined and null, ",
+		}),
+	);
 }
 
 export const tstzRangeSchema = t.Object(
-  {
-    start: dateTime("start of the range"),
-    end: dateTime("end of the range"),
-  },
-  {
-    $id: "TstzRange",
-    title: "TstzRange",
-    description: "A range of time with start and end, both in ISO 8601 format",
-  },
+	{
+		start: dateTime("start of the range"),
+		end: dateTime("end of the range"),
+	},
+	{
+		$id: "TstzRange",
+		title: "TstzRange",
+		description: "A range of time with start and end, both in ISO 8601 format",
+	},
 );
 
 export type TstzRange = Static<typeof tstzRangeSchema>;

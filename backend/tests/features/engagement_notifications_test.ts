@@ -81,12 +81,18 @@ describe("Engagement (Likes, Comments, Helpful Votes) & Notifications API", () =
 	});
 
 	test("toggles issue likes and synchronizes likesCount", async () => {
-		const like1 = await citizen.json<ToggleIssueLikeResponse>(`/issues/${issueId}/like`, "POST");
+		const like1 = await citizen.json<ToggleIssueLikeResponse>(
+			`/issues/${issueId}/like`,
+			"POST",
+		);
 		expect(like1.status).toBe(200);
 		expect(like1.data.isLiked).toBe(true);
 		expect(like1.data.likesCount).toBe(1);
 
-		const like2 = await citizen.json<ToggleIssueLikeResponse>(`/issues/${issueId}/like`, "POST");
+		const like2 = await citizen.json<ToggleIssueLikeResponse>(
+			`/issues/${issueId}/like`,
+			"POST",
+		);
 		expect(like2.status).toBe(200);
 		expect(like2.data.isLiked).toBe(false);
 		expect(like2.data.likesCount).toBe(0);
@@ -113,9 +119,13 @@ describe("Engagement (Likes, Comments, Helpful Votes) & Notifications API", () =
 		expect(officialRes.data.isOfficialNotice).toBe(true);
 
 		// Citizen posts a top-level comment and reporter replies
-		const topComment = await citizen.json<IssueCommentItem>(`/issues/${issueId}/comments`, "POST", {
-			body: "Also dark near the crosswalk.",
-		});
+		const topComment = await citizen.json<IssueCommentItem>(
+			`/issues/${issueId}/comments`,
+			"POST",
+			{
+				body: "Also dark near the crosswalk.",
+			},
+		);
 		expect(topComment.status).toBe(201);
 
 		const reply = await reporter.json<IssueCommentItem>(`/issues/${issueId}/comments`, "POST", {

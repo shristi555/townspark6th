@@ -1,6 +1,9 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 
-import type { IssueCategory, IssueCategoryListResponse } from "@database/typebox_types/category_model";
+import type {
+	IssueCategory,
+	IssueCategoryListResponse,
+} from "@database/typebox_types/category_model";
 import type {
 	Municipality,
 	MunicipalityListResponse,
@@ -164,9 +167,13 @@ describe("Locations & Categories API", () => {
 		expect(getBySlug.status).toBe(200);
 		expect(getBySlug.data.id).toBe(createdCategoryId);
 
-		const patchRes = await admin.json<IssueCategory>(`/categories/${createdCategoryId}`, "PATCH", {
-			name: "Updated Water Supply",
-		});
+		const patchRes = await admin.json<IssueCategory>(
+			`/categories/${createdCategoryId}`,
+			"PATCH",
+			{
+				name: "Updated Water Supply",
+			},
+		);
 		expect(patchRes.status).toBe(200);
 		expect(patchRes.data.name).toBe("Updated Water Supply");
 

@@ -133,7 +133,10 @@ describe("Users, Profiles & Officer Jurisdictions API", () => {
 		expect(dupJur.status).toBe(409);
 
 		// Promoted officer can fetch /jurisdictions/me
-		const myJur = await citizen.json<OfficerJurisdictionListResponse>("/jurisdictions/me", "GET");
+		const myJur = await citizen.json<OfficerJurisdictionListResponse>(
+			"/jurisdictions/me",
+			"GET",
+		);
 		expect(myJur.status).toBe(200);
 		expect(myJur.data.data.length).toBe(1);
 		expect(myJur.data.data[0]?.id).toBe(jurisdictionId);

@@ -19,43 +19,42 @@ import { t } from "elysia";
  * @returns
  */
 export function coerecedBoolean(description: string, defaultValue?: boolean) {
-  return t
-    .Transform(
-      t.Union([t.String(), t.Number(), t.Boolean(), t.BooleanString()], {
-        description: `A indicator on ${description}`,
-        error:
-          "This value must be a boolean (true or false) or a string/number that can be coerced to boolean",
-        examples: [true, false, "true", "false", 1, 0],
-        default: defaultValue,
-      }),
-    )
-    .Decode((value) => {
-      if (typeof value == "boolean") {
-        return value;
-      }
+	return t
+		.Transform(
+			t.Union([t.String(), t.Number(), t.Boolean(), t.BooleanString()], {
+				description: `A indicator on ${description}`,
+				error: "This value must be a boolean (true or false) or a string/number that can be coerced to boolean",
+				examples: [true, false, "true", "false", 1, 0],
+				default: defaultValue,
+			}),
+		)
+		.Decode((value) => {
+			if (typeof value == "boolean") {
+				return value;
+			}
 
-      if (typeof value == "string") {
-        const lower = value.toLowerCase();
-        if (lower === "true" || lower === "1") {
-          return true;
-        } else if (lower === "false" || lower === "0") {
-          return false;
-        }
-      }
+			if (typeof value == "string") {
+				const lower = value.toLowerCase();
+				if (lower === "true" || lower === "1") {
+					return true;
+				} else if (lower === "false" || lower === "0") {
+					return false;
+				}
+			}
 
-      if (typeof value == "number") {
-        if (value === 1) {
-          return true;
-        } else if (value === 0) {
-          return false;
-        }
-      }
+			if (typeof value == "number") {
+				if (value === 1) {
+					return true;
+				} else if (value === 0) {
+					return false;
+				}
+			}
 
-      throw new Error("Invalid boolean value");
-    })
-    .Encode((value) => Boolean(value));
+			throw new Error("Invalid boolean value");
+		})
+		.Encode((value) => Boolean(value));
 }
 
 export function booleanIndicator(description?: string, defaultValue?: boolean) {
-  return coerecedBoolean(description ?? "a boolean indicator (true or false)", defaultValue);
+	return coerecedBoolean(description ?? "a boolean indicator (true or false)", defaultValue);
 }

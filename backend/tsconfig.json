@@ -5,33 +5,15 @@
 		"rootDir": "./",
 		"tsBuildInfoFile": "./dist/.tsbuildinfo",
 		"paths": {
-			"@/*": [
-				"./src/*"
-			],
-			"@auth/*": [
-				"./src/auth/*"
-			],
-			"@error": [
-				"./src/error_handler/error_types.ts"
-			],
-			"@database/*": [
-				"./database/*"
-			],
-			"@tables/*": [
-				"./database/tables/*"
-			],
-			"@consts": [
-				"./src/consts/index.ts"
-			],
-			"@orm/*": [
-				"./orm/*"
-			],
-			"@schemas/*": [
-				"./typebox_schemas/*"
-			],
-			"@email/*": [
-				"./email/*"
-			]
+			"@/*": ["./src/*"],
+			"@auth/*": ["./src/auth/*"],
+			"@error": ["./src/error_handler/error_types.ts"],
+			"@database/*": ["./database/*"],
+			"@tables/*": ["./database/tables/*"],
+			"@consts": ["./src/consts/index.ts"],
+			"@orm/*": ["./orm/*"],
+			"@schemas/*": ["./typebox_schemas/*"],
+			"@email/*": ["./email/*"]
 		}
 	},
 	"include": [
@@ -44,11 +26,5 @@
 		"typebox_schemas/**/*",
 		"email/**/*"
 	],
-	"exclude": [
-		"dist",
-		"node_modules",
-		".dist",
-		".drizzle_townspark",
-		"dist-types"
-	] // Prevents compiled code from leaking into IntelliSense
+	"exclude": ["dist", "node_modules", ".dist", ".drizzle_townspark", "dist-types"] // Prevents compiled code from leaking into IntelliSense
 }

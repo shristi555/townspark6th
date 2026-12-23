@@ -1,27 +1,27 @@
 {
-  "version": "7",
-  "dialect": "postgresql",
-  "entries": [
-    {
-      "idx": 0,
-      "version": "7",
-      "when": 1797692952484,
-      "tag": "0000_sudden_invisible_woman",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1797869204112,
-      "tag": "0001_spicy_terrax",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1798028445229,
-      "tag": "0002_wooden_kylun",
-      "breakpoints": true
-    }
-  ]
+	"version": "7",
+	"dialect": "postgresql",
+	"entries": [
+		{
+			"idx": 0,
+			"version": "7",
+			"when": 1797692952484,
+			"tag": "0000_sudden_invisible_woman",
+			"breakpoints": true
+		},
+		{
+			"idx": 1,
+			"version": "7",
+			"when": 1797869204112,
+			"tag": "0001_spicy_terrax",
+			"breakpoints": true
+		},
+		{
+			"idx": 2,
+			"version": "7",
+			"when": 1798028445229,
+			"tag": "0002_wooden_kylun",
+			"breakpoints": true
+		}
+	]
 }

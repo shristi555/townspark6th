@@ -57,7 +57,6 @@ export const issueProgressSchema = t.Object(
 );
 export type IssueProgress = Infer<typeof issueProgressSchema>;
 
-
 export const issueProgressSearchFields = ["title", "description"] as const;
 export type IssueProgressSearchFields = (typeof issueProgressSearchFields)[number];
 

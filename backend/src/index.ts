@@ -36,7 +36,7 @@ export const app = new Elysia()
 	.use(issueCommentsRoutes)
 	.use(IssueCategorysRoutes)
 	.use(issueRoutes)
-	.use(profileRoutes)
+	.use(profileRoutes);
 
 if (import.meta.main) {
 	const port = process.env.PORT ?? 6969;
