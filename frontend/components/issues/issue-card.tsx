@@ -1,86 +1,104 @@
-import { MessageSquare, ThumbsUp } from "lucide-react";
+import { ImageOff, MessageSquare } from "lucide-react";
 import Link from "next/link";
 
-import { AppImage } from "../image/app-image";
-import UserAvatar from "../image/avatar";
+import LikeButton from "@/components/action-buttons/issue-like-button";
+import { AppImage } from "@/components/image/app-image";
+import UserAvatar from "@/components/image/avatar";
+
+const STATUS_STYLES: Record<IssueStatus, { label: string; className: string }> = {
+	pending: {
+		label: "Pending",
+		className:
+			"bg-light-status-pending-bg text-light-on-status-pending-bg dark:bg-dark-status-pending-bg dark:text-dark-on-status-pending-bg",
+	},
+	in_progress: {
+		label: "In Progress",
+		className:
+			"bg-light-status-progress-bg text-light-on-status-progress-bg dark:bg-dark-status-progress-bg dark:text-dark-on-status-progress-bg",
+	},
+	resolved: {
+		label: "Resolved",
+		className:
+			"bg-light-status-resolved-bg text-light-on-status-resolved-bg dark:bg-dark-status-resolved-bg dark:text-dark-on-status-resolved-bg",
+	},
+};
 
 export function IssueCard({ issue }: { issue: Issue }) {
-	const isLiked = true;
-	return (
-		<article className="h-full p-4 rounded-lg bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline shadow-[0_4px_16px_-2px_rgba(15,29,46,0.05)] dark:shadow-[0_4px_20px_-2px_rgba(0,0,0,0.35)] flex flex-col gap-4 transition-colors transition-transform duration-200 hover:scale-[1.025]">
-			{/* Top Metadata Bar
-			<header className="flex items-center justify-between gap-2 flex-wrap">
-				<div className="flex items-center gap-2 min-w-0">
-					<span className="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 text-label-sm font-label text-light-primary dark:text-dark-primary">
-						<span>{issue.category.name}</span>
-					</span>
-					<span
-						aria-hidden="true"
-						className="text-light-metadata dark:text-dark-metadata text-xs">
-						·
-					</span>
-					<span className="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums truncate">
-						{issue.municipality.name}, {"500m"}
-					</span>
-				</div>
-			</header> */}
+	const coverImage = issue.images[0]?.trim();
+	const statusStyle = STATUS_STYLES[issue.status] ?? STATUS_STYLES.pending;
+	const createdLabel = new Date(issue.createdAt).toLocaleDateString();
 
-			{/* Evidence Image Frame (16:10) */}
+	return (
+		<article className="flex h-full flex-col gap-4 rounded-lg border border-light-outline bg-light-surface-container p-4 shadow-[0_4px_16px_-2px_rgba(15,29,46,0.05)] transition-all duration-200 hover:scale-[1.015] dark:border-dark-outline dark:bg-dark-surface-container dark:shadow-[0_4px_20px_-2px_rgba(0,0,0,0.35)]">
+			{/* Top Metadata Bar */}
+			<header className="flex flex-wrap items-center justify-between gap-2">
+				<span className="inline-flex items-center rounded-full bg-light-secondary-container px-2.5 py-0.5 font-label text-label-sm text-light-primary dark:bg-dark-secondary-container dark:text-dark-primary">
+					{issue.category.name}
+				</span>
+
+				<span
+					className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-label text-xs font-semibold ${statusStyle.className}`}>
+					{statusStyle.label}
+				</span>
+			</header>
+
+			{/* Evidence Image Frame */}
 			<Link
 				href={`/issues/${issue.id}`}
-				className="group relative block rounded-DEFAULT overflow-hidden border border-light-outline dark:border-dark-outline aspect-[16/15] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
-				<AppImage
-					src={"/images/issue-park.jpg"}
-					isAsset={true}
-					alt={issue.name}
-					sizePreset="card"
-					className="w-full h-full object-cover transition-transform duration-200 ease-out "
-				/>
+				className="group relative block aspect-[16/11] overflow-hidden rounded-DEFAULT border border-light-outline bg-light-surface dark:border-dark-outline dark:bg-dark-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+				{coverImage ? (
+					<AppImage
+						src={coverImage}
+						alt={issue.name}
+						sizePreset="card"
+						className="h-full w-full object-cover transition-transform duration-200 ease-out group-hover:scale-[1.03]"
+					/>
+				) : (
+					<div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-light-metadata dark:text-dark-metadata">
+						<ImageOff className="size-6" aria-hidden="true" />
+						<span className="font-label text-xs">No photo attached</span>
+					</div>
+				)}
 			</Link>
 
 			{/* Content Zone */}
-			<div className="flex-1 flex flex-col gap-1.5">
+			<div className="flex flex-1 flex-col gap-1.5">
 				<Link
 					href={`/issues/${issue.id}`}
 					className="focus-visible:outline-none focus-visible:underline">
-					<h3 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface line-clamp-2 hover:text-light-primary dark:hover:text-dark-primary transition-colors">
+					<h3 className="line-clamp-2 font-title text-title-md text-light-on-surface transition-colors hover:text-light-primary dark:text-dark-on-surface dark:hover:text-dark-primary">
 						{issue.name}
 					</h3>
 				</Link>
-				<p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant line-clamp-2">
+				<p className="line-clamp-2 font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
 					{issue.description}
 				</p>
 			</div>
 
 			{/* Footer */}
-			<footer className="pt-3 border-t border-light-outline dark:border-dark-outline flex items-center justify-between gap-2 flex-wrap">
-				<div className="flex items-center gap-2.5 min-w-0">
-					<UserAvatar user={issue.reporter}></UserAvatar>
-					<div className="flex flex-col min-w-0">
-						<span className="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface truncate">
-							{issue.reporter.name} · {issue.createdAt.toLocaleDateString()}
+			<footer className="flex flex-wrap items-center justify-between gap-2 border-t border-light-outline pt-3 dark:border-dark-outline">
+				<div className="flex min-w-0 items-center gap-2.5">
+					<UserAvatar user={issue.reporter} />
+					<div className="flex min-w-0 flex-col">
+						<span className="truncate font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
+							{issue.reporter.name} · {createdLabel}
 						</span>
 					</div>
 				</div>
 
-				<div className="flex items-center gap-1.5 shrink-0">
-					<button
-						type="button"
-
-						aria-pressed={isLiked}
-						className={`inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-full border font-mono text-mono-sm tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${
-							isLiked
-								? "bg-light-secondary-container dark:bg-dark-secondary-container border-light-primary dark:border-dark-primary text-light-primary dark:text-dark-primary"
-								: "border-light-outline dark:border-dark-outline text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-secondary-container dark:hover:bg-dark-surface-container-high"
-						}`}>
-						<ThumbsUp className="w-3.5 h-3.5" aria-hidden="true" />
-						<span>{issue.likesCount}</span>
-					</button>
+				<div className="flex shrink-0 items-center gap-2">
+					<div className="inline-flex min-h-[36px] items-center rounded-full border border-light-outline px-3 dark:border-dark-outline">
+						<LikeButton
+							id={issue.id}
+							initialLikes={issue.likesCount}
+							isLiked={issue.isLiked}
+						/>
+					</div>
 
 					<Link
 						href={`/issues/${issue.id}#comments`}
-						className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-full border border-light-outline dark:border-dark-outline text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-secondary-container dark:hover:bg-dark-surface-container-high font-mono text-mono-sm tabular-nums transition-colors">
-						<MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />
+						className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-light-outline px-3 font-mono text-mono-sm tabular-nums text-light-on-surface-variant transition-colors hover:bg-light-secondary-container dark:border-dark-outline dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container-high">
+						<MessageSquare className="size-3.5" aria-hidden="true" />
 						<span>{issue.commentsCount}</span>
 					</Link>
 				</div>

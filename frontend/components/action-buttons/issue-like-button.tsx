@@ -27,6 +27,7 @@ export default function LikeButton({
 		},
 		onSuccess: (data: ToggleLikeResponse) => {
 			setLiked(data.isLiked);
+			setLikes(data.newLikes);
 		},
 		onError: () => {
 			setLiked(isLiked);

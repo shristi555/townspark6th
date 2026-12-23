@@ -161,6 +161,8 @@ export const issueSearchFilterSchema = t.Object(
 					"If given the points, only the issues location within the given points is shown, uses ST_Within method to query the data",
 			}),
 		),
+
+		status: optional(Ref(issueStatusSchema)),
 	},
 	{
 		$id: "IssueSearchFilter",

@@ -24,7 +24,7 @@ export interface BaseInputProps<
 > extends NativeInputProps {
 	name: TName;
 	control: Control<TFieldValues>;
-	label: string;
+	label?: string;
 	description?: string;
 	/** Delay in ms before committing to RHF. Omit or <= 0 for immediate updates. */
 	debounceTime?: number;
@@ -84,7 +84,7 @@ interface BaseInputInnerProps extends NativeInputProps {
 	};
 	error: RHFFieldError | undefined;
 	invalid: boolean;
-	label: string;
+	label?: string;
 	description?: string;
 	debounceTime?: number;
 	showClearIcon: boolean;
@@ -222,7 +222,7 @@ function BaseInputInner({
 
 	return (
 		<Field data-invalid={invalid}>
-			<FieldLabel htmlFor={inputId}>{label}</FieldLabel>
+			{label && <FieldLabel htmlFor={inputId}>{label}</FieldLabel>}
 
 			<div className="relative flex items-center">
 				<Input
@@ -248,7 +248,7 @@ function BaseInputInner({
 					<button
 						type="button"
 						onClick={handleClear}
-						aria-label={`Clear ${label}`}
+						aria-label={label ? `Clear ${label}` : "Clear input"}
 						className="text-muted-foreground hover:text-foreground absolute right-2 inline-flex size-6 items-center justify-center rounded-sm transition-colors focus-visible:ring-2 focus-visible:outline-none">
 						<ClearIcon />
 					</button>

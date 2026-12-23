@@ -1,6 +1,11 @@
 import { getEden } from "@api/client";
-import { zIssueSearchField, zIssueSortField } from "@api/generated/zod.gen";
+import {
+	zIssueSearchField,
+	zIssueSearchFilter,
+	zIssueSortField,
+} from "@api/generated/zod.gen";
 import { emptySearchData } from "@consts";
+import { normalizeSearchFilters, type SearchParamsInput } from "@utils/url-helper";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 
@@ -68,6 +73,27 @@ export const issuesSearchFieldOptions = zIssueSearchField.unwrap().options;
 export const issueOrderByOptions = zIssueSortField.unwrap().options;
 
 export { sortDirectionOptions } from "@consts";
+
+export async function normalizeIssueSearchFilters(
+	searchParamsInput: SearchParamsInput,
+): Promise<IssueSearchFilter> {
+	const parsed = await normalizeSearchFilters(searchParamsInput, zIssueSearchFilter);
+
+	return {
+		page: Math.max(1, parsed.page),
+		limit: parsed.limit,
+		searchQuery: parsed.searchQuery ?? undefined,
+		SortField: parsed.SortField ?? undefined,
+		orderByDirection: parsed.orderByDirection ?? undefined,
+		category: parsed.category ?? undefined,
+		timeRange: parsed.timeRange
+			? {
+					start: new Date(parsed.timeRange.start),
+					end: new Date(parsed.timeRange.end),
+				}
+			: undefined,
+	};
+}
 
 export const fetchIssueById = cache(async (id: string) => {
 	const { data, error } = await IssuesService.getById(id);
