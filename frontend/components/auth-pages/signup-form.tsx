@@ -15,9 +15,9 @@ import { Button } from "@/components/ui/button";
 import { AuthService } from "@/lib/auth/auth_service";
 import { cn } from "@/lib/utils";
 
-import { ImagePicker } from "../inputs/image-picker";
+import { ImagePicker } from "../inputs/image/image-picker";
+import PasswordInput from "../inputs/keyboard-inputs/password-input";
 import TextInput from "../inputs/keyboard-inputs/text-input";
-import PasswordInput from "../inputs/password-input";
 
 export function SignupForm({ className, ...props }: React.ComponentProps<"form">) {
 	const router = useRouter();

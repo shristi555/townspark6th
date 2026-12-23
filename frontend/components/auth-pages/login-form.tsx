@@ -15,8 +15,8 @@ import { AuthService } from "@/lib/auth/auth_service";
 import { BACKEND_URL, DefaultRedirects } from "@/lib/const";
 import { cn } from "@/lib/utils";
 
+import PasswordInput from "../inputs/keyboard-inputs/password-input";
 import TextInput from "../inputs/keyboard-inputs/text-input";
-import PasswordInput from "../inputs/password-input";
 
 export function LoginForm({ className, ...props }: React.ComponentProps<"form">) {
 	const router = useRouter();
