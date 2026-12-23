@@ -8,7 +8,7 @@ import { municipalities, wards } from "./locations";
 export const userRelations = relations(user, ({ many }) => ({
 	sessions: many(session),
 	accounts: many(account),
-	issues: many(issues),
+	reportedIssues: many(issues),
 	issueUpdates: many(issueUpdates),
 	issueLikes: many(issueLikes),
 	issueComments: many(issueComments),
