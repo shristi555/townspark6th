@@ -752,80 +752,12 @@ export const zIssueCommentSearchFilter = z.object({
 });
 
 /**
- * A like on an issue by a user
- */
-export const zIssueLike = z.object({
-  issueId: z.uuid(),
-  userId: z.string(),
-  createdAt: z.iso.datetime()
-});
-
-/**
- * IssueLikeList
- *
- * The list of IssueLike, with individual items of IssueLike
- */
-export const zIssueLikeList = z.array(zIssueLike);
-
-/**
- * A like on an issue together with the user profile
- */
-export const zIssueLikeDetails = z.object({
-  issueId: z.uuid(),
-  userId: z.string(),
-  createdAt: z.iso.datetime(),
-  user: zUserProfile
-});
-
-/**
- * IssueLikeDetailsList
- *
- * The list of IssueLikeDetails, with individual items of IssueLikeDetails
- */
-export const zIssueLikeDetailsList = z.array(zIssueLikeDetails);
-
-/**
- * IssueLikeDetailsSearchResult
- *
- * The search result of IssueLikeDetails with pagination meta attached, its data field is the list of IssueLikeDetails
- */
-export const zIssueLikeDetailsSearchResult = z.object({
-  meta: zPaginationMeta,
-  data: z.array(zIssueLikeDetails)
-});
-
-/**
  * The like status of an issue for the current user
  */
 export const zIssueLikeStatus = z.object({
   issueId: z.uuid(),
   isLiked: z.boolean(),
   likesCount: z.coerce.number()
-});
-
-/**
- * The field to search the IssueLike by, if given the result will be filtered according to this field, if not given all possible fields will be searched
- */
-export const zIssueLikeSearchField = z.enum(['user_name']).default('user_name');
-
-/**
- * The field to sort the IssueLike by, if given the result will be ordered according to this field, either ascending or descending
- */
-export const zIssueLikeSortField = z.enum(['created_at']).default('created_at');
-
-/**
- * IssueLikeSearchFilter
- *
- * The search filter for IssueLike
- */
-export const zIssueLikeSearchFilter = z.object({
-  searchQuery: z.string().nullish().default(null),
-  searchField: zIssueLikeSearchField.nullish(),
-  SortField: zIssueLikeSortField.nullish(),
-  orderByDirection: zSortDirection.nullish(),
-  timeRange: zTstzRange.nullish(),
-  page: z.coerce.number().gte(0).default(1),
-  limit: z.coerce.number().gte(0).default(20)
 });
 
 export const zIssueLikeResponse = z.object({
@@ -1220,3 +1152,12 @@ export const zUpdateIssues3Path = z.object({
  * An issue reported by a citizen
  */
 export const zUpdateIssues3Response = zIssue;
+
+export const zToggleIssuesLikePath = z.object({
+  id: z.string()
+});
+
+/**
+ * Response for status 200
+ */
+export const zToggleIssuesLikeResponse = zIssueLikeResponse;

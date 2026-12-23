@@ -19,7 +19,7 @@ export function encodeNormalBackendError(error: string | undefined): BackendErro
 
 type EdenError = {
 	status: number;
-	value: BackendErrorFormat | null;
+	value: BackendErrorFormat;
 } | null;
 
 export function decodeEdenError(error: EdenError): BackendErrorFormat | null {
@@ -29,5 +29,9 @@ export function decodeEdenError(error: EdenError): BackendErrorFormat | null {
 export type EdenResponseFormat<TData> = {
 	status?: number;
 	data: TData | null;
-	error: BackendErrorFormat | null;
+	error: EdenError;
 };
+
+async function test(id: string) {
+	const eden = await getEden();
+}

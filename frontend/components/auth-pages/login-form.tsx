@@ -1,6 +1,5 @@
 "use client";
 
-import { decodeEdenError } from "@api/client";
 import { zLoginBody } from "@api/generated/zod.gen";
 import { useEdenForm } from "@api/hooks/use-eden-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -36,12 +35,9 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"form">)
 	const { execute, isPending } = useEdenForm({
 		form: form,
 		onSubmit: async (data) => {
-			const { data: resData, error } = await AuthService.login(data);
+			const res = await AuthService.login(data);
 
-			return {
-				data: resData,
-				error: decodeEdenError(error),
-			};
+			return res;
 		},
 		onSuccess: async () => {
 			await refreshUser();

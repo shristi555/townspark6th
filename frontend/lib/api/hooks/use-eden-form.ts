@@ -83,28 +83,28 @@ export function useEdenForm<
 					return;
 				}
 
-				for (const error of result.error.validationErrors) {
+				for (const error of result.error.value.validationErrors) {
 					const normalized = normalizeFieldPath(error.name);
 					form.setError(normalized as Path<TFieldValues>, {
 						type: error.type ?? "server",
 						message: error.message,
 					});
 				}
-				toast.error(`Validation Error: ${result.error.message}`);
-				console.log(result.error.validationErrors);
-				await callbacksRef.current.onError?.(result.error!);
+				toast.error(`Validation Error: ${result.error.value.message}`);
+				console.log(result.error.value.validationErrors);
+				await callbacksRef.current.onError?.(result.error.value!);
 
-				setServerError(encodeNormalBackendError(result.error.message));
+				setServerError(encodeNormalBackendError(result.error.value.message));
 				form.setError("root.serverError", {
 					type: "server",
-					message: result.error.message,
+					message: result.error.value.message,
 				});
-				toast.error(result.error.message);
+				toast.error(result.error.value.message);
 				console.error(
-					`[${callbacksRef.current.label ?? "useEdenForm"}] Server validation error: ${result.error.message}`,
-					result.error,
+					`[${callbacksRef.current.label ?? "useEdenForm"}] Server validation error: ${result.error.value.message}`,
+					result.error.value,
 				);
-				await callbacksRef.current.onError?.(result.error);
+				await callbacksRef.current.onError?.(result.error.value);
 			} catch (error) {
 				const errMessage = error instanceof Error ? error.message : String(error);
 				const prefix = callbacksRef.current.label ? `[${callbacksRef.current.label}] ` : "";

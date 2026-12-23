@@ -1,7 +1,5 @@
 "use client";
 
-import { AuthService } from "@/lib/auth/auth_service";
-import { decodeEdenError } from "@api/client";
 import { zSignupBody } from "@api/generated/zod.gen";
 import { useEdenForm } from "@api/hooks/use-eden-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,6 +13,7 @@ import { toast } from "sonner";
 
 import TextInput from "@/components/inputs/text-input";
 import { Button } from "@/components/ui/button";
+import { AuthService } from "@/lib/auth/auth_service";
 import { cn } from "@/lib/utils";
 
 import { ImagePicker } from "../inputs/image-picker";
@@ -42,11 +41,8 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
 				...data,
 				image: data.image instanceof File ? data.image : undefined,
 			};
-			const { data: res, error } = await AuthService.signup(payload);
-			return {
-				data: res ?? null,
-				error: decodeEdenError(error),
-			};
+			const res = await AuthService.signup(payload);
+			return res;
 		},
 		onSuccess: async () => {
 			toast.success("Account created successfully!");
