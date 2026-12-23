@@ -15,6 +15,13 @@
       "when": 1797869204354,
       "tag": "0001_same_omega_flight",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798028445472,
+      "tag": "0002_curious_cassandra_nova",
+      "breakpoints": true
     }
   ]
 }

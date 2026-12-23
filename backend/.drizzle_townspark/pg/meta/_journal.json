@@ -15,6 +15,13 @@
       "when": 1797869204112,
       "tag": "0001_spicy_terrax",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798028445229,
+      "tag": "0002_wooden_kylun",
+      "breakpoints": true
     }
   ]
 }

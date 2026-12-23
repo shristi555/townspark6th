@@ -1,0 +1,10 @@
+CREATE TABLE "issue_comment_likes" (
+	"comment_id" uuid NOT NULL,
+	"user_id" text NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "issue_comment_likes_comment_id_user_id_pk" PRIMARY KEY("comment_id","user_id")
+);
+--> statement-breakpoint
+ALTER TABLE "issues" ALTER COLUMN "municipality_id" DROP NOT NULL;--> statement-breakpoint
+ALTER TABLE "issue_comment_likes" ADD CONSTRAINT "issue_comment_likes_comment_id_issue_comments_id_fk" FOREIGN KEY ("comment_id") REFERENCES "public"."issue_comments"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "issue_comment_likes" ADD CONSTRAINT "issue_comment_likes_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;
