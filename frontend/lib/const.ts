@@ -15,3 +15,15 @@ export const BACKEND_URL = API_URL;
 
 export const sortDirectionOptions = zSortDirection.unwrap().options;
 export type SortDirection = zod.infer<typeof zSortDirection>;
+
+export const emptySearchData = {
+	meta: {
+		page: 1,
+		limit: 1,
+		totalPages: 1,
+		totalItems: 1,
+		hasPreviousPage: false,
+		hasNextPage: false,
+	},
+	data: [],
+};

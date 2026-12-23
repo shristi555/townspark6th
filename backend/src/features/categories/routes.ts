@@ -10,7 +10,7 @@ const openApiDetails = getDetails("issues");
 
 export const IssueCategorysRoutes = new Elysia({
 	name: "issue-comments-routes",
-	prefix: "/comments",
+	prefix: "/categories",
 })
 	.use(optionalAuthPlugin)
 	.use(elysiaModels)
