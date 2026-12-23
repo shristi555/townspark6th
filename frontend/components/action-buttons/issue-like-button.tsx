@@ -1,24 +1,28 @@
 "use client";
 
-import { getEden } from "@api/client";
 import { useEdenAction } from "@api/hooks/use-eden-action";
 import { Heart } from "lucide-react";
 import { useState } from "react";
 
-export interface LikeButtonProps {
+import { IssuesService } from "@/lib/services/issue-service";
+
+export interface IssueLikeButtonProps {
 	id: string;
 	initialLikes?: number;
 	isLiked?: boolean;
 }
 
-export default function LikeButton({ id, initialLikes = 0, isLiked = false }: LikeButtonProps) {
+export default function LikeButton({
+	id,
+	initialLikes = 0,
+	isLiked = false,
+}: IssueLikeButtonProps) {
 	const [liked, setLiked] = useState(isLiked);
 	const [likes, setLikes] = useState(initialLikes);
 
 	const { isPending, execute } = useEdenAction({
 		action: async () => {
-			const eden = await getEden();
-			const res = await eden.issues({ id }).like.patch();
+			const res = await IssuesService.toggleLike(id);
 			return res;
 		},
 		onSuccess: (data: ToggleLikeResponse) => {
