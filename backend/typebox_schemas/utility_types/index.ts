@@ -1,5 +1,6 @@
 import Elysia, { t, type Static, type TSchema } from "elysia";
 
+import { deleteResponseSchema } from "./crud_types";
 import { geometryElysiaModels } from "./geometry_model";
 import { paginationElysiaModels } from "./pagination_models";
 import { optional, tstzRangeSchema, uuid } from "./utility_models";
@@ -110,6 +111,7 @@ export const elysiaUtilityModels = new Elysia({
 		StorageKeyParam: storageKeySchema,
 		TstzRange: tstzRangeSchema,
 		UserProfile: userProfileSchema,
+		DeleteResponse: deleteResponseSchema,
 	});
 
 export function capitalize(str: string): string {

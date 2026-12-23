@@ -184,6 +184,8 @@ export abstract class BaseService<
 		});
 
 		await this.deleteImpl(id, user);
+
+		return { success: true, message: `${this.collectionName} deleted successfully` };
 	}
 
 	getMeta(filters: TSearchFilter, totalItems: number): PaginationMeta {

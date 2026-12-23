@@ -1,6 +1,7 @@
 import { t } from "elysia";
 
 import type { Infer } from ".";
+import { booleanIndicator } from "./boolean_model_utils";
 import { uuid } from "./utility_models";
 
 export const baseInsertSchemaProperties = {
@@ -26,6 +27,9 @@ export type BaseSelectFields = Infer<
 	ReturnType<typeof t.Object<typeof baseSelectSchemaProperties>>
 >;
 
-export const deleteResponseSchema = t.Void();
+export const deleteResponseSchema = t.Object({
+	success: booleanIndicator("weather the item was deleted successfully"),
+	message: t.String(),
+});
 
 export type DeleteResponse = Infer<typeof deleteResponseSchema>;
