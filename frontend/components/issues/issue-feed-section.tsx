@@ -1,70 +1,38 @@
-import type { SearchPromise } from "@utils/url-helper";
-import { FileSearch, Plus } from "lucide-react";
-import Link from "next/link";
-
-import { UrlPagination } from "@/components/filters/url-pagination";
 import { IssueCard } from "@/components/issues/issue-card";
 import ResponsiveGrid from "@/components/responsive-grid";
-import {
-	Empty,
-	EmptyContent,
-	EmptyDescription,
-	EmptyHeader,
-	EmptyMedia,
-	EmptyTitle,
-} from "@/components/ui/empty";
+import { SearchNotFound } from "@/components/search/search-not-found";
+import { SearchPagination } from "@/components/search/search-pagination";
+import type { FilterDefaults } from "@/components/search/search-url";
 import { Skeleton } from "@/components/ui/skeleton";
-import { normalizeIssueSearchFilters, searchIssues } from "@/lib/services/issue-service";
+import { searchIssues } from "@/lib/services/issue-service";
 
 export interface IssueFeedSectionProps {
-	searchParams: SearchPromise;
+	filters: IssueSearchFilter;
+	defaults?: FilterDefaults;
 }
 
-export async function IssueFeedSection({ searchParams }: IssueFeedSectionProps) {
-	const filters = await normalizeIssueSearchFilters(searchParams);
+export async function IssueFeedSection({ filters, defaults }: IssueFeedSectionProps) {
 	const { data: issues, meta } = await searchIssues(filters);
 
 	const hasActiveFilters = Boolean(
 		filters.searchQuery ||
-		filters.category ||
+		filters.searchField ||
 		filters.SortField ||
 		filters.orderByDirection ||
-		filters.timeRange,
+		filters.category,
 	);
 
 	if (issues.length === 0) {
 		return (
-			<Empty className="rounded-xl border border-dashed border-light-outline bg-light-surface-container dark:border-dark-outline dark:bg-dark-surface-container">
-				<EmptyHeader>
-					<EmptyMedia variant="icon">
-						<FileSearch className="size-6" aria-hidden="true" />
-					</EmptyMedia>
-					<EmptyTitle>
-						{hasActiveFilters ? "No matching issues found" : "No issues reported yet"}
-					</EmptyTitle>
-					<EmptyDescription>
-						{hasActiveFilters
-							? "Try adjusting your search query, category, or date range filters."
-							: "Be the first to report a civic issue in your neighborhood."}
-					</EmptyDescription>
-				</EmptyHeader>
-				<EmptyContent>
-					{hasActiveFilters ? (
-						<Link
-							href="/"
-							className="inline-flex h-10 items-center justify-center rounded-lg border border-light-outline bg-light-surface px-4 font-label text-label-sm text-light-on-surface transition-colors hover:bg-light-secondary-container dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface">
-							Clear all filters
-						</Link>
-					) : (
-						<Link
-							href="/report-issue"
-							className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-light-primary px-4 font-label text-label-sm text-light-on-primary transition-opacity hover:opacity-90 dark:bg-dark-primary dark:text-dark-on-primary">
-							<Plus className="size-4" aria-hidden="true" />
-							<span>Report an Issue</span>
-						</Link>
-					)}
-				</EmptyContent>
-			</Empty>
+			<SearchNotFound
+				message={hasActiveFilters ? "No matching issues found" : "No issues reported yet"}
+				description={
+					hasActiveFilters
+						? "Try adjusting your search or filters."
+						: "Be the first to report a civic issue in your neighborhood."
+				}
+				resetHref={hasActiveFilters ? "/" : undefined}
+			/>
 		);
 	}
 
@@ -76,7 +44,12 @@ export async function IssueFeedSection({ searchParams }: IssueFeedSectionProps) 
 				))}
 			</ResponsiveGrid>
 
-			<UrlPagination meta={meta} />
+			<SearchPagination
+				meta={meta}
+				basePath="/"
+				currentFilters={filters}
+				defaults={defaults}
+			/>
 		</div>
 	);
 }

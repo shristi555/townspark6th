@@ -79,6 +79,7 @@ export async function normalizeIssueSearchFilters(
 		page: Math.max(1, parsed.page),
 		limit: parsed.limit,
 		searchQuery: parsed.searchQuery ?? undefined,
+		searchField: parsed.searchField ?? undefined,
 		SortField: parsed.SortField ?? undefined,
 		orderByDirection: parsed.orderByDirection ?? undefined,
 		category: parsed.category ?? undefined,
