@@ -85,4 +85,17 @@ export const issueCommentsRoutes = new Elysia({
 				200: "DeleteResponse",
 			},
 		},
+	)
+	.patch(
+		"/:id/like",
+		async ({ params, user, status }) => {
+			const data = await IssueCommentService.toggleLike(params.id, user);
+			return status(200, data);
+		},
+		{
+			detail: openApiDetails.forToggleLike,
+			response: {
+				200: "IssueCommentLikeResponse",
+			},
+		},
 	);

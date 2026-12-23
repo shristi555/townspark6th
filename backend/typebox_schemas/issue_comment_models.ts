@@ -1,11 +1,12 @@
 import Elysia, { t } from "elysia";
 
+import { toggleLikeResponseSchema } from "./issue_like_models";
 import {
 	buildOrderByFieldEnum,
 	buildSearchFieldEnum,
 	buildSearchFilterSchema,
 } from "./search_filters";
-import { userProfileSchema, type Infer } from "./utility_types";
+import { booleanIndicator, numericValue, userProfileSchema, type Infer } from "./utility_types";
 import { baseInsertSchemaProperties, baseSelectSchemaProperties } from "./utility_types/crud_types";
 import {
 	buildUpdateSchema,
@@ -56,6 +57,10 @@ export const issueCommentSchema = t.Object(
 		parentId: optional(uuid("parent comment")),
 		...issueCommentBodySchema.properties,
 
+		totalLikes: numericValue({
+			description: "The number of likes in this comment",
+		}),
+		isLiked: booleanIndicator("Weather the current user have liked this comment or not"),
 		author: Ref(userProfileSchema),
 	},
 	{ $id: "IssueComment", description: "A comment or reply on an issue" },
@@ -118,4 +123,5 @@ export const issueCommentElysiaModels = new Elysia({
 	IssueCommentSearchFilter: issueCommentSearchFilterSchema,
 	IssueCommentSearchField: issueCommentSearchFieldSchema,
 	IssueCommentSortField: issueCommentOrderByFieldSchema,
+	IssueCommentLikeResponse: toggleLikeResponseSchema,
 });

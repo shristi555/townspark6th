@@ -28,6 +28,7 @@ import {
 	type InsertPrepare,
 	type SqlQuery,
 } from "../base_service";
+import { getCommentExtraFields } from "../comments/service";
 
 function getExtraFields(user: AppUser) {
 	return {
@@ -145,8 +146,10 @@ class _IssueService extends BaseService<
 				updates: true,
 				municipality: true,
 				comments: {
+					extras: (fields) => getCommentExtraFields(user, fields.id),
 					with: {
 						replies: {
+							extras: (fields) => getCommentExtraFields(user, fields.id),
 							with: {
 								author: true,
 							},

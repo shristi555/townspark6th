@@ -2,7 +2,7 @@ import { relations } from "drizzle-orm";
 
 import { account, session, user } from "./auth";
 import { issueCategories } from "./categories";
-import { issueComments, issueLikes, issues, issueUpdates } from "./issues";
+import { issueCommentLikes, issueComments, issueLikes, issues, issueUpdates } from "./issues";
 import { municipalities, wards } from "./locations";
 
 export const userRelations = relations(user, ({ many }) => ({
@@ -12,6 +12,7 @@ export const userRelations = relations(user, ({ many }) => ({
 	issueUpdates: many(issueUpdates),
 	issueLikes: many(issueLikes),
 	issueComments: many(issueComments),
+	issueCommentLikes: many(issueCommentLikes),
 }));
 
 export const issueCategoryRelations = relations(issueCategories, ({ many }) => ({
@@ -64,4 +65,13 @@ export const issueCommentRelations = relations(issueComments, ({ one, many }) =>
 		relationName: "replies",
 	}),
 	replies: many(issueComments, { relationName: "replies" }),
+	likes: many(issueCommentLikes),
+}));
+
+export const issueCommentLikeRelations = relations(issueCommentLikes, ({ one }) => ({
+	comment: one(issueComments, {
+		fields: [issueCommentLikes.commentId],
+		references: [issueComments.id],
+	}),
+	user: one(user, { fields: [issueCommentLikes.userId], references: [user.id] }),
 }));

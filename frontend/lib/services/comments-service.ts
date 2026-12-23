@@ -53,6 +53,15 @@ export const CommentsService = {
 			.delete();
 		return result;
 	},
+
+	async toggleLike(id: string) {
+		const eden = await getEden();
+		return await eden
+			.comments({
+				id,
+			})
+			.like.patch();
+	},
 };
 
 export const commentsSearchFieldOptions = zIssueCommentSearchField.unwrap().options;

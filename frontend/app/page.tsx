@@ -151,6 +151,8 @@ export default async function Home() {
 		userId: author(authorIdx).id,
 		author: author(authorIdx),
 		body,
+		totalLikes: 0,
+		isLiked: false,
 		createdAt: minutesAgo(ago),
 		updatedAt: minutesAgo(ago),
 	});
@@ -170,6 +172,8 @@ export default async function Home() {
 			userId: author(authorIdx).id,
 			author: author(authorIdx),
 			body,
+			totalLikes: 0,
+			isLiked: false,
 			createdAt: minutesAgo(ago),
 			updatedAt: minutesAgo(ago),
 			replies: replies.map(([a, b, t], i) => makeReply(`${id}-reply-${i + 1}`, id, a, b, t)),

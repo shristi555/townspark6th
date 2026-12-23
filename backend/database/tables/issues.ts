@@ -121,3 +121,22 @@ export const issueComments = pgTable(
 export type IssueCommentDbInsert = typeof issueComments.$inferInsert;
 export type IssueCommentDbSelect = typeof issueComments.$inferSelect;
 export type IssueCommentDbUpdate = Partial<IssueCommentDbInsert>;
+
+/** One like per user per comment. */
+export const issueCommentLikes = pgTable(
+	"issue_comment_likes",
+	{
+		commentId: uuid("comment_id")
+			.notNull()
+			.references(() => issueComments.id, { onDelete: "cascade" }),
+		userId: text("user_id")
+			.notNull()
+			.references(() => user.id, { onDelete: "cascade" }),
+		createdAt: getTimeStampColumns().createdAt,
+	},
+	(t) => [primaryKey({ columns: [t.commentId, t.userId] })],
+);
+
+export type IssueCommentLikeDbInsert = typeof issueCommentLikes.$inferInsert;
+export type IssueCommentLikeDbSelect = typeof issueCommentLikes.$inferSelect;
+export type IssueCommentLikeDbUpdate = Partial<IssueCommentLikeDbInsert>;
