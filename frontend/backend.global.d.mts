@@ -112,6 +112,7 @@ type Date$1 = Date;
   type UnprocessableEntityError = import("@townspark/backend/types").UnprocessableEntityError;
   type UpdateProfileBody = import("@townspark/backend/types").UpdateProfileBody;
   type UserProfile = import("@townspark/backend/types").UserProfile;
+  type UserProfileDetails = import("@townspark/backend/types").UserProfileDetails;
   type UserSelect = import("@townspark/backend/types").UserSelect;
   type VerifyEmailQuery = import("@townspark/backend/types").VerifyEmailQuery;
   type Ward = import("@townspark/backend/types").Ward;

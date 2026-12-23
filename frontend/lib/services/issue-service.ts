@@ -96,7 +96,7 @@ export const searchIssues = cache(async (searchFilters: IssueSearchFilter) => {
 
 	if (!data) {
 		console.error(
-			"No data found for searched destinations with filters: " +
+				"No data found for searched issues with filters: " +
 				JSON.stringify(searchFilters) +
 				": ",
 		);

@@ -26,14 +26,14 @@ export const CategoriesService = {
 		return result;
 	},
 
-	async create(data: IssueInsertBody) {
+	async create(data: IssueCategoryInsertBody) {
 		const eden = await getEden();
 		const result = await eden.categories.post(data);
 
 		return result;
 	},
 
-	async update(id: string, data: IssueUpdateBody) {
+	async update(id: string, data: IssueCategoryUpdateBody) {
 		const eden = await getEden();
 		const result = await eden
 			.categories({

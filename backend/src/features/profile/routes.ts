@@ -7,15 +7,14 @@ import { optionalAuthPlugin } from "@/route-macros/auth-macro";
 import { getDetails } from "../open_api_helper";
 import { ProfileService } from "./service";
 
-const openApiDetails = getDetails("issues");
+const openApiDetails = getDetails("profile");
 
 export const profileRoutes = new Elysia({
-	name: "issue-routes",
-	prefix: "/issues",
+	name: "profile-routes",
+	prefix: "/profile",
 })
 	.use(optionalAuthPlugin)
 	.use(elysiaModels)
-	.use(globalErrorHandler)
 	.use(globalErrorHandler)
 	.get(
 		"/mine",

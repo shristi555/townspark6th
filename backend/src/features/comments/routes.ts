@@ -7,7 +7,7 @@ import { optionalAuthPlugin } from "@/route-macros/auth-macro";
 import { getDetails } from "../open_api_helper";
 import { IssueCommentService } from "./service";
 
-const openApiDetails = getDetails("issues");
+const openApiDetails = getDetails("comments");
 
 export const issueCommentsRoutes = new Elysia({
 	name: "issue-comments-routes",
@@ -66,7 +66,7 @@ export const issueCommentsRoutes = new Elysia({
 		},
 		{
 			detail: openApiDetails.forUpdate,
-			body: "IssueUpdateBody",
+			body: "IssueCommentUpdateBody",
 			response: {
 				200: "IssueComment",
 			},

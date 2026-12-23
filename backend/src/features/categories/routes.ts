@@ -7,10 +7,10 @@ import { optionalAuthPlugin } from "@/route-macros/auth-macro";
 import { getDetails } from "../open_api_helper";
 import { CategoryService } from "./service";
 
-const openApiDetails = getDetails("issues");
+const openApiDetails = getDetails("categories");
 
 export const IssueCategorysRoutes = new Elysia({
-	name: "issue-comments-routes",
+	name: "issue-categories-routes",
 	prefix: "/categories",
 })
 	.use(optionalAuthPlugin)

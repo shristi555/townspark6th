@@ -7,6 +7,7 @@ import { IssueCategorysRoutes } from "./features/categories/routes";
 import { issueCommentsRoutes } from "./features/comments/routes";
 import { issueRoutes } from "./features/issues/routes";
 import { municipalityRoutes } from "./features/municipality/routes";
+import { profileRoutes } from "./features/profile/routes";
 import { validateS3Connection } from "./storage";
 import { mediaRoutes } from "./storage/routes";
 
@@ -34,7 +35,8 @@ export const app = new Elysia()
 	.use(municipalityRoutes)
 	.use(issueCommentsRoutes)
 	.use(IssueCategorysRoutes)
-	.use(issueRoutes);
+	.use(issueRoutes)
+	.use(profileRoutes)
 
 if (import.meta.main) {
 	const port = process.env.PORT ?? 6969;
