@@ -14,21 +14,30 @@ import {
 
 interface LocationPickerProps {
 	initialLatLng: LatLong;
+	/** Controlled coordinates for syncing external updates (e.g. RHF reset/setValue). */
+	value?: LatLong;
 	/** Radius in meters. Leave undefined to hide the circle. */
 	circleSize?: number;
 	heading?: string;
+	/** Automatically request browser GPS once on mount, falling back silently to initialLatLng. */
+	autoLocate?: boolean;
+	/** Highlight border when field validation fails. */
+	invalid?: boolean;
 	onChange?: (value: LocationValue) => void;
 	className?: string;
 }
 
 export function LocationPicker({
 	initialLatLng,
+	value,
 	circleSize,
 	heading = "Pinpoint Exact Location",
+	autoLocate = false,
+	invalid = false,
 	onChange,
 	className = "",
 }: LocationPickerProps) {
-	const [latLng, setLatLng] = useState<LatLong>(initialLatLng);
+	const [latLng, setLatLng] = useState<LatLong>(value ?? initialLatLng);
 	const [placeName, setPlaceName] = useState<string>("");
 	const [isResolving, setIsResolving] = useState(false);
 	const [isLocating, setIsLocating] = useState(false);
@@ -45,6 +54,39 @@ export function LocationPicker({
 
 	const reverseAbortRef = useRef<AbortController | null>(null);
 	const skipNextReverseRef = useRef(false);
+	const hasUserInteractedRef = useRef(false);
+
+	// Sync external controlled value (e.g. form.reset() or form.setValue())
+	useEffect(() => {
+		if (!value) return;
+		setLatLng((prev) => {
+			const changed =
+				Math.abs(prev[0] - value[0]) > 1e-6 || Math.abs(prev[1] - value[1]) > 1e-6;
+			return changed ? value : prev;
+		});
+	}, [value]);
+
+	// One-shot automatic GPS lookup on mount if requested
+	useEffect(() => {
+		if (!autoLocate || !("geolocation" in navigator)) return;
+
+		let active = true;
+		navigator.geolocation.getCurrentPosition(
+			(pos) => {
+				if (active && !hasUserInteractedRef.current) {
+					setLatLng([pos.coords.latitude, pos.coords.longitude]);
+				}
+			},
+			() => {
+				// Silently keep fallback initialLatLng if permission is denied or unavailable
+			},
+			{ enableHighAccuracy: true, timeout: 10000 },
+		);
+
+		return () => {
+			active = false;
+		};
+	}, [autoLocate]);
 
 	// Reverse-geocode whenever coordinates change (unless already resolved from search)
 	useEffect(() => {
@@ -105,7 +147,13 @@ export function LocationPicker({
 		};
 	}, [query, latLng]);
 
+	function handleMapSelect(nextLatLng: LatLong) {
+		hasUserInteractedRef.current = true;
+		setLatLng(nextLatLng);
+	}
+
 	function handleSelectSuggestion(item: PlaceSuggestion) {
+		hasUserInteractedRef.current = true;
 		skipNextReverseRef.current = true;
 		setLatLng(item.latLng);
 		setPlaceName(item.label);
@@ -116,6 +164,7 @@ export function LocationPicker({
 	}
 
 	function handleUseCurrentLocation() {
+		hasUserInteractedRef.current = true;
 		if (!("geolocation" in navigator)) {
 			setGeoError("Geolocation is not supported by your browser.");
 			return;
@@ -139,7 +188,11 @@ export function LocationPicker({
 
 	return (
 		<section
-			className={`flex flex-col gap-3 rounded-xl border border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container p-[clamp(1rem,2.5vw,1.5rem)] ${className}`}>
+			className={`flex flex-col gap-3 rounded-xl border ${
+				invalid
+					? "border-destructive dark:border-destructive"
+					: "border-light-outline dark:border-dark-outline"
+			} bg-light-surface-container dark:bg-dark-surface-container p-[clamp(1rem,2.5vw,1.5rem)] ${className}`}>
 			{/* Header + GPS Button */}
 			<header className="flex flex-wrap items-center justify-between gap-2">
 				<h2 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
@@ -216,7 +269,11 @@ export function LocationPicker({
 			</div>
 
 			{/* Clean Interactive Map Canvas (no clutter banners) */}
-			<DynamicLeafletCanvas latLng={latLng} circleSize={circleSize} onSelect={setLatLng} />
+			<DynamicLeafletCanvas
+				latLng={latLng}
+				circleSize={circleSize}
+				onSelect={handleMapSelect}
+			/>
 
 			{/* Resolved Location Footer */}
 			<footer className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-light-outline/70 dark:border-dark-outline/70 bg-background/60 px-3.5 py-2.5">

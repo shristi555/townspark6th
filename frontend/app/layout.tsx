@@ -3,6 +3,8 @@ import { AuthProvider } from "@providers/auth-provider";
 import type { Metadata } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 
+import { Toaster } from "@/components/ui/sonner";
+
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -48,7 +50,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 			<body
 				className="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased transition-colors duration-150 ease-out"
 				suppressHydrationWarning>
-				<AuthProvider initialUser={user}>{children}</AuthProvider>
+				<AuthProvider initialUser={user}>
+					{children}
+					<Toaster richColors position="top-right" />
+				</AuthProvider>
 			</body>
 		</html>
 	);

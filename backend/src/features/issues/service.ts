@@ -16,6 +16,7 @@ import type { InferOrderByMap } from "@schemas/search_filters";
 import { issueCategories } from "@tables/categories";
 import { issueComments, issueLikes, issues, type IssueDbInsert } from "@tables/issues";
 import { and, eq, sql, type SQL } from "drizzle-orm";
+import type { ContentType } from "elysia/types";
 
 import type { AppUser, AuthUser } from "@/auth/user_class";
 import { BadRequestError } from "@/error_handler";
@@ -58,6 +59,10 @@ class _IssueService extends BaseService<
 > {
 	override get table(): BaseTable {
 		return issues;
+	}
+
+	override get bodyParseMethod(): ContentType {
+		return "multipart/form-data";
 	}
 	constructor() {
 		super("issues", issueSearchFilterSchema);

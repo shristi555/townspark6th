@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 
 export const CategoriesService = {
+	// pass empty query and  it returns every thing in the db
 	async search(searchFilters: IssueCategorySearchFilter) {
 		const eden = await getEden();
 
