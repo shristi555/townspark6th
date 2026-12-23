@@ -1,17 +1,17 @@
 "use client";
 
-import {
-    Field,
-    FieldDescription,
-    FieldError,
-    FieldGroup,
-    FieldLabel,
-    FieldLegend,
-    FieldSet,
-} from "@/components/ui/field";
 import { type Control, type FieldPath, type FieldValues, Controller } from "react-hook-form";
 
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+	Field,
+	FieldDescription,
+	FieldError,
+	FieldGroup,
+	FieldLabel,
+	FieldLegend,
+	FieldSet,
+} from "@/components/ui/field";
 
 export interface CheckboxInputProps<
 	TFieldValues extends FieldValues,
@@ -21,7 +21,7 @@ export interface CheckboxInputProps<
 	control: Control<TFieldValues>;
 	label: string;
 	description?: string;
-	tasks: {
+	items: {
 		id: string;
 		label: string;
 	}[];
@@ -32,7 +32,7 @@ function CheckboxInput<TFieldValues extends FieldValues, TName extends FieldPath
 	control,
 	label,
 	description,
-	tasks,
+	items,
 }: CheckboxInputProps<TFieldValues, TName>) {
 	return (
 		<Controller
@@ -48,7 +48,7 @@ function CheckboxInput<TFieldValues extends FieldValues, TName extends FieldPath
 						{description && <FieldDescription>{description}</FieldDescription>}
 
 						<FieldGroup data-slot="checkbox-group">
-							{tasks.map((task) => (
+							{items.map((task) => (
 								<Field
 									key={task.id}
 									orientation="horizontal"

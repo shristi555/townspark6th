@@ -1,4 +1,5 @@
 import { getServerUser } from "@auth/server_side_service";
+import { DefaultRedirects } from "@consts";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -12,7 +13,8 @@ export default async function RootLayout({
 	const user = await getServerUser();
 
 	if (user.isLoggedIn()) {
-		redirect("/destinations");
+		console.error(`You are already logged in`);
+		redirect(DefaultRedirects.afterLogin);
 	}
 
 	return (

@@ -27,3 +27,11 @@ export const emptySearchData = {
 	},
 	data: [],
 };
+
+export const AppName = "Townspark";
+
+export const DefaultRedirects = {
+	afterLogin: "/",
+	afterSignup: "/verify-email",
+	afterVerified: "/",
+};

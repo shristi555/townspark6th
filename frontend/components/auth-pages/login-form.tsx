@@ -10,12 +10,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 import { FormProvider, useForm } from "react-hook-form";
 
-import TextInput from "@/components/inputs/text-input";
 import { Button } from "@/components/ui/button";
 import { AuthService } from "@/lib/auth/auth_service";
-import { BACKEND_URL } from "@/lib/const";
+import { BACKEND_URL, DefaultRedirects } from "@/lib/const";
 import { cn } from "@/lib/utils";
 
+import TextInput from "../inputs/keyboard-inputs/text-input";
 import PasswordInput from "../inputs/password-input";
 
 export function LoginForm({ className, ...props }: React.ComponentProps<"form">) {
@@ -45,11 +45,10 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"form">)
 			const redirectUrl =
 				rawRedirect && rawRedirect.startsWith("/") && !rawRedirect.startsWith("//")
 					? rawRedirect
-					: "/destinations";
+					: `${DefaultRedirects.afterLogin}`;
 			router.replace(redirectUrl);
 			router.refresh();
 		},
-		label: "LoginForm",
 	});
 
 	const rootErrorMessage =

@@ -11,12 +11,12 @@ import * as React from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import TextInput from "@/components/inputs/text-input";
 import { Button } from "@/components/ui/button";
 import { AuthService } from "@/lib/auth/auth_service";
 import { cn } from "@/lib/utils";
 
 import { ImagePicker } from "../inputs/image-picker";
+import TextInput from "../inputs/keyboard-inputs/text-input";
 import PasswordInput from "../inputs/password-input";
 
 export function SignupForm({ className, ...props }: React.ComponentProps<"form">) {
@@ -51,7 +51,6 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
 			router.replace("/verify-email");
 			router.refresh();
 		},
-		label: "SignupForm",
 	});
 
 	const rootErrorMessage =
