@@ -15,7 +15,7 @@ export const issueRoutes = new Elysia({
 })
 	.use(optionalAuthPlugin)
 	.use(elysiaModels)
-	.use(globalErrorHandler)
+	.use(globalErrorHandler)	.use(globalErrorHandler)
 	.get(
 		"/",
 		async ({ query, user, status }) => {

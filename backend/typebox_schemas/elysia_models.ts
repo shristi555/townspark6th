@@ -7,6 +7,7 @@ import { issueLikeElysiaModels } from "./issue_like_models";
 import { issueElysiaModels } from "./issue_models";
 import { issueProgressElysiaModels } from "./issue_progress_models";
 import { locationElysiaModels } from "./location_models";
+import { profileElysiaModels } from "./profile_models";
 import { elysiaUtilityModels } from "./utility_types";
 
 export const elysiaModels = new Elysia({
@@ -19,4 +20,5 @@ export const elysiaModels = new Elysia({
 	.use(issueProgressElysiaModels)
 	.use(issueCommentElysiaModels)
 	.use(issueLikeElysiaModels)
-	.use(issueElysiaModels);
+	.use(issueElysiaModels)
+	.use(profileElysiaModels);

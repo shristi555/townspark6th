@@ -1,19 +1,21 @@
 import { elysiaModels } from "@schemas/elysia_models";
 import Elysia from "elysia";
 
+import { globalErrorHandler } from "@/error_handler";
 import { optionalAuthPlugin } from "@/route-macros/auth-macro";
 
 import { getDetails } from "../open_api_helper";
 import { MunicipalityService } from "./service";
 
-const openApiDetails = getDetails("issues");
+const openApiDetails = getDetails("municipality");
 
 export const municipalityRoutes = new Elysia({
-	name: "issue-comments-routes",
+	name: "municipality-routes",
 	prefix: "/municipality",
 })
 	.use(optionalAuthPlugin)
 	.use(elysiaModels)
+	.use(globalErrorHandler)
 	.get(
 		"/",
 		async ({ query, user, status }) => {
@@ -74,10 +76,13 @@ export const municipalityRoutes = new Elysia({
 	.delete(
 		"/:id",
 		async ({ params, user, status }) => {
-			await MunicipalityService.delete(params.id, user);
-			return status("No Content");
+			const res = await MunicipalityService.delete(params.id, user);
+			return status(200, res);
 		},
 		{
 			detail: openApiDetails.forDelete,
+			response: {
+				200: "DeleteResponse",
+			},
 		},
 	);
