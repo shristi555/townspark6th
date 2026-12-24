@@ -1,10 +1,7 @@
 import { getServerSession } from "@auth/server_side_service";
-import { AuthProvider } from "@providers/auth-provider";
+import { RootProviders } from "@providers/root-provider";
 import type { Metadata } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
-
-import { Navbar } from "@/components/navbar";
-import { Toaster } from "@/components/ui/sonner";
 
 import "./globals.css";
 
@@ -46,13 +43,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 			className={`${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
 			suppressHydrationWarning>
 			<body
-				className="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased transition-colors duration-150 ease-out"
+				className="bg-background text-foreground font-sans antialiased transition-colors duration-150 ease-out"
 				suppressHydrationWarning>
-				<Navbar></Navbar>
-				<AuthProvider initialUser={user}>
+				<RootProviders userSession={user} themeMode="dark">
 					{children}
-					<Toaster richColors position="top-right" />
-				</AuthProvider>
+				</RootProviders>
 			</body>
 		</html>
 	);

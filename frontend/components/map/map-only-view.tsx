@@ -51,14 +51,10 @@ export function MapViewOnly({
 
 	return (
 		<section aria-label={heading} className={`flex flex-col gap-2.5 ${className}`}>
-			{heading && (
-				<h3 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
-					{heading}
-				</h3>
-			)}
+			{heading && <h3 className="text-base font-semibold text-foreground">{heading}</h3>}
 
 			{/* Static 3x3 Slippy Map Tile Viewport (0 KB JS) */}
-			<div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container select-none">
+			<div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-border bg-card select-none">
 				<div
 					aria-hidden="true"
 					style={{
@@ -122,10 +118,8 @@ export function MapViewOnly({
 
 			{/* Place Name & Coordinates */}
 			<div className="flex flex-col gap-0.5">
-				<p className="font-body text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">
-					{placeName}
-				</p>
-				<p className="font-mono text-mono-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">
+				<p className="text-sm font-medium text-foreground">{placeName}</p>
+				<p className="font-mono text-xs font-medium tabular-nums text-muted-foreground">
 					{formatCoordinates(latLng)}
 				</p>
 			</div>

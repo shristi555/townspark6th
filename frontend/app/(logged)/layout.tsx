@@ -10,5 +10,5 @@ export default async function LoggedLayout({
 	const user: AppUser = await getServerUser();
 	user.requireLoggedIn();
 
-	return <AppLayout contained>{children}</AppLayout>;
+	return <AppLayout>{children}</AppLayout>;
 }

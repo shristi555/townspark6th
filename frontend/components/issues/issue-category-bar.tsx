@@ -20,10 +20,7 @@ export function IssueCategoryBarSkeleton() {
 	return (
 		<div className="flex items-center gap-2 overflow-hidden py-1">
 			{Array.from({ length: 6 }, (_, i) => (
-				<Skeleton
-					key={i}
-					className="h-8 w-20 shrink-0 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high"
-				/>
+				<Skeleton key={i} className="h-8 w-20 shrink-0 rounded-full bg-muted" />
 			))}
 		</div>
 	);

@@ -60,19 +60,19 @@ export function IssueFeedSkeleton() {
 			{Array.from({ length: 6 }, (_, i) => (
 				<div
 					key={i}
-					className="flex flex-col gap-4 rounded-lg border border-light-outline bg-light-surface-container p-4 dark:border-dark-outline dark:bg-dark-surface-container">
+					className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4">
 					<div className="flex items-center justify-between">
-						<Skeleton className="h-5 w-20 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high" />
-						<Skeleton className="h-5 w-16 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high" />
+						<Skeleton className="h-5 w-20 rounded-full bg-muted" />
+						<Skeleton className="h-5 w-16 rounded-full bg-muted" />
 					</div>
-					<Skeleton className="aspect-[16/11] w-full rounded-DEFAULT bg-light-surface-container-high dark:bg-dark-surface-container-high" />
+					<Skeleton className="aspect-[16/11] w-full rounded-lg bg-muted" />
 					<div className="flex flex-col gap-2">
-						<Skeleton className="h-5 w-3/4 bg-light-surface-container-high dark:bg-dark-surface-container-high" />
-						<Skeleton className="h-4 w-full bg-light-surface-container-high dark:bg-dark-surface-container-high" />
+						<Skeleton className="h-5 w-3/4 bg-muted" />
+						<Skeleton className="h-4 w-full bg-muted" />
 					</div>
-					<div className="flex items-center justify-between border-t border-light-outline pt-3 dark:border-dark-outline">
-						<Skeleton className="h-6 w-28 bg-light-surface-container-high dark:bg-dark-surface-container-high" />
-						<Skeleton className="h-8 w-24 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high" />
+					<div className="flex items-center justify-between border-t border-border pt-3">
+						<Skeleton className="h-6 w-28 bg-muted" />
+						<Skeleton className="h-8 w-24 rounded-full bg-muted" />
 					</div>
 				</div>
 			))}

@@ -46,8 +46,8 @@ export function ProgressTimeline({
 	return (
 		<section
 			aria-label={heading}
-			className={`rounded-xl border border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container p-[clamp(1rem,3vw,1.75rem)] ${className}`}>
-			<h2 className="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface mb-[clamp(1rem,2.5vw,1.5rem)]">
+			className={`rounded-xl border border-border bg-card p-[clamp(1rem,3vw,1.75rem)] ${className}`}>
+			<h2 className="mb-[clamp(1rem,2.5vw,1.5rem)] text-lg font-semibold tracking-tight text-foreground">
 				{heading}
 			</h2>
 
@@ -69,8 +69,8 @@ export function ProgressTimeline({
 									title={FULL_DATE_FMT.format(dateObj)}
 									className={`relative z-10 flex w-[4.5rem] shrink-0 flex-col items-center justify-center rounded-lg border px-2 py-1.5 text-center font-mono tabular-nums leading-tight ${
 										index === 0
-											? "border-light-primary dark:border-dark-primary bg-light-secondary-container dark:bg-dark-secondary-container text-light-primary dark:text-dark-primary"
-											: "border-light-outline dark:border-dark-outline bg-background text-light-on-surface dark:text-dark-on-surface"
+											? "border-primary bg-secondary text-primary"
+											: "border-border bg-background text-foreground"
 									}`}>
 									<span className="text-[11px] font-semibold uppercase tracking-wide">
 										{MONTH_DAY_FMT.format(dateObj)}
@@ -83,7 +83,7 @@ export function ProgressTimeline({
 								{!isLast && (
 									<span
 										aria-hidden="true"
-										className="my-1.5 w-0 flex-1 border-l-2 border-dotted border-light-outline dark:border-dark-outline"
+										className="my-1.5 w-0 flex-1 border-l-2 border-dotted border-border"
 									/>
 								)}
 							</div>
@@ -93,25 +93,25 @@ export function ProgressTimeline({
 								{hasImages && entry.images ? (
 									<details
 										name={exclusiveGroupName}
-										className="group rounded-lg border border-light-outline/70 dark:border-dark-outline/70 bg-background/50 transition-colors open:border-light-primary/40 dark:open:border-dark-primary/40">
-										<summary className="flex cursor-pointer list-none items-start justify-between gap-3 p-[clamp(0.75rem,2vw,1rem)] select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-lg [&::-webkit-details-marker]:hidden">
+										className="group rounded-lg border border-border/70 bg-background/50 transition-colors open:border-primary/40">
+										<summary className="flex cursor-pointer list-none items-start justify-between gap-3 rounded-lg p-[clamp(0.75rem,2vw,1rem)] select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
 											<div className="min-w-0 flex-1">
 												<div className="flex flex-wrap items-center gap-2">
-													<h3 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
+													<h3 className="text-base font-semibold text-foreground">
 														{entry.title}
 													</h3>
 													{entry.badge && (
-														<span className="inline-flex items-center rounded-full bg-light-secondary-container dark:bg-dark-secondary-container px-2.5 py-0.5 font-label text-label-sm text-light-primary dark:text-dark-primary">
+														<span className="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">
 															{entry.badge}
 														</span>
 													)}
 												</div>
-												<p className="mt-1 font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+												<p className="mt-1 text-sm text-muted-foreground">
 													{entry.description}
 												</p>
 											</div>
 
-											<span className="mt-0.5 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-light-outline dark:border-dark-outline px-2.5 py-1 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant group-hover:border-light-primary group-hover:text-light-primary transition-colors">
+											<span className="mt-0.5 inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border px-2.5 py-1 font-mono text-xs font-medium text-muted-foreground transition-colors group-hover:border-primary group-hover:text-primary">
 												<Camera
 													className="h-3.5 w-3.5"
 													aria-hidden="true"
@@ -124,23 +124,23 @@ export function ProgressTimeline({
 											</span>
 										</summary>
 
-										<div className="border-t border-light-outline/60 dark:border-dark-outline/60 p-[clamp(0.75rem,2vw,1rem)]">
+										<div className="border-t border-border/60 p-[clamp(0.75rem,2vw,1rem)]">
 											<IssueGallery images={entry.images} priority={false} />
 										</div>
 									</details>
 								) : (
 									<div className="py-1">
 										<div className="flex flex-wrap items-center gap-2">
-											<h3 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
+											<h3 className="text-base font-semibold text-foreground">
 												{entry.title}
 											</h3>
 											{entry.badge && (
-												<span className="inline-flex items-center rounded-full bg-light-secondary-container dark:bg-dark-secondary-container px-2.5 py-0.5 font-label text-label-sm text-light-primary dark:text-dark-primary">
+												<span className="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">
 													{entry.badge}
 												</span>
 											)}
 										</div>
-										<p className="mt-1 font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+										<p className="mt-1 text-sm text-muted-foreground">
 											{entry.description}
 										</p>
 									</div>

@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { cn } from "@/lib/utils";
+
 interface ResponsiveGridProps {
 	children: ReactNode;
 	/** Minimum card width before wrapping (CSS length, e.g. "18rem", "20rem") */
@@ -19,7 +21,10 @@ export default function ResponsiveGrid({
 					"--min-item-w": minItemWidth,
 				} as React.CSSProperties
 			}
-			className={`grid w-full grid-cols-[repeat(auto-fill,minmax(min(100%,var(--min-item-w)),1fr))] gap-[clamp(0.5rem,2.5vw,0.25rem)]  ${className} `}>
+			className={cn(
+				"grid w-full grid-cols-[repeat(auto-fill,minmax(min(100%,var(--min-item-w)),1fr))] gap-4 sm:gap-5",
+				className,
+			)}>
 			{children}
 		</div>
 	);

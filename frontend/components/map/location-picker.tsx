@@ -189,21 +189,17 @@ export function LocationPicker({
 	return (
 		<section
 			className={`flex flex-col gap-3 rounded-xl border ${
-				invalid
-					? "border-destructive dark:border-destructive"
-					: "border-light-outline dark:border-dark-outline"
-			} bg-light-surface-container dark:bg-dark-surface-container p-[clamp(1rem,2.5vw,1.5rem)] ${className}`}>
+				invalid ? "border-destructive" : "border-border"
+			} bg-card p-[clamp(1rem,2.5vw,1.5rem)] ${className}`}>
 			{/* Header + GPS Button */}
 			<header className="flex flex-wrap items-center justify-between gap-2">
-				<h2 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
-					{heading}
-				</h2>
+				<h2 className="text-base font-semibold text-foreground">{heading}</h2>
 
 				<button
 					type="button"
 					disabled={isLocating}
 					onClick={handleUseCurrentLocation}
-					className="inline-flex items-center gap-1.5 rounded-full border border-light-primary/30 bg-light-secondary-container dark:bg-dark-secondary-container px-3.5 py-1.5 font-label text-label-sm font-medium text-light-primary dark:text-dark-primary hover:opacity-90 disabled:opacity-60 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+					className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-secondary px-3.5 py-1.5 text-xs font-medium text-primary transition-opacity hover:opacity-90 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
 					{isLocating ? (
 						<Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
 					) : (
@@ -214,7 +210,7 @@ export function LocationPicker({
 			</header>
 
 			{geoError && (
-				<p role="alert" className="text-xs text-red-600 dark:text-red-400">
+				<p role="alert" className="text-xs text-destructive">
 					{geoError}
 				</p>
 			)}
@@ -223,7 +219,7 @@ export function LocationPicker({
 			<div className="relative">
 				<div className="relative flex items-center">
 					<Search
-						className="pointer-events-none absolute left-3.5 h-4 w-4 text-light-on-surface-variant dark:text-dark-on-surface-variant"
+						className="pointer-events-none absolute left-3.5 h-4 w-4 text-muted-foreground"
 						aria-hidden="true"
 					/>
 					<input
@@ -235,11 +231,11 @@ export function LocationPicker({
 						placeholder="Search street, chowk, or municipality..."
 						aria-label="Search location"
 						aria-autocomplete="list"
-						className="w-full rounded-lg border border-light-outline dark:border-dark-outline bg-background py-2.5 pl-10 pr-9 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant/70 focus:border-light-primary dark:focus:border-dark-primary focus:outline-none"
+						className="w-full rounded-lg border border-border bg-background py-2.5 pl-10 pr-9 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none"
 					/>
 					{isSearching && (
 						<Loader2
-							className="absolute right-3 h-4 w-4 animate-spin text-light-on-surface-variant"
+							className="absolute right-3 h-4 w-4 animate-spin text-muted-foreground"
 							aria-hidden="true"
 						/>
 					)}
@@ -248,16 +244,16 @@ export function LocationPicker({
 				{isDropdownOpen && suggestions.length > 0 && (
 					<ul
 						role="listbox"
-						className="absolute left-0 right-0 top-full z-30 mt-1 max-h-60 overflow-y-auto rounded-lg border border-light-outline dark:border-dark-outline bg-background shadow-lg">
+						className="absolute left-0 right-0 top-full z-30 mt-1 max-h-60 overflow-y-auto rounded-lg border border-border bg-background shadow-lg">
 						{suggestions.map((item) => (
 							<li key={item.id} role="option" aria-selected={false}>
 								<button
 									type="button"
 									onMouseDown={(e) => e.preventDefault()}
 									onClick={() => handleSelectSuggestion(item)}
-									className="flex w-full items-start gap-2.5 px-3.5 py-2.5 text-left font-body text-body-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-secondary-container dark:hover:bg-dark-surface-container-high transition-colors">
+									className="flex w-full items-start gap-2.5 px-3.5 py-2.5 text-left text-sm text-foreground transition-colors hover:bg-secondary">
 									<MapPin
-										className="mt-0.5 h-4 w-4 shrink-0 text-light-primary dark:text-dark-primary"
+										className="mt-0.5 h-4 w-4 shrink-0 text-primary"
 										aria-hidden="true"
 									/>
 									<span className="line-clamp-2">{item.label}</span>
@@ -276,16 +272,16 @@ export function LocationPicker({
 			/>
 
 			{/* Resolved Location Footer */}
-			<footer className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-light-outline/70 dark:border-dark-outline/70 bg-background/60 px-3.5 py-2.5">
+			<footer className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/70 bg-background/60 px-3.5 py-2.5">
 				<div className="min-w-0 flex-1">
-					<span className="block font-label text-[11px] uppercase tracking-wide text-light-on-surface-variant dark:text-dark-on-surface-variant">
+					<span className="block text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
 						Selected Location
 					</span>
-					<p className="truncate font-body text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">
+					<p className="truncate text-sm font-medium text-foreground">
 						{isResolving ? "Looking up place name..." : placeName || "Tap map to pin"}
 					</p>
 				</div>
-				<span className="shrink-0 font-mono text-mono-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">
+				<span className="shrink-0 font-mono text-xs font-medium tabular-nums text-muted-foreground">
 					{formatCoordinates(latLng)}
 				</span>
 			</footer>

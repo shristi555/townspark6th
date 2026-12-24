@@ -4,6 +4,7 @@ import {
 	Compass,
 	Footprints,
 	HelpCircle,
+	Home,
 	Image as ImageIcon,
 	Info,
 	LayoutDashboard,
@@ -23,6 +24,7 @@ export const iconMap = {
 	ImageIcon,
 	Footprints,
 	HelpCircle,
+	Home,
 	Settings,
 	LayoutDashboard,
 	CalendarCheck,
@@ -49,19 +51,15 @@ export type NavItem = {
 
 export const navMenus: NavItem[] = [
 	{
-		title: "Explore",
-		href: "/explore",
-		icon: "Compass",
+		title: "Home",
+		href: "/",
+		icon: "Home",
+		exact: true,
 	},
 	{
 		title: "Report Issue",
 		href: "/report-issue",
 		icon: "TrendingUp",
-	},
-	{
-		title: "About Us",
-		href: "/about",
-		icon: "Info",
 	},
 ];
 

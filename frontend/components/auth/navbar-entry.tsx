@@ -1,19 +1,23 @@
 import { getServerUser } from "@auth/server_side_service";
-import Link from "next/link";
 
-import UserAvatar from "../image/avatar";
 import { LoginButton } from "./login-button";
+import { UserNavMenu } from "./user-nav-menu";
 
 export async function AuthNavbarEntry() {
 	const user = await getServerUser();
 
-	if (!user.isLoggedIn()) {
-		return <LoginButton></LoginButton>;
+	if (!user.isLoggedIn() || !user.user) {
+		return <LoginButton />;
 	}
 
 	return (
-		<Link href="/profile">
-			<UserAvatar user={user}></UserAvatar>
-		</Link>
+		<UserNavMenu
+			user={{
+				id: user.user.id,
+				name: user.user.name,
+				image: user.user.image,
+				email: user.user.email,
+			}}
+		/>
 	);
 }

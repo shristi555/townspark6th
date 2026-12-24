@@ -68,7 +68,7 @@ export function UrlSortControls({
 			<Select value={currentField || DEFAULT_SENTINEL} onValueChange={handleFieldChange}>
 				<SelectTrigger
 					aria-label={placeholder}
-					className="h-10 min-w-[150px] rounded-lg border-light-outline bg-light-surface-container text-light-on-surface dark:border-dark-outline dark:bg-dark-surface-container dark:text-dark-on-surface">
+					className="h-10 min-w-[150px] rounded-lg border-border bg-card text-foreground">
 					<SelectValue placeholder={placeholder}>
 						{currentField
 							? (labelByValue.get(currentField) ?? placeholder)
@@ -76,7 +76,7 @@ export function UrlSortControls({
 					</SelectValue>
 				</SelectTrigger>
 
-				<SelectContent className="border border-light-outline bg-light-surface-container text-light-on-surface dark:border-dark-outline dark:bg-dark-surface-container dark:text-dark-on-surface">
+				<SelectContent className="border border-border bg-card text-card-foreground">
 					<SelectItem value={DEFAULT_SENTINEL}>Default order</SelectItem>
 					{options.map((opt) => (
 						<SelectItem key={opt.value} value={opt.value}>
@@ -95,7 +95,7 @@ export function UrlSortControls({
 						: "Sort ascending (switch to descending)"
 				}
 				title={isDescending ? "Descending" : "Ascending"}
-				className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-light-outline bg-light-surface-container px-3 font-label text-label-sm text-light-on-surface transition-colors hover:bg-light-secondary-container dark:border-dark-outline dark:bg-dark-surface-container dark:text-dark-on-surface dark:hover:bg-dark-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary cursor-pointer">
+				className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
 				{isDescending ? (
 					<>
 						<ArrowDownWideNarrow className="size-4" aria-hidden="true" />

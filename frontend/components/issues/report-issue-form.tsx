@@ -101,12 +101,12 @@ export function ReportIssueForm({ categories, className }: ReportIssueFormProps)
 				<div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
 					{/* Left Column: Issue Details + Photos */}
 					<div className="flex flex-col gap-6 lg:col-span-7">
-						<section className="flex flex-col gap-5 rounded-xl border border-light-outline bg-light-surface-container p-5 shadow-(--shadow-card) dark:border-dark-outline dark:bg-dark-surface-container sm:p-6">
+						<section className="flex flex-col gap-5 rounded-xl border border-border bg-card p-5 shadow-(--shadow-card) sm:p-6">
 							<div className="flex flex-col gap-1">
-								<h2 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
+								<h2 className="text-base font-semibold text-foreground">
 									Issue Details
 								</h2>
-								<p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+								<p className="text-sm text-muted-foreground">
 									Provide a clear title, select the relevant category, and
 									describe the problem in detail.
 								</p>
@@ -146,12 +146,12 @@ export function ReportIssueForm({ categories, className }: ReportIssueFormProps)
 							/>
 						</section>
 
-						<section className="flex flex-col gap-4 rounded-xl border border-light-outline bg-light-surface-container p-5 shadow-(--shadow-card) dark:border-dark-outline dark:bg-dark-surface-container sm:p-6">
+						<section className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 shadow-(--shadow-card) sm:p-6">
 							<div className="flex flex-col gap-1">
-								<h2 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
+								<h2 className="text-base font-semibold text-foreground">
 									Evidence Photos
 								</h2>
-								<p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+								<p className="text-sm text-muted-foreground">
 									Clear photos help verify the issue and speed up resolution.
 								</p>
 							</div>
@@ -177,7 +177,7 @@ export function ReportIssueForm({ categories, className }: ReportIssueFormProps)
 							description="Tap the map, drag the pin, search a place, or use your current GPS location."
 						/>
 
-						<section className="flex flex-col gap-3 rounded-xl border border-light-outline bg-light-surface-container p-5 shadow-(--shadow-card) dark:border-dark-outline dark:bg-dark-surface-container">
+						<section className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5 shadow-(--shadow-card)">
 							<Button
 								type="submit"
 								disabled={isPending || !hasCategories}
@@ -197,7 +197,7 @@ export function ReportIssueForm({ categories, className }: ReportIssueFormProps)
 									</>
 								)}
 							</Button>
-							<p className="text-center font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+							<p className="text-center text-xs text-muted-foreground">
 								Your report will be published publicly for community tracking and
 								municipal review.
 							</p>

@@ -24,11 +24,9 @@ export function UrlPagination({ meta, pageParam = "page", className }: UrlPagina
 	const nextPage = Math.min(meta.totalPages, meta.page + 1);
 
 	const buttonBase =
-		"inline-flex h-10 items-center gap-1.5 rounded-lg border px-3.5 font-label text-label-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary";
-	const enabledCls =
-		"border-light-outline bg-light-surface-container text-light-on-surface hover:bg-light-secondary-container dark:border-dark-outline dark:bg-dark-surface-container dark:text-dark-on-surface dark:hover:bg-dark-surface-container-high";
-	const disabledCls =
-		"pointer-events-none border-light-outline/60 bg-light-surface-container/50 text-light-metadata opacity-60 dark:border-dark-outline/60 dark:bg-dark-surface-container/50 dark:text-dark-metadata";
+		"inline-flex h-10 items-center gap-1.5 rounded-lg border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+	const enabledCls = "border-border bg-card text-foreground hover:bg-secondary";
+	const disabledCls = "pointer-events-none border-border/60 bg-card/50 text-metadata opacity-60";
 
 	return (
 		<nav
@@ -48,7 +46,7 @@ export function UrlPagination({ meta, pageParam = "page", className }: UrlPagina
 				</span>
 			)}
 
-			<span className="font-mono text-mono-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">
+			<span className="font-mono text-xs font-medium tabular-nums text-muted-foreground">
 				Page {meta.page} of {meta.totalPages}
 			</span>
 

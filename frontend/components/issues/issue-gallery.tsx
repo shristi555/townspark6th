@@ -22,7 +22,7 @@ export function IssueGallery({ images, priority = false, className = "" }: Issue
 		const first = images[0]!;
 		return (
 			<figure
-				className={`relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container ${className}`}>
+				className={`relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-border bg-card ${className}`}>
 				<AppImage
 					src={first}
 					alt={first}

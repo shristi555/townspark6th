@@ -38,7 +38,7 @@ export function IssueGalleryInteractive({ images, className = "" }: IssueGallery
 			onKeyDown={handleKeyDown}
 			className={`flex w-full flex-col gap-[clamp(0.5rem,1.5vw,0.875rem)] ${className}`}>
 			{/* Hero Container: only ONE high-res image mounted at a time */}
-			<figure className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container">
+			<figure className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-border bg-card">
 				{images.map((img, index) => {
 					if (!isMounted(index)) return null;
 					const isActive = index === activeIndex;
@@ -79,10 +79,10 @@ export function IssueGalleryInteractive({ images, className = "" }: IssueGallery
 							aria-selected={isActive}
 							aria-label={`Show image ${index + 1} of ${images.length}: ${img}`}
 							onClick={() => setActiveIndex(index)}
-							className={`relative shrink-0 snap-start aspect-[16/10] w-[clamp(6.5rem,24vw,12rem)] overflow-hidden rounded-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${
+							className={`relative shrink-0 snap-start aspect-[16/10] w-[clamp(6.5rem,24vw,12rem)] overflow-hidden rounded-lg transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
 								isActive
-									? "ring-2 ring-light-primary dark:ring-dark-primary ring-offset-2 ring-offset-background opacity-100"
-									: "border border-light-outline dark:border-dark-outline opacity-75 hover:opacity-100"
+									? "ring-2 ring-primary ring-offset-2 ring-offset-background opacity-100"
+									: "border border-border opacity-75 hover:opacity-100"
 							}`}>
 							<AppImage
 								src={img}

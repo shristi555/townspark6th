@@ -61,7 +61,7 @@ export function UrlSearchInput({
 			}}
 			role="search"
 			className={cn("relative w-full", className)}>
-			<div className="pointer-events-none absolute top-1/2 left-3 z-10 -translate-y-1/2 text-light-on-surface-variant dark:text-dark-on-surface-variant">
+			<div className="pointer-events-none absolute top-1/2 left-3 z-10 -translate-y-1/2 text-muted-foreground">
 				{isPending ? (
 					<Loader2 className="size-4 animate-spin" aria-hidden="true" />
 				) : (
@@ -75,7 +75,7 @@ export function UrlSearchInput({
 				showClearIcon
 				placeholder={placeholder}
 				aria-label={placeholder}
-				className="h-10 rounded-lg border-light-outline bg-light-surface-container pl-9 text-light-on-surface placeholder:text-light-on-surface-variant/70 dark:border-dark-outline dark:bg-dark-surface-container dark:text-dark-on-surface dark:placeholder:text-dark-on-surface-variant/70"
+				className="h-10 rounded-lg border-border bg-card pl-9 text-foreground placeholder:text-muted-foreground/70"
 			/>
 		</form>
 	);

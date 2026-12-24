@@ -38,7 +38,7 @@ export function SsrCarousel({
 		const [only] = images;
 		return (
 			<figure
-				className={`relative w-full overflow-hidden rounded-xl border border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container ${aspectClassName} ${className}`}>
+				className={`relative w-full overflow-hidden rounded-xl border border-border bg-card ${aspectClassName} ${className}`}>
 				<AppImage
 					src={only!}
 					alt={only}
@@ -60,12 +60,12 @@ export function SsrCarousel({
 		<section
 			aria-roledescription="carousel"
 			aria-label="Image carousel"
-			className={`ssr-carousel-root w-full text-light-primary dark:text-dark-primary ${className}`}>
+			className={`ssr-carousel-root w-full text-primary ${className}`}>
 			<ol
 				style={trackStyle}
 				data-autoplay={autoPlay ? "true" : "false"}
 				tabIndex={0}
-				className="ssr-carousel-track rounded-xl border border-light-outline dark:border-dark-outline bg-light-surface-container dark:bg-dark-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+				className="ssr-carousel-track rounded-xl border border-border bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
 				{images.map((image, index) => (
 					<li
 						key={image}

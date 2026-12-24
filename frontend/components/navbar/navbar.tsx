@@ -1,6 +1,7 @@
 import { getServerUser } from "@auth/server_side_service";
 import Link from "next/link";
 
+import { AuthNavbarEntry } from "@/components/auth/navbar-entry";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 import { type NavItem, adminMenu, navMenus } from "./nav-configs";
@@ -42,7 +43,7 @@ export async function Navbar({ hideLinks = false }: NavbarProps) {
 	return (
 		<>
 			<header className="navbar-scroll-glass fixed left-0 right-0 top-0 z-50 h-16 w-full border-b border-foreground/5 bg-background/40 backdrop-blur-2xl">
-				<div className="mx-auto flex h-full w-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+				<div className="page-container flex h-full items-center justify-between">
 					<div className="mr-4 flex shrink-0 items-center gap-2 sm:gap-4 lg:mr-6">
 						{!hideLinks && (
 							<NavbarMobile
@@ -53,13 +54,11 @@ export async function Navbar({ hideLinks = false }: NavbarProps) {
 
 						<Link
 							href="/"
-							aria-label="Unseen Nepal — Home"
+							aria-label="Town Spark — Home"
 							className="group flex shrink-0 select-none items-center py-1">
 							<span className="font-display text-xl font-black tracking-tight transition-transform duration-200 group-hover:scale-[1.02] sm:text-2xl">
 								<span className="text-foreground">Town</span>{" "}
-								<span className="font-black text-emerald-500 dark:text-emerald-400">
-									Spark
-								</span>
+								<span className="font-black text-primary">Spark</span>
 							</span>
 						</Link>
 					</div>
@@ -74,6 +73,7 @@ export async function Navbar({ hideLinks = false }: NavbarProps) {
 							aria-hidden="true"
 						/>
 						<ThemeToggle />
+						<AuthNavbarEntry />
 					</div>
 				</div>
 			</header>

@@ -14,10 +14,10 @@ export default async function ReportIssuePage() {
 	return (
 		<div className="flex flex-col gap-6">
 			<header className="flex flex-col gap-1.5">
-				<h1 className="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">
+				<h1 className="text-2xl font-bold tracking-tight text-foreground">
 					Report an Issue
 				</h1>
-				<p className="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant">
+				<p className="text-[15px] leading-relaxed text-muted-foreground">
 					Share details, photos, and the exact location so your municipality and neighbors
 					can track and resolve it.
 				</p>

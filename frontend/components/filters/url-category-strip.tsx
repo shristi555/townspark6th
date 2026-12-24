@@ -35,11 +35,10 @@ export function UrlCategoryStrip({
 	};
 
 	const baseChip =
-		"shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 font-label text-label-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary cursor-pointer";
-	const activeChip =
-		"border-light-primary bg-light-primary text-light-on-primary dark:border-dark-primary dark:bg-dark-primary dark:text-dark-on-primary";
+		"shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer";
+	const activeChip = "border-primary bg-primary text-primary-foreground";
 	const inactiveChip =
-		"border-light-outline bg-light-surface-container text-light-on-surface-variant hover:border-light-primary/50 hover:bg-light-secondary-container hover:text-light-primary dark:border-dark-outline dark:bg-dark-surface-container dark:text-dark-on-surface-variant dark:hover:border-dark-primary/50 dark:hover:bg-dark-secondary-container dark:hover:text-dark-primary";
+		"border-border bg-card text-muted-foreground hover:border-primary/50 hover:bg-secondary hover:text-primary";
 
 	return (
 		<div

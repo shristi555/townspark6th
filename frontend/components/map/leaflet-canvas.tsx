@@ -129,7 +129,7 @@ export default function LeafletCanvas({
 	return (
 		<div
 			ref={containerRef}
-			className={`relative z-0 overflow-hidden rounded-xl border border-light-outline dark:border-dark-outline ${className}`}
+			className={`relative z-0 overflow-hidden rounded-xl border border-border ${className}`}
 		/>
 	);
 }

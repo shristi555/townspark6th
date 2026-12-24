@@ -41,10 +41,8 @@ export function CommentLikeButton({
 			disabled={isPending}
 			aria-pressed={liked}
 			onClick={handleClick}
-			className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 font-mono text-mono-sm tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${
-				liked
-					? "text-light-primary dark:text-dark-primary"
-					: "text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface"
+			className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 font-mono text-xs font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+				liked ? "text-primary" : "text-muted-foreground hover:text-foreground"
 			}`}>
 			<ThumbsUp className={`h-3.5 w-3.5 ${liked ? "fill-current" : ""}`} aria-hidden="true" />
 			{count > 0 && <span>{count}</span>}
@@ -73,7 +71,7 @@ export function CommentDeleteButton({ commentId, onDelete }: CommentDeleteButton
 			aria-label="Delete comment"
 			title="Delete comment"
 			onClick={handleDelete}
-			className="shrink-0 rounded-md p-1 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-red-500/10 hover:text-red-500 disabled:opacity-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500">
+			className="shrink-0 rounded-md p-1 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive">
 			<Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
 		</button>
 	);
@@ -117,7 +115,7 @@ export function CommentReplyBar({
 					type="button"
 					aria-expanded={isOpen}
 					onClick={() => setIsOpen((prev) => !prev)}
-					className="rounded-full px-2.5 py-1 font-label text-label-sm font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-secondary-container dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+					className="rounded-full px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
 					Reply
 				</button>
 			</div>
@@ -132,19 +130,19 @@ export function CommentReplyBar({
 						disabled={isPending}
 						placeholder="Write a reply..."
 						aria-label="Write a reply"
-						className="min-w-0 flex-1 border-b border-light-outline dark:border-dark-outline bg-transparent py-1.5 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant/70 focus:border-light-primary dark:focus:border-dark-primary focus:outline-none"
+						className="min-w-0 flex-1 border-b border-border bg-transparent py-1.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none"
 					/>
 					<button
 						type="button"
 						disabled={isPending}
 						onClick={() => setIsOpen(false)}
-						className="rounded-full px-3 py-1 font-label text-label-sm text-light-on-surface-variant hover:text-light-on-surface">
+						className="rounded-full px-3 py-1 text-xs font-medium text-muted-foreground hover:text-foreground">
 						Cancel
 					</button>
 					<button
 						type="submit"
 						disabled={isPending}
-						className="rounded-full bg-light-primary dark:bg-dark-primary px-3.5 py-1 font-label text-label-sm font-medium text-white disabled:opacity-50">
+						className="rounded-full bg-primary px-3.5 py-1 text-xs font-medium text-primary-foreground disabled:opacity-50">
 						{isPending ? "Posting..." : "Reply"}
 					</button>
 				</form>

@@ -35,7 +35,7 @@ export function CommentThread({
 							{hasReplies && (
 								<span
 									aria-hidden="true"
-									className="pointer-events-none absolute left-[18px] top-10 bottom-0 border-l border-light-outline dark:border-dark-outline"
+									className="pointer-events-none absolute left-[18px] top-10 bottom-0 border-l border-border"
 								/>
 							)}
 
@@ -46,12 +46,12 @@ export function CommentThread({
 							<div className="min-w-0 flex-1 pb-1">
 								<header className="flex items-center justify-between gap-2">
 									<div className="flex min-w-0 items-baseline gap-2">
-										<span className="truncate font-label text-label-sm font-semibold text-light-on-surface dark:text-dark-on-surface">
+										<span className="truncate text-xs font-semibold text-foreground">
 											{comment.author.name}
 										</span>
 										<time
 											dateTime={new Date(comment.createdAt).toISOString()}
-											className="shrink-0 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+											className="shrink-0 font-mono text-xs font-medium text-muted-foreground">
 											{formatRelativeTime(comment.createdAt)}
 										</time>
 									</div>
@@ -64,7 +64,7 @@ export function CommentThread({
 									)}
 								</header>
 
-								<p className="mt-1 whitespace-pre-wrap break-words font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+								<p className="mt-1 whitespace-pre-wrap break-words text-sm text-foreground">
 									{comment.body}
 								</p>
 
@@ -80,16 +80,16 @@ export function CommentThread({
 						{/* 1-Level Replies with Native <details> Toggle + Curved Branch Spine */}
 						{hasReplies && (
 							<details open className="group">
-								<summary className="relative flex cursor-pointer list-none items-center gap-1.5 py-1.5 pl-11 font-label text-label-sm font-medium text-light-primary dark:text-dark-primary select-none [&::-webkit-details-marker]:hidden">
+								<summary className="relative flex cursor-pointer list-none items-center gap-1.5 py-1.5 pl-11 text-xs font-medium text-primary select-none [&::-webkit-details-marker]:hidden">
 									{/* Continues spine straight down when expanded */}
 									<span
 										aria-hidden="true"
-										className="pointer-events-none absolute left-[18px] top-0 bottom-0 hidden border-l border-light-outline dark:border-dark-outline group-open:block"
+										className="pointer-events-none absolute left-[18px] top-0 bottom-0 hidden border-l border-border group-open:block"
 									/>
 									{/* Curved branch into the toggle label */}
 									<span
 										aria-hidden="true"
-										className="pointer-events-none absolute left-[18px] top-0 h-[16px] w-[22px] rounded-bl-[12px] border-b border-l border-light-outline dark:border-dark-outline"
+										className="pointer-events-none absolute left-[18px] top-0 h-[16px] w-[22px] rounded-bl-[12px] border-b border-l border-border"
 									/>
 									<span>
 										{comment.replies.length}{" "}
@@ -114,14 +114,14 @@ export function CommentThread({
 												{!isLast && (
 													<span
 														aria-hidden="true"
-														className="pointer-events-none absolute left-[18px] top-0 bottom-0 border-l border-light-outline dark:border-dark-outline"
+														className="pointer-events-none absolute left-[18px] top-0 bottom-0 border-l border-border"
 													/>
 												)}
 
 												{/* Curved branch pointing into this reply's avatar center */}
 												<span
 													aria-hidden="true"
-													className="pointer-events-none absolute left-[18px] top-0 h-[26px] w-[22px] rounded-bl-[14px] border-b border-l border-light-outline dark:border-dark-outline"
+													className="pointer-events-none absolute left-[18px] top-0 h-[26px] w-[22px] rounded-bl-[14px] border-b border-l border-border"
 												/>
 
 												<div className="relative z-10 h-7 w-7 shrink-0">
@@ -131,14 +131,14 @@ export function CommentThread({
 												<div className="min-w-0 flex-1">
 													<header className="flex items-center justify-between gap-2">
 														<div className="flex min-w-0 items-baseline gap-2">
-															<span className="truncate font-label text-label-sm font-semibold text-light-on-surface dark:text-dark-on-surface">
+															<span className="truncate text-xs font-semibold text-foreground">
 																{reply.author.name}
 															</span>
 															<time
 																dateTime={new Date(
 																	reply.createdAt,
 																).toISOString()}
-																className="shrink-0 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+																className="shrink-0 font-mono text-xs font-medium text-muted-foreground">
 																{formatRelativeTime(
 																	reply.createdAt,
 																)}
@@ -153,7 +153,7 @@ export function CommentThread({
 														)}
 													</header>
 
-													<p className="mt-0.5 whitespace-pre-wrap break-words font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+													<p className="mt-0.5 whitespace-pre-wrap break-words text-sm text-foreground">
 														{reply.body}
 													</p>
 												</div>

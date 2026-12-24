@@ -30,14 +30,16 @@ export function MobileDrawer({ children }: MobileDrawerProps) {
 	return (
 		<div className="nav:hidden">
 			<Sheet open={open} onOpenChange={setOpen}>
-				<SheetTrigger>
-					<Button
-						variant="ghost"
-						size="icon"
-						aria-label="Open navigation menu"
-						className="h-11 w-11 rounded-full transition-all hover:bg-white/10 active:scale-90">
-						<Menu className="h-5 w-5" aria-hidden="true" />
-					</Button>
+				<SheetTrigger
+					render={
+						<Button
+							variant="ghost"
+							size="icon"
+							aria-label="Open navigation menu"
+							className="h-11 w-11 rounded-full transition-all hover:bg-foreground/5 active:scale-90"
+						/>
+					}>
+					<Menu className="h-5 w-5" aria-hidden="true" />
 				</SheetTrigger>
 				<SheetContent
 					showCloseButton={false}
@@ -48,23 +50,23 @@ export function MobileDrawer({ children }: MobileDrawerProps) {
 						<SheetTitle className="sr-only">Site Navigation</SheetTitle>
 						<Link
 							href="/"
-							aria-label="Unseen Nepal — Home"
+							aria-label="Town Spark — Home"
 							className="group flex select-none items-center">
 							<span className="font-display text-2xl font-black tracking-tight">
-								<span className="text-foreground">Unseen</span>{" "}
-								<span className="font-black text-emerald-500 dark:text-emerald-400">
-									Nepal
-								</span>
+								<span className="text-foreground">Town</span>{" "}
+								<span className="font-black text-primary">Spark</span>
 							</span>
 						</Link>
-						<SheetClose>
-							<Button
-								variant="ghost"
-								size="icon"
-								aria-label="Close navigation menu"
-								className="h-10 w-10 rounded-full hover:bg-muted">
-								<X className="h-5 w-5" aria-hidden="true" />
-							</Button>
+						<SheetClose
+							render={
+								<Button
+									variant="ghost"
+									size="icon"
+									aria-label="Close navigation menu"
+									className="h-10 w-10 rounded-full hover:bg-muted"
+								/>
+							}>
+							<X className="h-5 w-5" aria-hidden="true" />
 						</SheetClose>
 					</SheetHeader>
 

@@ -177,10 +177,10 @@ export function UrlDateRangePicker({
 				<PopoverTrigger
 					type="button"
 					className={cn(
-						"inline-flex h-10 items-center gap-2 rounded-lg border px-3 font-label text-label-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary cursor-pointer",
+						"inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
 						hasActiveRange
-							? "border-light-primary bg-light-secondary-container text-light-primary dark:border-dark-primary dark:bg-dark-secondary-container dark:text-dark-primary"
-							: "border-light-outline bg-light-surface-container text-light-on-surface hover:bg-light-secondary-container dark:border-dark-outline dark:bg-dark-surface-container dark:text-dark-on-surface dark:hover:bg-dark-surface-container-high",
+							? "border-primary bg-secondary text-primary"
+							: "border-border bg-card text-foreground hover:bg-secondary",
 					)}>
 					<Calendar className="size-4 shrink-0" aria-hidden="true" />
 					<span className="whitespace-nowrap">
@@ -190,7 +190,7 @@ export function UrlDateRangePicker({
 
 				<PopoverContent
 					align="end"
-					className="w-80 rounded-xl border border-light-outline bg-light-surface-container p-4 text-light-on-surface shadow-lg dark:border-dark-outline dark:bg-dark-surface-container dark:text-dark-on-surface">
+					className="w-80 rounded-xl border border-border bg-card p-4 text-card-foreground shadow-lg">
 					{/* Quick presets */}
 					<div className="flex flex-wrap gap-1.5">
 						{[
@@ -202,7 +202,7 @@ export function UrlDateRangePicker({
 								key={preset.label}
 								type="button"
 								onClick={() => applyPreset(preset.days)}
-								className="rounded-full border border-light-outline bg-light-surface px-2.5 py-1 font-label text-xs text-light-on-surface transition-colors hover:border-light-primary hover:bg-light-secondary-container hover:text-light-primary dark:border-dark-outline dark:bg-dark-surface dark:text-dark-on-surface dark:hover:border-dark-primary dark:hover:bg-dark-secondary-container dark:hover:text-dark-primary cursor-pointer">
+								className="cursor-pointer rounded-full border border-border bg-background px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-primary hover:bg-secondary hover:text-primary">
 								{preset.label}
 							</button>
 						))}
@@ -214,17 +214,17 @@ export function UrlDateRangePicker({
 							type="button"
 							onClick={goPrevMonth}
 							aria-label="Previous month"
-							className="inline-flex size-8 items-center justify-center rounded-md hover:bg-light-secondary-container dark:hover:bg-dark-surface-container-high cursor-pointer">
+							className="inline-flex size-8 cursor-pointer items-center justify-center rounded-md hover:bg-secondary">
 							<ChevronLeft className="size-4" aria-hidden="true" />
 						</button>
-						<span className="font-title text-sm font-semibold">
+						<span className="text-sm font-semibold">
 							{MONTH_FORMATTER.format(new Date(viewYear, viewMonth, 1))}
 						</span>
 						<button
 							type="button"
 							onClick={goNextMonth}
 							aria-label="Next month"
-							className="inline-flex size-8 items-center justify-center rounded-md hover:bg-light-secondary-container dark:hover:bg-dark-surface-container-high cursor-pointer">
+							className="inline-flex size-8 cursor-pointer items-center justify-center rounded-md hover:bg-secondary">
 							<ChevronRight className="size-4" aria-hidden="true" />
 						</button>
 					</div>
@@ -234,7 +234,7 @@ export function UrlDateRangePicker({
 						{WEEKDAYS.map((day) => (
 							<span
 								key={day}
-								className="py-1 font-label text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+								className="py-1 text-[11px] font-medium text-muted-foreground">
 								{day}
 							</span>
 						))}
@@ -261,16 +261,13 @@ export function UrlDateRangePicker({
 									onMouseEnter={() => setHoverDay(cell.ymd)}
 									onMouseLeave={() => setHoverDay(null)}
 									className={cn(
-										"inline-flex size-8 items-center justify-center rounded-md font-mono text-xs tabular-nums transition-colors cursor-pointer",
+										"inline-flex size-8 cursor-pointer items-center justify-center rounded-md font-mono text-xs tabular-nums transition-colors",
 										isStart || isEnd
-											? "bg-light-primary font-semibold text-light-on-primary dark:bg-dark-primary dark:text-dark-on-primary"
+											? "bg-primary font-semibold text-primary-foreground"
 											: isInRange
-												? "bg-light-secondary-container text-light-primary dark:bg-dark-secondary-container dark:text-dark-primary"
-												: "hover:bg-light-secondary-container dark:hover:bg-dark-surface-container-high",
-										isToday &&
-											!isStart &&
-											!isEnd &&
-											"ring-1 ring-light-primary dark:ring-dark-primary",
+												? "bg-secondary text-primary"
+												: "hover:bg-secondary",
+										isToday && !isStart && !isEnd && "ring-1 ring-primary",
 									)}>
 									{cell.day}
 								</button>
@@ -279,18 +276,18 @@ export function UrlDateRangePicker({
 					</div>
 
 					{/* Footer actions */}
-					<div className="flex items-center justify-between gap-2 border-t border-light-outline pt-3 dark:border-dark-outline">
+					<div className="flex items-center justify-between gap-2 border-t border-border pt-3">
 						<button
 							type="button"
 							onClick={handleClear}
-							className="rounded-md px-2.5 py-1.5 font-label text-xs text-light-on-surface-variant hover:text-light-on-surface dark:text-dark-on-surface-variant dark:hover:text-dark-on-surface cursor-pointer">
+							className="cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground">
 							Clear
 						</button>
 						<button
 							type="button"
 							onClick={handleApply}
 							disabled={!draftStart}
-							className="rounded-md bg-light-primary px-3 py-1.5 font-label text-xs font-semibold text-light-on-primary transition-opacity hover:opacity-90 disabled:opacity-50 dark:bg-dark-primary dark:text-dark-on-primary cursor-pointer disabled:cursor-not-allowed">
+							className="cursor-pointer rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
 							Apply
 						</button>
 					</div>
@@ -302,7 +299,7 @@ export function UrlDateRangePicker({
 					type="button"
 					onClick={handleClear}
 					aria-label="Clear date range"
-					className="inline-flex size-8 items-center justify-center rounded-lg border border-light-outline bg-light-surface-container text-light-on-surface-variant hover:text-light-on-surface dark:border-dark-outline dark:bg-dark-surface-container dark:text-dark-on-surface-variant dark:hover:text-dark-on-surface cursor-pointer">
+					className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground">
 					<X className="size-3.5" aria-hidden="true" />
 				</button>
 			)}

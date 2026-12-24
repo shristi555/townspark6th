@@ -31,7 +31,7 @@ export function ClearFiltersButton({
 			type="button"
 			onClick={() => clearParams(filterKeys)}
 			className={cn(
-				"inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-light-outline bg-light-surface-container px-3 font-label text-label-sm text-light-on-surface-variant transition-colors hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive dark:border-dark-outline dark:bg-dark-surface-container dark:text-dark-on-surface-variant cursor-pointer",
+				"inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-muted-foreground transition-colors hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive",
 				className,
 			)}>
 			<RotateCcw className="size-3.5" aria-hidden="true" />

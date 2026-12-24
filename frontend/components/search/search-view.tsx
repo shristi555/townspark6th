@@ -44,15 +44,15 @@ export default function SearchView({
 	);
 
 	return (
-		<main className="relative z-10 mx-auto min-h-screen max-w-7xl rounded-t-[3rem] border-t border-border/40 bg-background/98 px-4 py-12 shadow-[0_-20px_40px_rgba(0,0,0,0.05)] sm:px-6 lg:px-8">
+		<section className="relative z-10 rounded-t-[3rem] border-t border-border/40 bg-background/98 pt-6 pb-4 shadow-[0_-20px_40px_rgba(0,0,0,0.05)] sm:pt-8">
 			<div className="flex w-full flex-col gap-8">
 				<SearchBar {...searchBarProps} />
 
-				<section aria-label="Search results" className="min-h-[240px]">
+				<div aria-label="Search results" className="min-h-[240px]">
 					<Suspense key={suspenseKey} fallback={fallback ?? <DefaultFallback />}>
 						{children}
 					</Suspense>
-				</section>
+				</div>
 
 				{pagination && (
 					<SearchPagination
@@ -64,6 +64,6 @@ export default function SearchView({
 					/>
 				)}
 			</div>
-		</main>
+		</section>
 	);
 }
