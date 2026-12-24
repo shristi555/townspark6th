@@ -1,5 +1,5 @@
 import { AppImage } from "../image/app-image";
-import { IssueGalleryInteractive } from "./issue-gallery-interactive";
+import { InlineGallery } from "./issue-gallery-interactive";
 
 interface IssueGalleryProps {
 	images: string[]; // the storage keys of images since they will definately come from backend
@@ -28,5 +28,5 @@ export function IssueGallery({ images, priority = false, className = "" }: Issue
 		);
 	}
 
-	return <IssueGalleryInteractive images={images} className={className} />;
+	return <InlineGallery images={images} className={className} />;
 }
