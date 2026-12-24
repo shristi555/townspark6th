@@ -1,5 +1,5 @@
+import { zIssueCommentSearchField, zIssueCommentSortField } from "@/lib/generated/zod.gen";
 import { getEden } from "@api/client";
-import { zIssueCommentSearchField, zIssueCommentSortField } from "@api/generated/zod.gen";
 import { emptySearchData } from "@consts";
 import { notFound } from "next/navigation";
 import { cache } from "react";

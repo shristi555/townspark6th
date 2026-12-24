@@ -1,8 +1,8 @@
 "use client";
 
-import { zIssueInsertBody } from "@api/generated/zod.gen";
 import { useEdenForm } from "@api/hooks/use-eden-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { zIssueInsertBody } from "@models";
 import { AlertCircle, Loader2, Send } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
