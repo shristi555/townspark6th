@@ -39,7 +39,7 @@ export function IssueResultTab({ issues }: IssueCategoryTabsProps) {
 	// Skip the tab bar if there's only 0 or 1 category in the current result set
 	if (categories.length <= 1) {
 		return (
-			<ResponsiveGrid minItemWidth="19rem">
+			<ResponsiveGrid minItemWidth="24rem">
 				{issues.map((issue) => (
 					<IssueCard key={issue.id} issue={issue} />
 				))}
@@ -105,7 +105,7 @@ export function IssueResultTab({ issues }: IssueCategoryTabsProps) {
 		<div id={scopeId} className="w-full">
 			<style>{filterRules}</style>
 
-			<ResponsiveGrid minItemWidth="19rem" toolbar={categoryTabs}>
+			<ResponsiveGrid minItemWidth="24rem" toolbar={categoryTabs}>
 				{issues.map((issue) => {
 					const token = categoryMap.get(issue.category.id)?.token;
 					return (

@@ -21,7 +21,7 @@ const TOGGLE_LABEL_CLASS =
 
 export default function ResponsiveGrid({
 	children,
-	minItemWidth = "19rem",
+	minItemWidth = "24rem",
 	defaultLayout = "grid",
 	toolbar,
 	showLayoutToggle = true,
@@ -81,7 +81,7 @@ export default function ResponsiveGrid({
 					} as CSSProperties
 				}
 				className={cn(
-					"grid w-full grid-cols-[repeat(auto-fill,minmax(min(100%,var(--min-item-w)),1fr))] gap-4 sm:gap-5 layout-list:grid-cols-1 layout-list:gap-3",
+					"grid w-full grid-cols-[repeat(auto-fill,minmax(min(100%,var(--min-item-w)),1fr))] gap-5 sm:gap-6 layout-list:grid-cols-1 layout-list:gap-4",
 					className,
 				)}>
 				{children}

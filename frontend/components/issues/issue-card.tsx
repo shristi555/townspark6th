@@ -2,7 +2,7 @@ import { ImageOff, MessageSquare } from "lucide-react";
 import Link from "next/link";
 
 import LikeButton from "@/components/action-buttons/issue-like-button";
-import { AppImage } from "@/components/image/app-image";
+import { SsrCarousel } from "@/components/carousel/carousel";
 import UserAvatar from "@/components/image/avatar";
 
 const STATUS_STYLES: Record<IssueStatus, { label: string; className: string }> = {
@@ -21,66 +21,71 @@ const STATUS_STYLES: Record<IssueStatus, { label: string; className: string }> =
 };
 
 export function IssueCard({ issue }: { issue: Issue }) {
-	const coverImage = issue.images[0]?.trim();
+	const validImages = issue.images.map((img) => img.trim()).filter(Boolean);
 	const statusStyle = STATUS_STYLES[issue.status] ?? STATUS_STYLES.pending;
 	const createdLabel = new Date(issue.createdAt).toLocaleDateString();
 
 	return (
-		<article className="flex h-full min-h-125 flex-col gap-4 rounded-xl border border-border bg-card p-4 shadow-(--shadow-card) transition-all duration-200 hover:scale-[1.015] layout-list:hover:scale-100 layout-list:hover:border-primary/40 layout-list:sm:grid layout-list:sm:grid-cols-[14rem_minmax(0,1fr)] layout-list:md:grid-cols-[16rem_minmax(0,1fr)] layout-list:sm:grid-rows-[auto_1fr_auto] layout-list:sm:items-start layout-list:sm:gap-x-5 layout-list:sm:gap-y-2.5">
-			{/* Evidence Image Frame */}
-			<Link
-				href={`/issues/${issue.id}`}
-				className="group relative block aspect-[16/11] overflow-hidden rounded-lg border border-border bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring layout-list:sm:col-start-1 layout-list:sm:row-start-1 layout-list:sm:row-span-3 layout-list:sm:aspect-auto layout-list:sm:h-full layout-list:sm:min-h-[10rem]">
-				{coverImage ? (
-					<AppImage
-						src={coverImage}
+		<article className="flex h-full flex-col gap-3.5 rounded-xl border border-border bg-card p-4 shadow-(--shadow-card) transition-all duration-200 hover:scale-[1.01] sm:p-5 layout-list:hover:scale-100 layout-list:hover:border-primary/40 layout-list:sm:grid layout-list:sm:grid-cols-[18rem_minmax(0,1fr)] layout-list:md:grid-cols-[20rem_minmax(0,1fr)] layout-list:sm:grid-rows-[auto_1fr] layout-list:sm:gap-x-6 layout-list:sm:gap-y-3">
+			{/* Zone 1 (~50%): Evidence Image Carousel */}
+			<div className="w-full layout-list:sm:col-start-1 layout-list:sm:row-start-1 layout-list:sm:row-span-2">
+				{validImages.length > 0 ? (
+					<SsrCarousel
+						images={validImages}
 						alt={issue.name}
+						href={`/issues/${issue.id}`}
 						sizePreset="card"
-						className="h-full w-full object-cover transition-transform duration-200 ease-out group-hover:scale-[1.03]"
+						autoPlay={false}
+						aspectClassName="h-60 sm:h-64 layout-list:sm:h-full layout-list:sm:min-h-[15rem]"
 					/>
 				) : (
-					<div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-metadata">
-						<ImageOff className="size-6" aria-hidden="true" />
+					<Link
+						href={`/issues/${issue.id}`}
+						className="flex h-60 w-full flex-col items-center justify-center gap-2 rounded-xl border border-border bg-background text-metadata focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-64 layout-list:sm:h-full layout-list:sm:min-h-[15rem]">
+						<ImageOff className="size-7" aria-hidden="true" />
 						<span className="text-xs font-medium">No photo attached</span>
-					</div>
+					</Link>
 				)}
-			</Link>
-
-			{/* Content Zone */}
-			<div className="flex flex-1 flex-col gap-1.5 layout-list:sm:col-start-2 layout-list:sm:row-start-2">
-				<Link
-					href={`/issues/${issue.id}`}
-					className="focus-visible:outline-none focus-visible:underline">
-					<h3 className="line-clamp-2 text-base font-semibold text-foreground transition-colors hover:text-primary">
-						{issue.name}
-					</h3>
-				</Link>
-				<p className="line-clamp-2 text-sm text-muted-foreground">{issue.description}</p>
 			</div>
 
-			<header className="flex flex-wrap items-center justify-between gap-2 layout-list:sm:col-start-2 layout-list:sm:row-start-1">
-				<span className="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">
-					{issue.category.name}
-				</span>
-
-				<span
-					className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusStyle.className}`}>
-					{statusStyle.label}
-				</span>
-			</header>
-
-			{/* Footer */}
-			<footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 layout-list:sm:col-start-2 layout-list:sm:row-start-3 layout-list:sm:pt-2.5">
+			{/* Zone 2 (~10%): Reporter Profile Bar */}
+			<div className="flex items-center justify-between gap-2 border-b border-border/70 pb-2.5 layout-list:sm:col-start-2 layout-list:sm:row-start-1">
 				<div className="flex min-w-0 items-center gap-2.5">
 					<UserAvatar user={issue.reporter} />
-					<div className="flex min-w-0 flex-col">
-						<span className="truncate text-xs font-semibold text-foreground">
-							{issue.reporter.name} · {createdLabel}
-						</span>
-					</div>
+					<span className="truncate text-sm font-semibold text-foreground">
+						{issue.reporter.name}
+					</span>
+				</div>
+				<span className="shrink-0 text-xs text-muted-foreground">{createdLabel}</span>
+			</div>
+
+			{/* Zone 3 (~40%): Bottom Header, Title, Description & Actions */}
+			<div className="flex flex-1 flex-col gap-2.5 layout-list:sm:col-start-2 layout-list:sm:row-start-2">
+				<header className="flex flex-wrap items-center justify-between gap-2">
+					<span className="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">
+						{issue.category.name}
+					</span>
+
+					<span
+						className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusStyle.className}`}>
+						{statusStyle.label}
+					</span>
+				</header>
+
+				<div className="flex flex-1 flex-col gap-1.5">
+					<Link
+						href={`/issues/${issue.id}`}
+						className="focus-visible:outline-none focus-visible:underline">
+						<h3 className="line-clamp-2 text-lg font-semibold leading-snug text-foreground transition-colors hover:text-primary">
+							{issue.name}
+						</h3>
+					</Link>
+					<p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+						{issue.description}
+					</p>
 				</div>
 
-				<div className="flex shrink-0 items-center gap-2">
+				<footer className="mt-auto flex items-center justify-end gap-2 pt-2">
 					<div className="inline-flex min-h-[36px] items-center rounded-full border border-border px-3">
 						<LikeButton
 							id={issue.id}
@@ -95,8 +100,8 @@ export function IssueCard({ issue }: { issue: Issue }) {
 						<MessageSquare className="size-3.5" aria-hidden="true" />
 						<span>{issue.commentsCount}</span>
 					</Link>
-				</div>
-			</footer>
+				</footer>
+			</div>
 		</article>
 	);
 }

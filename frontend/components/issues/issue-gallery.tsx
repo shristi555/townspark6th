@@ -1,13 +1,6 @@
 import { AppImage } from "../image/app-image";
 import { IssueGalleryInteractive } from "./issue-gallery-interactive";
 
-// export interface GalleryImage {
-// 	id: string;
-// 	src: string;
-// 	alt: string;
-// 	isAsset?: boolean;
-// }
-
 interface IssueGalleryProps {
 	images: string[]; // the storage keys of images since they will definately come from backend
 	className?: string;
