@@ -1,6 +1,6 @@
 import { getServerUser } from "@auth/server_side_service";
 import { DefaultRedirects } from "@consts";
-import Link from "next/link";
+import AppLogo from "@icons/app-logo";
 import { redirect } from "next/navigation";
 
 export default async function GuestLayout({
@@ -19,14 +19,7 @@ export default async function GuestLayout({
 		<>
 			<div className="grid min-h-svh lg:grid-cols-1">
 				<div className="flex flex-col gap-4  md:p-10">
-					<div className="flex justify-center gap-2 md:justify-start">
-						<Link
-							href="/"
-							className="flex items-center group font-display font-black tracking-tight text-xl sm:text-2xl">
-							<span className="text-foreground">Town</span>{" "}
-							<span className="text-primary font-black ml-1.5">Spark</span>
-						</Link>
-					</div>
+					<AppLogo />
 					<div className="flex flex-1 items-center justify-center py-8">
 						<div className="w-full max-w-2xl">{children}</div>
 					</div>

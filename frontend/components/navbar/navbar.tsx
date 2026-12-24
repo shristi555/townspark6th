@@ -1,5 +1,5 @@
 import { getServerUser } from "@auth/server_side_service";
-import Link from "next/link";
+import AppLogo from "@icons/app-logo";
 
 import { AuthNavbarEntry } from "@/components/auth/navbar-entry";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -52,15 +52,7 @@ export async function Navbar({ hideLinks = false }: NavbarProps) {
 							/>
 						)}
 
-						<Link
-							href="/"
-							aria-label="Town Spark — Home"
-							className="group flex shrink-0 select-none items-center py-1">
-							<span className="font-display text-xl font-black tracking-tight transition-transform duration-200 group-hover:scale-[1.02] sm:text-2xl">
-								<span className="text-foreground">Town</span>{" "}
-								<span className="font-black text-primary">Spark</span>
-							</span>
-						</Link>
+						<AppLogo />
 					</div>
 
 					{!hideLinks && (
