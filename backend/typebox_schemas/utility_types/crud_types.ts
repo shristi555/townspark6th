@@ -5,9 +5,9 @@ import { booleanIndicator } from "./boolean_model_utils";
 import { uuid } from "./utility_models";
 
 export const baseInsertSchemaProperties = {
-	id: t.Never(),
-	createdAt: t.Never(),
-	updatedAt: t.Never(),
+	// id: t.Null(),
+	// createdAt: t.Null(),
+	// updatedAt: t.Null(),
 };
 export type BaseInsertFields = Infer<
 	ReturnType<typeof t.Object<typeof baseInsertSchemaProperties>>

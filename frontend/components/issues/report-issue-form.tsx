@@ -30,7 +30,7 @@ export interface ReportIssueFormProps {
 export function ReportIssueForm({ categories, className }: ReportIssueFormProps) {
 	const router = useRouter();
 
-	const form = useForm<ReportIssueFormValues>({
+	const form = useForm<IssueInsertBody>({
 		resolver: zodResolver(zIssueInsertBody),
 		defaultValues: {
 			name: "",
@@ -52,14 +52,6 @@ export function ReportIssueForm({ categories, className }: ReportIssueFormProps)
 	const { execute, isPending, serverError } = useEdenForm({
 		form,
 		onSubmit: async (data) => {
-			const payload = {
-				name: data.name,
-				description: data.description,
-				categoryId: data.categoryId,
-				location: data.location as LatLong,
-				images: data.images,
-			} as IssueInsertBody;
-
 			return await IssuesService.create(payload);
 		},
 		onSuccess: (created) => {

@@ -10,9 +10,8 @@ import { NavbarMobile } from "./navbar-mobile";
 
 interface NavbarProps {
 	hideLinks?: boolean;
-	aa:Issue
+	aa: Issue;
 }
-
 
 function filterMenusForAuth(menus: NavItem[], isLoggedIn: boolean): NavItem[] {
 	return menus

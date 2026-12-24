@@ -384,6 +384,42 @@ function findUnresolvedRefs(spec: unknown): string[] {
 	return [...missing];
 }
 
+/**
+ * TypeBox's `t.Tuple([...])` emits JSON Schema Draft-07 array-form `items: [...]`
+ * with `additionalItems: false`, which is invalid in OpenAPI 3.0.3 (where `items`
+ * must be a single Schema Object). Convert it to valid OpenAPI 3.0.3:
+ * - Homogeneous tuples (`unique.length === 1`): `items: unique[0]` with `minItems`/`maxItems`
+ * - Heterogeneous tuples (`unique.length > 1`): `items: { oneOf: unique }` plus
+ *   `x-tuple-items` vendor extension so `@hey-api/openapi-ts` preserves exact positional types.
+ */
+function normalizeTuples(node: SchemaObject): void {
+	if (node.type !== "array" || !Array.isArray(node.items)) return;
+
+	const tupleItems = node.items.filter(isRecord);
+	if (tupleItems.length === 0 || tupleItems.length !== node.items.length) return;
+
+	delete node.additionalItems;
+	if (node.minItems === undefined) node.minItems = tupleItems.length;
+	if (node.maxItems === undefined) node.maxItems = tupleItems.length;
+
+	const seen = new Set<string>();
+	const uniqueItems: SchemaObject[] = [];
+	for (const item of tupleItems) {
+		const key = JSON.stringify(item);
+		if (!seen.has(key)) {
+			seen.add(key);
+			uniqueItems.push({ ...item });
+		}
+	}
+
+	if (uniqueItems.length === 1) {
+		node.items = uniqueItems[0];
+	} else {
+		node.items = { oneOf: uniqueItems };
+		node["x-tuple-items"] = tupleItems.map((item) => ({ ...item }));
+	}
+}
+
 function stripNonStandardProps(node: SchemaObject): void {
 	// delete node.$id;
 	// delete node.error;
@@ -395,6 +431,7 @@ export function normalizeOpenApiSpec(spec: unknown, config: NormalizationConfig 
 		normalizeFiles(node);
 		normalizeRefs(node);
 		normalizeAnyOf(node);
+		normalizeTuples(node);
 		normalizeEnumDefaults(node, key, config.enumDefaults);
 		normalizeEmptyObjects(node);
 		stripNonStandardProps(node);

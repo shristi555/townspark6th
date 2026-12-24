@@ -255,7 +255,7 @@ export const zLongitude = z.coerce.number().gte(-180).lte(180);
 
 export const zEarthRadius = z.coerce.number().gte(0).lte(6371008.8);
 
-export const zLatLong = z.tuple([z.unknown(), z.unknown()]);
+export const zLatLong = z.tuple([zLatitude, zLongitude]);
 
 export const zMultiPointGis = z.array(zLatLong);
 
@@ -302,9 +302,6 @@ export const zSortDirection = z.enum(["ascending", "descending"]).default("desce
  * The payload to give when creating a new issue category
  */
 export const zIssueCategoryInsertBody = z.object({
-	id: z.unknown(),
-	createdAt: z.unknown(),
-	updatedAt: z.unknown(),
 	name: z.string().max(100),
 });
 
@@ -315,9 +312,6 @@ export const zIssueCategoryInsertBody = z.object({
  */
 export const zIssueCategoryUpdateBody = z.object({
 	name: z.string().max(100).optional(),
-	id: z.unknown().optional(),
-	createdAt: z.unknown().optional(),
-	updatedAt: z.unknown().optional(),
 });
 
 /**
@@ -412,9 +406,6 @@ export const zWardSearchResult = z.object({
  * The payload to give when creating a new ward
  */
 export const zWardInsertBody = z.object({
-	id: z.unknown(),
-	createdAt: z.unknown(),
-	updatedAt: z.unknown(),
 	municipalityId: z.uuid(),
 	name: z.string(),
 	location: zLatLong,
@@ -429,18 +420,12 @@ export const zWardUpdateBody = z.object({
 	municipalityId: z.uuid().optional(),
 	name: z.string().optional(),
 	location: zLatLong.optional(),
-	id: z.unknown().optional(),
-	createdAt: z.unknown().optional(),
-	updatedAt: z.unknown().optional(),
 });
 
 /**
  * A ward to be created together with its municipality
  */
 export const zMunicipalityWardInsertBody = z.object({
-	id: z.unknown(),
-	createdAt: z.unknown(),
-	updatedAt: z.unknown(),
 	name: z.string(),
 	location: zLatLong,
 });
@@ -456,9 +441,6 @@ export const zMunicipalityWardInsertBodyList = z.array(zMunicipalityWardInsertBo
  * The payload to give when creating a new municipality
  */
 export const zMunicipalityInsertBody = z.object({
-	id: z.unknown(),
-	createdAt: z.unknown(),
-	updatedAt: z.unknown(),
 	name: z.string().max(150),
 	location: zLatLong,
 	wards: zMunicipalityWardInsertBodyList,
@@ -473,9 +455,6 @@ export const zMunicipalityUpdateBody = z.object({
 	name: z.string().max(150).optional(),
 	location: zLatLong.optional(),
 	wards: zMunicipalityWardInsertBodyList.optional(),
-	id: z.unknown().optional(),
-	createdAt: z.unknown().optional(),
-	updatedAt: z.unknown().optional(),
 });
 
 /**
@@ -578,9 +557,6 @@ export const zWardSearchFilter = z.object({
  * The payload to give when submitting a progress update on an issue
  */
 export const zIssueProgressInsertBody = z.object({
-	id: z.unknown(),
-	createdAt: z.unknown(),
-	updatedAt: z.unknown(),
 	issueId: z.uuid(),
 	title: z.string().max(200),
 	description: z.string(),
@@ -640,9 +616,6 @@ export const zIssueProgressSearchFilter = z.object({
  * The payload to give when commenting on an issue, give parentId for replies
  */
 export const zIssueCommentInsertBody = z.object({
-	id: z.unknown(),
-	createdAt: z.unknown(),
-	updatedAt: z.unknown(),
 	issueId: z.uuid(),
 	parentId: z.uuid().nullish().default(null),
 	body: z.string().min(1),
@@ -655,9 +628,6 @@ export const zIssueCommentInsertBody = z.object({
  */
 export const zIssueCommentUpdateBody = z.object({
 	body: z.string().min(1).optional(),
-	id: z.unknown().optional(),
-	createdAt: z.unknown().optional(),
-	updatedAt: z.unknown().optional(),
 });
 
 /**
@@ -765,9 +735,6 @@ export const zIssueLikeResponse = z.object({
  * The payload to give when creating a new issue
  */
 export const zIssueInsertBody = z.object({
-	id: z.unknown(),
-	createdAt: z.unknown(),
-	updatedAt: z.unknown(),
 	categoryId: z.uuid(),
 	location: zLatLong,
 	name: z.string().max(200),
@@ -786,9 +753,6 @@ export const zIssueUpdateBody = z.object({
 	name: z.string().max(200).optional(),
 	description: z.string().min(100).optional(),
 	images: z.array(z.file()).optional(),
-	id: z.unknown().optional(),
-	createdAt: z.unknown().optional(),
-	updatedAt: z.unknown().optional(),
 });
 
 /**
@@ -877,6 +841,7 @@ export const zIssueSearchFilter = z.object({
 	limit: z.coerce.number().gte(0).default(20),
 	category: z.string().nullish().default(null),
 	location: zMultiPointGis.nullish(),
+	status: zIssueStatus.nullish(),
 });
 
 export const zUserProfileDetails = z.object({
@@ -1186,6 +1151,7 @@ export const zSearchIssuesQuery = z.object({
 	limit: z.coerce.number().gte(0).default(20),
 	category: z.string().nullish().default(null),
 	location: zMultiPointGis.nullish(),
+	status: zIssueStatus.nullish(),
 });
 
 /**

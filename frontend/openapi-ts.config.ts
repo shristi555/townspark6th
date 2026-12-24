@@ -35,6 +35,33 @@ export default defineConfig({
 						return schema.type === "integer" ? coerced.attr("int").call() : coerced;
 					};
 				},
+				tuple(ctx) {
+					const { $, applyModifiers, path, plugin, schema, symbols, walk } = ctx;
+					const rawTupleItems = (schema as Record<string, unknown>)["x-tuple-items"];
+					if (!Array.isArray(rawTupleItems) || rawTupleItems.length === 0) {
+						return;
+					}
+
+					const validItems = rawTupleItems.filter(
+						(item): item is Record<string, unknown> =>
+							typeof item === "object" && item !== null,
+					);
+					if (validItems.length !== rawTupleItems.length) {
+						return;
+					}
+
+					const tupleElements = validItems.map((item) => {
+						const itemResult = walk(item as Parameters<typeof walk>[0], {
+							path,
+							plugin,
+						});
+						return applyModifiers(itemResult, { optional: false }).chain;
+					});
+
+					return $(symbols.z)
+						.attr("tuple")
+						.call($.array(...tupleElements));
+				},
 			},
 		},
 	],
