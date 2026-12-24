@@ -1,16 +1,16 @@
 import type { SearchFilterProps } from "@utils/url-helper";
 import { Plus } from "lucide-react";
 import Link from "next/link";
-import { Suspense } from "react";
 
-import { IssueCategoryBar, IssueCategoryBarSkeleton } from "@/components/issues/issue-category-bar";
-import { IssueFeedSection, IssueFeedSkeleton } from "@/components/issues/issue-feed-section";
+import { IssueResultTab } from "@/components/issues/issue-feed-section";
+import { SearchNotFound } from "@/components/search/search-not-found";
 import type { FilterDefaults } from "@/components/search/search-url";
 import SearchView from "@/components/search/search-view";
 import {
 	issueOrderByOptions,
 	issuesSearchFieldOptions,
 	normalizeIssueSearchFilters,
+	searchIssues,
 } from "@/lib/services/issue-service";
 
 const ISSUE_SEARCH_DEFAULTS: FilterDefaults = {
@@ -22,6 +22,7 @@ const ISSUE_SEARCH_DEFAULTS: FilterDefaults = {
 
 export default async function Home({ searchParams }: SearchFilterProps) {
 	const filters = await normalizeIssueSearchFilters(searchParams);
+	const data = await searchIssues(filters);
 
 	return (
 		<div className="flex flex-col gap-6">
@@ -44,21 +45,34 @@ export default async function Home({ searchParams }: SearchFilterProps) {
 				</Link>
 			</header>
 
-			{/* Category Filter Strip */}
-			<Suspense fallback={<IssueCategoryBarSkeleton />}>
-				<IssueCategoryBar />
-			</Suspense>
-
 			<SearchView
 				basePath="/"
 				currentFilters={filters}
 				searchFieldOptions={issuesSearchFieldOptions}
 				orderByOptions={issueOrderByOptions}
 				defaults={ISSUE_SEARCH_DEFAULTS}
-				searchPlaceholder="Search issues..."
-				fallback={<IssueFeedSkeleton />}>
-				<IssueFeedSection filters={filters} defaults={ISSUE_SEARCH_DEFAULTS} />
+				pagination={data.meta}
+				title="Explore Issues"
+				subtitle="Browse and see available issues"
+				searchPlaceholder="Search issues...">
+				<IssueResult filters={filters}></IssueResult>
 			</SearchView>
 		</div>
 	);
+}
+
+async function IssueResult({ filters }: { filters: IssueSearchFilter }) {
+	const data = await searchIssues(filters);
+
+	if (data.data.length < 1) {
+		return (
+			<SearchNotFound
+				isError={false}
+				message={"No Issues found"}
+				description={"No Issues found with the given search. Try exploring other Issues."}
+			/>
+		);
+	}
+
+	return <IssueResultTab issues={data.data}></IssueResultTab>;
 }
