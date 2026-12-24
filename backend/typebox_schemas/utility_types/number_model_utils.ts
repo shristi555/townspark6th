@@ -11,12 +11,18 @@ import { t } from "elysia";
  * @returns
  */
 export function numericValue(options?: NumberOptions) {
-	return t.Numeric(options);
+	if (!options?.$id) {
+		return t.Numeric(options);
+	}
+	const { $id, ...innerOptions } = options;
+	const schema = t.Numeric(innerOptions);
+	schema.$id = $id;
+	return schema;
 }
 
 type MinlessNumberOptions = Omit<NumberOptions, "minimum" | "error">;
 export function positiveNumericValue(options?: MinlessNumberOptions) {
-	return t.Numeric({
+	return numericValue({
 		...options,
 		minimum: 0,
 		error: "This value must be a positive number",

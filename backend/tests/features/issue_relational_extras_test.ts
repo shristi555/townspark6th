@@ -1,13 +1,22 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 
 import { db } from "@orm/client";
+import type { IssueSearchResult } from "@schemas/issue_models";
+import {
+	earthRadiusSchema,
+	latitudeSchema,
+	longitudeSchema,
+} from "@schemas/utility_types/geometry_model";
+import { TypeCompiler } from "@sinclair/typebox/compiler";
 import { user } from "@tables/auth";
 import { issueCategories } from "@tables/categories";
 import { issueCommentLikes, issueComments, issueLikes, issues } from "@tables/issues";
 import { eq } from "drizzle-orm";
+import { t } from "elysia";
 
 import { AuthUser, OptionalUser } from "@/auth/user_class";
 import { IssueCommentService } from "@/features/comments/service";
+import { issueRoutes } from "@/features/issues/routes";
 import { IssueService } from "@/features/issues/service";
 import { ProfileService } from "@/features/profile/service";
 
@@ -196,5 +205,32 @@ describe("Relational query extras column qualification", () => {
 		const reported = profile.reportedIssues.find((item) => item.id === issueId);
 		expect(reported).toBeDefined();
 		expect(Boolean(reported?.isLiked)).toBe(true);
+	});
+
+	test("numericValue with $id does not duplicate $id onto inner number branch", () => {
+		expect(latitudeSchema.anyOf[1].$id).toBeUndefined();
+		expect(longitudeSchema.anyOf[1].$id).toBeUndefined();
+		expect(earthRadiusSchema.anyOf[1].$id).toBeUndefined();
+
+		const latCheck = TypeCompiler.Compile(t.Ref("Latitude"), [latitudeSchema]);
+		const lngCheck = TypeCompiler.Compile(t.Ref("Longitude"), [longitudeSchema]);
+		const radiusCheck = TypeCompiler.Compile(t.Ref("EarthRadius"), [earthRadiusSchema]);
+
+		expect(latCheck.Check(27.7172)).toBe(true);
+		expect(lngCheck.Check(85.324)).toBe(true);
+		expect(radiusCheck.Check(500)).toBe(true);
+	});
+
+	test("GET /issues/ returns 200 without stack overflow in check_Latitude", async () => {
+		const res = await issueRoutes.handle(new Request("http://localhost/issues/"));
+		expect(res.status).toBe(200);
+
+		const body = (await res.json()) as IssueSearchResult;
+		const found = body.data.find((item) => item.id === issueId);
+		expect(found).toBeDefined();
+		expect(found?.location).toEqual([27.7172, 85.324]);
+		expect(found?.likesCount).toBe(1);
+		expect(found?.commentsCount).toBe(2);
+		expect(Boolean(found?.isLiked)).toBe(false);
 	});
 });
