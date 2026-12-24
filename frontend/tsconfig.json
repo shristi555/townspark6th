@@ -56,7 +56,7 @@
 		// "incremental": true
 	},
 	"types": [],
-	"exclude": ["node_modules", ".output", "dist", "../../../backend/src/features/*"],
+	"exclude": ["node_modules", ".output", "dist", "../../../backend/src/features/*", ".next/**"],
 	"include": [
 		"next-env.d.ts",
 		"backend.global.d.mts",

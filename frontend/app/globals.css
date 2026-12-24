@@ -1,61 +1,221 @@
 @import "tailwindcss";
+
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ==========================================================================
+   1. DESIGN TOKENS (LIGHT MODE)
+   Single source of truth. Both Shadcn UI and Tailwind utilities read these.
+   ========================================================================== */
+:root {
+	color-scheme: light;
+
+	/* Core Surfaces & Text */
+	--background: #f0f8ff; /* Stitch: surface */
+	--foreground: #0f1d2e; /* Stitch: on-surface */
+
+	--card: #ffffff; /* Stitch: surface-container */
+	--card-foreground: #0f1d2e; /* Stitch: on-surface-container */
+
+	--popover: #ffffff;
+	--popover-foreground: #0f1d2e;
+
+	/* Brand & Interactive */
+	--primary: #1d63dc; /* Stitch: primary */
+	--primary-foreground: #ffffff; /* Stitch: on-primary */
+
+	--secondary: #e1effa; /* Stitch: secondary-container */
+	--secondary-foreground: #1d63dc; /* Stitch: on-secondary-container */
+
+	--muted: #e1effa; /* Stitch: surface-container-high */
+	--muted-foreground: #4a607a; /* Stitch: on-surface-variant */
+
+	--accent: #e1effa; /* Stitch: surface-container-high */
+	--accent-foreground: #0f1d2e; /* Stitch: on-surface-container-high */
+
+	/* Destructive (harmonized with Stitch palette for Shadcn alerts/errors) */
+	--destructive: #dc2626;
+	--destructive-foreground: #ffffff;
+
+	/* Borders, Inputs & Focus */
+	--border: #cfe2f3; /* Stitch: outline */
+	--input: #cfe2f3; /* Stitch: outline */
+	--ring: #1d63dc; /* Stitch: primary */
+
+	/* Stitch Extended Surfaces & Metadata */
+	--surface-high: #e1effa;
+	--metadata: #7b91a8;
+
+	/* Stitch Semantic Status Tokens */
+	--status-pending: #fef3c7;
+	--status-pending-foreground: #b45309;
+	--status-progress: #e1effa;
+	--status-progress-foreground: #1d63dc;
+	--status-verification: #cffafe;
+	--status-verification-foreground: #0e7490;
+	--status-resolved: #dcfce7;
+	--status-resolved-foreground: #15803d;
+
+	/* Shadcn Charts (mapped to Stitch palette) */
+	--chart-1: #1d63dc;
+	--chart-2: #0e7490;
+	--chart-3: #15803d;
+	--chart-4: #b45309;
+	--chart-5: #4a607a;
+
+	/* Shadcn Sidebar */
+	--sidebar: #ffffff;
+	--sidebar-foreground: #0f1d2e;
+	--sidebar-primary: #1d63dc;
+	--sidebar-primary-foreground: #ffffff;
+	--sidebar-accent: #e1effa;
+	--sidebar-accent-foreground: #1d63dc;
+	--sidebar-border: #cfe2f3;
+	--sidebar-ring: #1d63dc;
+
+	/* Radii & Shadows */
+	--radius: 0.75rem; /* 12px base (Stitch DEFAULT) */
+	--shadow-card-value: 0 4px 16px -2px rgba(15, 29, 46, 0.05);
+	--shadow-fab-value: 0 8px 24px -4px rgba(29, 99, 220, 0.28);
+}
+
+/* ==========================================================================
+   2. DESIGN TOKENS (DARK MODE)
+   Every Shadcn and Tailwind semantic utility auto-adapts when .dark is active.
+   ========================================================================== */
+.dark {
+	color-scheme: dark;
+
+	/* Core Surfaces & Text */
+	--background: #0b131e; /* Stitch: dark-surface */
+	--foreground: #f0f8ff; /* Stitch: dark-on-surface */
+
+	--card: #121f2f; /* Stitch: dark-surface-container */
+	--card-foreground: #f0f8ff; /* Stitch: dark-on-surface-container */
+
+	--popover: #121f2f;
+	--popover-foreground: #f0f8ff;
+
+	/* Brand & Interactive */
+	--primary: #4d8dff; /* Stitch: dark-primary */
+	--primary-foreground: #0b131e; /* Stitch: dark-on-primary */
+
+	--secondary: #1a2b40; /* Stitch: dark-secondary-container */
+	--secondary-foreground: #4e8eff; /* Stitch: dark-on-secondary-container */
+
+	--muted: #1a2b40; /* Stitch: dark-surface-container-high */
+	--muted-foreground: #9fb3c8; /* Stitch: dark-on-surface-variant */
+
+	--accent: #1a2b40; /* Stitch: dark-surface-container-high */
+	--accent-foreground: #f0f8ff; /* Stitch: dark-on-surface-container-high */
+
+	/* Destructive */
+	--destructive: #ef4444;
+	--destructive-foreground: #f0f8ff;
+
+	/* Borders, Inputs & Focus */
+	--border: #243852; /* Stitch: dark-outline */
+	--input: #243852; /* Stitch: dark-outline */
+	--ring: #4d8dff; /* Stitch: dark-primary */
+
+	/* Stitch Extended Surfaces & Metadata */
+	--surface-high: #1a2b40;
+	--metadata: #688099;
+
+	/* Stitch Semantic Status Tokens */
+	--status-pending: #3b280c;
+	--status-pending-foreground: #fbbf24;
+	--status-progress: #172e4d;
+	--status-progress-foreground: #60a5fa;
+	--status-verification: #11323d;
+	--status-verification-foreground: #22d3ee;
+	--status-resolved: #113020;
+	--status-resolved-foreground: #4ade80;
+
+	/* Shadcn Charts */
+	--chart-1: #4d8dff;
+	--chart-2: #22d3ee;
+	--chart-3: #4ade80;
+	--chart-4: #fbbf24;
+	--chart-5: #9fb3c8;
+
+	/* Shadcn Sidebar */
+	--sidebar: #121f2f;
+	--sidebar-foreground: #f0f8ff;
+	--sidebar-primary: #4d8dff;
+	--sidebar-primary-foreground: #0b131e;
+	--sidebar-accent: #1a2b40;
+	--sidebar-accent-foreground: #4e8eff;
+	--sidebar-border: #243852;
+	--sidebar-ring: #4d8dff;
+
+	/* Shadows */
+	--shadow-card-value: 0 4px 16px -2px rgba(0, 0, 0, 0.35);
+	--shadow-fab-value: 0 8px 24px -4px rgba(77, 141, 255, 0.3);
+}
+
+/* ==========================================================================
+   3. TAILWIND V4 THEME BRIDGE
+   Exposes all CSS variables as first-class Tailwind utilities.
+   ========================================================================== */
 @theme inline {
-	/* Light tokens from Stitch design system */
-	--color-light-surface: #f0f8ff;
-	--color-light-on-surface: #0f1d2e;
-	--color-light-on-surface-variant: #4a607a;
-	--color-light-metadata: #7b91a8;
-	--color-light-surface-container: #ffffff;
-	--color-light-on-surface-container: #0f1d2e;
-	--color-light-surface-container-high: #e1effa;
-	--color-light-on-surface-container-high: #0f1d2e;
-	--color-light-outline: #cfe2f3;
-	--color-light-primary: #1d63dc;
-	--color-light-on-primary: #ffffff;
-	--color-light-secondary-container: #e1effa;
-	--color-light-on-secondary-container: #1d63dc;
-	--color-light-status-pending-bg: #fef3c7;
-	--color-light-on-status-pending-bg: #b45309;
-	--color-light-status-progress-bg: #e1effa;
-	--color-light-on-status-progress-bg: #1d63dc;
-	--color-light-status-verification-bg: #cffafe;
-	--color-light-on-status-verification-bg: #0e7490;
-	--color-light-status-resolved-bg: #dcfce7;
-	--color-light-on-status-resolved-bg: #15803d;
+	/* Shadcn + Tailwind Core Colors */
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-destructive-foreground: var(--destructive-foreground);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
 
-	/* Dark tokens from Stitch design system */
-	--color-dark-surface: #0b131e;
-	--color-dark-on-surface: #f0f8ff;
-	--color-dark-on-surface-variant: #9fb3c8;
-	--color-dark-metadata: #688099;
-	--color-dark-surface-container: #121f2f;
-	--color-dark-on-surface-container: #f0f8ff;
-	--color-dark-surface-container-high: #1a2b40;
-	--color-dark-on-surface-container-high: #f0f8ff;
-	--color-dark-outline: #243852;
-	--color-dark-primary: #4d8dff;
-	--color-dark-on-primary: #0b131e;
-	--color-dark-secondary-container: #1a2b40;
-	--color-dark-on-secondary-container: #4e8eff;
-	--color-dark-status-pending-bg: #3b280c;
-	--color-dark-on-status-pending-bg: #fbbf24;
-	--color-dark-status-progress-bg: #172e4d;
-	--color-dark-on-status-progress-bg: #60a5fa;
-	--color-dark-status-verification-bg: #11323d;
-	--color-dark-on-status-verification-bg: #22d3ee;
-	--color-dark-status-resolved-bg: #113020;
-	--color-dark-on-status-resolved-bg: #4ade80;
+	/* Stitch Extended Colors */
+	--color-surface-high: var(--surface-high);
+	--color-metadata: var(--metadata);
+	--color-status-pending: var(--status-pending);
+	--color-status-pending-foreground: var(--status-pending-foreground);
+	--color-status-progress: var(--status-progress);
+	--color-status-progress-foreground: var(--status-progress-foreground);
+	--color-status-verification: var(--status-verification);
+	--color-status-verification-foreground: var(--status-verification-foreground);
+	--color-status-resolved: var(--status-resolved);
+	--color-status-resolved-foreground: var(--status-resolved-foreground);
 
-	/* Radii */
-	--radius-sm: 8px;
-	--radius-md: 10px;
-	--radius-DEFAULT: 12px;
-	--radius-lg: 16px;
+	/* Charts */
+	--color-chart-1: var(--chart-1);
+	--color-chart-2: var(--chart-2);
+	--color-chart-3: var(--chart-3);
+	--color-chart-4: var(--chart-4);
+	--color-chart-5: var(--chart-5);
+
+	/* Sidebar */
+	--color-sidebar: var(--sidebar);
+	--color-sidebar-foreground: var(--sidebar-foreground);
+	--color-sidebar-primary: var(--sidebar-primary);
+	--color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+	--color-sidebar-accent: var(--sidebar-accent);
+	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+	--color-sidebar-border: var(--sidebar-border);
+	--color-sidebar-ring: var(--sidebar-ring);
+
+	/* Radii (aligned to Stitch 8px / 10px / 12px / 16px) */
+	--radius-sm: calc(var(--radius) - 4px); /* 8px */
+	--radius-md: calc(var(--radius) - 2px); /* 10px */
+	--radius-lg: var(--radius); /* 12px */
+	--radius-xl: calc(var(--radius) + 4px); /* 16px */
 	--radius-full: 9999px;
 
-	/* Spacing tokens */
+	/* Spacing Tokens */
 	--spacing-gutter-xs: 4px;
 	--spacing-gutter-sm: 8px;
 	--spacing-gutter-md: 16px;
@@ -64,100 +224,103 @@
 	--spacing-section: 48px;
 	--spacing-page-margin: 24px;
 
-	/* Typography */
-	--font-display: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", sans-serif;
-	--font-headline: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", sans-serif;
-	--font-title: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", sans-serif;
-	--font-body: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", sans-serif;
-	--font-label: var(--font-plus-jakarta-sans), "Plus Jakarta Sans", sans-serif;
-	--font-mono: var(--font-jetbrains-mono), "JetBrains Mono", monospace;
+	/* Typography (overrides Tailwind's default font-sans & font-mono) */
+	--font-sans:
+		var(--font-plus-jakarta-sans), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+	--font-mono:
+		var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+	--font-display: var(--font-sans);
 
-	/* Font sizes */
-	--text-display-lg: 36px;
-	--text-display-lg--line-height: 44px;
+	/* Stitch Type Scale (usable as text-display-lg, text-headline-md, etc.) */
+	--text-display-lg: 2.25rem;
+	--text-display-lg--line-height: 2.75rem;
 	--text-display-lg--letter-spacing: -0.5px;
 	--text-display-lg--font-weight: 700;
 
-	--text-headline-lg: 24px;
-	--text-headline-lg--line-height: 32px;
+	--text-headline-lg: 1.5rem;
+	--text-headline-lg--line-height: 2rem;
 	--text-headline-lg--letter-spacing: -0.25px;
 	--text-headline-lg--font-weight: 700;
 
-	--text-headline-md: 18px;
-	--text-headline-md--line-height: 26px;
+	--text-headline-md: 1.125rem;
+	--text-headline-md--line-height: 1.625rem;
 	--text-headline-md--letter-spacing: -0.1px;
 	--text-headline-md--font-weight: 600;
 
-	--text-title-md: 16px;
-	--text-title-md--line-height: 24px;
+	--text-title-md: 1rem;
+	--text-title-md--line-height: 1.5rem;
 	--text-title-md--letter-spacing: 0px;
 	--text-title-md--font-weight: 600;
 
-	--text-body-lg: 15px;
-	--text-body-lg--line-height: 22px;
+	--text-body-lg: 0.9375rem;
+	--text-body-lg--line-height: 1.375rem;
 	--text-body-lg--font-weight: 400;
 
-	--text-body-md: 14px;
-	--text-body-md--line-height: 20px;
+	--text-body-md: 0.875rem;
+	--text-body-md--line-height: 1.25rem;
 	--text-body-md--font-weight: 400;
 
-	--text-label-lg: 14px;
-	--text-label-lg--line-height: 20px;
+	--text-label-lg: 0.875rem;
+	--text-label-lg--line-height: 1.25rem;
 	--text-label-lg--font-weight: 600;
 
-	--text-label-md: 13px;
-	--text-label-md--line-height: 18px;
+	--text-label-md: 0.8125rem;
+	--text-label-md--line-height: 1.125rem;
 	--text-label-md--font-weight: 500;
 
-	--text-label-sm: 12px;
-	--text-label-sm--line-height: 16px;
+	--text-label-sm: 0.75rem;
+	--text-label-sm--line-height: 1rem;
 	--text-label-sm--letter-spacing: 0.1px;
 	--text-label-sm--font-weight: 600;
 
-	--text-mono-md: 13px;
-	--text-mono-md--line-height: 18px;
+	--text-mono-md: 0.8125rem;
+	--text-mono-md--line-height: 1.125rem;
 	--text-mono-md--font-weight: 500;
 
-	--text-mono-sm: 12px;
-	--text-mono-sm--line-height: 16px;
+	--text-mono-sm: 0.75rem;
+	--text-mono-sm--line-height: 1rem;
 	--text-mono-sm--font-weight: 500;
 
-	/* Shadows */
-	--shadow-card: 0 4px 16px -2px rgba(15, 29, 46, 0.05);
-	--shadow-fab: 0 8px 24px -4px rgba(29, 99, 220, 0.28);
+	/* Shadows (auto-adapt to dark mode) */
+	--shadow-card: var(--shadow-card-value);
+	--shadow-fab: var(--shadow-fab-value);
 }
 
-html {
-	scroll-behavior: smooth;
+/* ==========================================================================
+   4. BASE DEFAULTS & UTILITIES
+   Wrapped in @layer base so utility classes always override cleanly.
+   ========================================================================== */
+@layer base {
+	* {
+		@apply border-border outline-ring/50;
+	}
+
+	html {
+		scroll-behavior: smooth;
+	}
+
+	body {
+		@apply bg-background text-foreground font-sans antialiased;
+	}
+
+	details::details-content {
+		block-size: 0;
+		overflow: clip;
+		transition:
+			block-size 220ms ease,
+			content-visibility 220ms allow-discrete;
+	}
+
+	details[open]::details-content {
+		block-size: auto;
+	}
 }
 
-body {
-	background-color: #f0f8ff;
-	color: #0f1d2e;
-}
-
-html.dark body {
-	background-color: #0b131e;
-	color: #f0f8ff;
-}
-
-.no-scrollbar::-webkit-scrollbar {
-	display: none;
-}
-
-.no-scrollbar {
+@utility no-scrollbar {
 	-ms-overflow-style: none;
 	scrollbar-width: none;
-}
 
-details::details-content {
-	block-size: 0;
-	overflow: clip;
-	transition:
-		block-size 220ms ease,
-		content-visibility 220ms allow-discrete;
-}
-
-details[open]::details-content {
-	block-size: auto;
+	&::-webkit-scrollbar {
+		display: none;
+	}
 }

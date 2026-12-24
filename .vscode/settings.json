@@ -10,7 +10,9 @@
 	// CRITICAL FIX 1: Re-enable validation so TypeScript can compute autocomplete tokens
 	"typescript.validate.enable": true,
 	"typescript.autoClosingTags": true,
-	"typescript.tsdk": "./node_modules/typescript",
+	// dont use in antigravity since it dont support new tsgo better set explicit in global settings
+	// "typescript.tsdk": "./node_modules/typescript",
+
 	//
 	// new settings
 	//
