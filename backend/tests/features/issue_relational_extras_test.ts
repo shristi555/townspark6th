@@ -1,11 +1,14 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 
 import { db } from "@orm/client";
-import type { IssueSearchResult } from "@schemas/issue_models";
+import { issueStatusSchema, reviewStatusSchema } from "@schemas/enums";
+import { issueSearchFilterSchema, type IssueSearchResult } from "@schemas/issue_models";
+import { userProfileDetailsSchema } from "@schemas/profile_models";
 import {
 	earthRadiusSchema,
 	latitudeSchema,
 	longitudeSchema,
+	multiPointGisSchema,
 } from "@schemas/utility_types/geometry_model";
 import { TypeCompiler } from "@sinclair/typebox/compiler";
 import { user } from "@tables/auth";
@@ -221,16 +224,46 @@ describe("Relational query extras column qualification", () => {
 		expect(radiusCheck.Check(500)).toBe(true);
 	});
 
-	test("GET /issues/ returns 200 without stack overflow in check_Latitude", async () => {
-		const res = await issueRoutes.handle(new Request("http://localhost/issues/"));
-		expect(res.status).toBe(200);
+	test("GET /issues/ returns 200 without stack overflow in check_Latitude or exactMirror warnings", async () => {
+		const warnings: unknown[][] = [];
+		const originalWarn = console.warn;
+		console.warn = (...args: unknown[]) => {
+			warnings.push(args);
+		};
+		try {
+			const res = await issueRoutes.handle(new Request("http://localhost/issues/"));
+			expect(res.status).toBe(200);
 
-		const body = (await res.json()) as IssueSearchResult;
-		const found = body.data.find((item) => item.id === issueId);
-		expect(found).toBeDefined();
-		expect(found?.location).toEqual([27.7172, 85.324]);
-		expect(found?.likesCount).toBe(1);
-		expect(found?.commentsCount).toBe(2);
-		expect(Boolean(found?.isLiked)).toBe(false);
+			const body = (await res.json()) as IssueSearchResult;
+			const found = body.data.find((item) => item.id === issueId);
+			expect(found).toBeDefined();
+			expect(found?.location).toEqual([27.7172, 85.324]);
+			expect(found?.likesCount).toBe(1);
+			expect(found?.commentsCount).toBe(2);
+			expect(Boolean(found?.isLiked)).toBe(false);
+		} finally {
+			console.warn = originalWarn;
+		}
+
+		const exactMirrorWarnings = warnings.filter((args) =>
+			args.some((arg) => typeof arg === "string" && arg.includes("exactMirror")),
+		);
+		expect(exactMirrorWarnings).toEqual([]);
+	});
+
+	test("shared schemas declare explicit $id and emit clean $ref names without OpenAPI prefix", () => {
+		expect(issueStatusSchema.$id).toBe("IssueStatus");
+		expect(reviewStatusSchema.$id).toBe("ReviewStatus");
+		expect(multiPointGisSchema.$id).toBe("MultiPointGis");
+		expect(userProfileDetailsSchema.$id).toBe("UserProfileDetails");
+
+		const locationRef = issueSearchFilterSchema.properties.location.anyOf[0] as {
+			$ref?: string;
+		};
+		const statusRef = issueSearchFilterSchema.properties.status.anyOf[0] as {
+			$ref?: string;
+		};
+		expect(locationRef.$ref).toBe("MultiPointGis");
+		expect(statusRef.$ref).toBe("IssueStatus");
 	});
 });

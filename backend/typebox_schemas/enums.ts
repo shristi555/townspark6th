@@ -13,8 +13,8 @@ export type IssueStatus = (typeof possibleIssueStatuses)[number];
 export const possibleReviewStatuses = ["pending", "approved", "rejected"] as const;
 export type ReviewStatus = (typeof possibleReviewStatuses)[number];
 
-export const issueStatusSchema = t.UnionEnum(possibleIssueStatuses);
-export const reviewStatusSchema = t.UnionEnum(possibleReviewStatuses);
+export const issueStatusSchema = t.UnionEnum(possibleIssueStatuses, { $id: "IssueStatus" });
+export const reviewStatusSchema = t.UnionEnum(possibleReviewStatuses, { $id: "ReviewStatus" });
 
 const possibleSortDirections = ["ascending", "descending"] as const;
 export type SortDirection = (typeof possibleSortDirections)[number];

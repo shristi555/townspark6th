@@ -45,7 +45,8 @@ export function Ref<T extends TSchema>(
 		throw new Error("Schema must have an $id to be referenced");
 	}
 
-	return t.Unsafe<Static<T>>(t.Ref(schema.$id!, options)) as ReferenceSchema<T>;
+	const refId = schema.$id.replace(/^#\/components\/schemas\//, "");
+	return t.Unsafe<Static<T>>(t.Ref(refId, options)) as ReferenceSchema<T>;
 }
 
 // export function EnumRef<T extends TUnionEnum<EnumTuple>>(

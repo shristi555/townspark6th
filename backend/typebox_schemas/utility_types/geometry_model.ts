@@ -42,7 +42,7 @@ export const latLongSchema = t.Tuple([Ref(latitudeSchema), Ref(longitudeSchema)]
 export type LatLong = Static<typeof latLongSchema>;
 // export type LongLat = Static<typeof longLatSchema>;
 
-export const multiPointGisSchema = t.Array(Ref(latLongSchema));
+export const multiPointGisSchema = t.Array(Ref(latLongSchema), { $id: "MultiPointGis" });
 
 export type MultiPointGis = Static<typeof multiPointGisSchema>;
 
