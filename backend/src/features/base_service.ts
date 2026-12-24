@@ -14,7 +14,19 @@ import type {
 	PaginationMeta,
 	TstzRange,
 } from "@schemas/utility_types";
-import { and, asc, desc, eq, gte, lte, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
+import {
+	and,
+	asc,
+	desc,
+	eq,
+	getTableName,
+	gte,
+	lte,
+	or,
+	sql,
+	type AnyColumn,
+	type SQL,
+} from "drizzle-orm";
 import type { ContentType } from "elysia/types";
 
 import type { AppUser, AuthUser } from "@/auth/user_class";
@@ -48,6 +60,16 @@ export async function checkIdExists<T extends BaseTable>(table: T, id: string): 
 		.limit(1);
 
 	return row !== undefined;
+}
+
+/**
+ * Emits a `"table_or_alias"."column"` SQL identifier that Drizzle's relational
+ * `extras` compiler (`mapColumnsInAliasedSQLToAlias` / `isSingleTable`) will not
+ * rewrite or strip. Works with both real table columns and `extras: (fields) => ...`
+ * aliased columns across SQLite and PostgreSQL.
+ */
+export function qualifiedCol(column: AnyColumn): SQL {
+	return sql`${sql.identifier(getTableName(column.table))}.${sql.identifier(column.name)}`;
 }
 
 export abstract class BaseService<

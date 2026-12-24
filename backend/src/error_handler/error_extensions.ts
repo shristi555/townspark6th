@@ -135,12 +135,16 @@ function formatRequest(request?: Request): string {
 			safeHeaders[key] = REDACTED_HEADERS.has(key.toLowerCase()) ? "[REDACTED]" : value;
 		});
 
-		return JSON.stringify({
-			method: request.method,
-			url: request.url,
-			headers: safeHeaders,
-			body: request.body ? "[body present]" : "[no body]",
-		});
+		return JSON.stringify(
+			{
+				method: request.method,
+				url: request.url,
+				headers: safeHeaders,
+				body: request.body ? "[body present]" : "[no body]",
+			},
+			null,
+			2,
+		);
 	} catch {
 		return "[Unserializable Request]";
 	}

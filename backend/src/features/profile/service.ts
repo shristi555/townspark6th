@@ -6,7 +6,7 @@ import { eq, sql } from "drizzle-orm";
 import type { AppUser } from "@/auth/user_class";
 import { BadRequestError, NotFoundError } from "@/error_handler";
 
-import { checkIdExists } from "../base_service";
+import { checkIdExists, qualifiedCol } from "../base_service";
 
 class _ProfileService {
 	async getMineDetails(user: AppUser): Promise<UserProfileDetails> {
@@ -31,28 +31,28 @@ class _ProfileService {
 			where: eq(user.id, userId),
 			extras: {
 				totalIssueReported:
-					sql<number>`(select count(*) from ${issues} where ${issues.reporterId} = ${userId})`
+					sql<number>`(select count(*) from ${issues} where ${qualifiedCol(issues.reporterId)} = ${userId})`
 						.mapWith(Number)
 						.as("totalIssueReported"),
 
 				totalIssueSolved:
-					sql<number>`(select count(*) from ${issues} where ${issues.reporterId} = ${userId} and ${issues.status} = ${"resolved"})`
+					sql<number>`(select count(*) from ${issues} where ${qualifiedCol(issues.reporterId)} = ${userId} and ${qualifiedCol(issues.status)} = ${"resolved"})`
 						.mapWith(Number)
 						.as("totalIssueSolved"),
 
 				totalIssueInProgress:
-					sql<number>`(select count(*) from ${issues} where ${issues.reporterId} = ${userId} and ${issues.status} = ${"pending"})`
+					sql<number>`(select count(*) from ${issues} where ${qualifiedCol(issues.reporterId)} = ${userId} and ${qualifiedCol(issues.status)} = ${"pending"})`
 						.mapWith(Number)
 						.as("totalIssueInProgress"),
 			},
 			with: {
 				reportedIssues: {
-					extras: {
+					extras: (fields) => ({
 						isLiked:
-							sql<boolean>`exists(select 1 from ${issueLikes} where ${issueLikes.issueId} = ${issues.id} and ${issueLikes.userId} = ${userId})`
+							sql<boolean>`exists(select 1 from ${issueLikes} where ${qualifiedCol(issueLikes.issueId)} = ${qualifiedCol(fields.id)} and ${qualifiedCol(issueLikes.userId)} = ${userId})`
 								.mapWith(Boolean)
 								.as("isLiked"),
-					},
+					}),
 					with: {
 						category: true,
 						reporter: true,

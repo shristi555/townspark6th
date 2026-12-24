@@ -1,8 +1,9 @@
-import { zIssueCommentSearchField, zIssueCommentSortField } from "@/lib/generated/zod.gen";
 import { getEden } from "@api/client";
 import { emptySearchData } from "@consts";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+
+import { zIssueCommentSearchField, zIssueCommentSortField } from "@/lib/generated/zod.gen";
 
 export const CommentsService = {
 	async search(searchFilters: IssueCommentSearchFilter) {

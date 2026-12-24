@@ -14,7 +14,7 @@ import {
 import type { InferOrderByMap, InferSearchFieldMap } from "@schemas/search_filters";
 import { issueCategories } from "@tables/categories";
 import { issueComments, issueLikes, issues, type IssueDbInsert } from "@tables/issues";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, sql, type AnyColumn } from "drizzle-orm";
 import type { ContentType } from "elysia/types";
 
 import type { AppUser, AuthUser } from "@/auth/user_class";
@@ -23,24 +23,25 @@ import { BadRequestError } from "@/error_handler";
 import {
 	BaseService,
 	checkIdExists,
+	qualifiedCol,
 	type BaseTable,
 	type InsertPrepare,
 	type SqlQuery,
 } from "../base_service";
 import { getCommentExtraFields } from "../comments/service";
 
-function getExtraFields(user: AppUser) {
+function getExtraFields(user: AppUser, issueIdCol: AnyColumn = issues.id) {
 	return {
 		likesCount:
-			sql<number>`(select count(*) from ${issueLikes} where ${issueLikes.issueId} = ${issues.id})`
+			sql<number>`(select count(*) from ${issueLikes} where ${qualifiedCol(issueLikes.issueId)} = ${qualifiedCol(issueIdCol)})`
 				.mapWith(Number)
 				.as("likesCount"),
 		commentsCount:
-			sql<number>`(select count(*) from ${issueComments} where ${issueComments.issueId} = ${issues.id})`
+			sql<number>`(select count(*) from ${issueComments} where ${qualifiedCol(issueComments.issueId)} = ${qualifiedCol(issueIdCol)})`
 				.mapWith(Number)
 				.as("commentsCount"),
 		isLiked: user.id
-			? sql<boolean>`exists(select 1 from ${issueLikes} where ${issueLikes.issueId} = ${issues.id} and ${issueLikes.userId} = ${user.id})`
+			? sql<boolean>`exists(select 1 from ${issueLikes} where ${qualifiedCol(issueLikes.issueId)} = ${qualifiedCol(issueIdCol)} and ${qualifiedCol(issueLikes.userId)} = ${user.id})`
 					.mapWith(Boolean)
 					.as("isLiked")
 			: sql<boolean>`false`.mapWith(Boolean).as("isLiked"),
@@ -140,9 +141,7 @@ class _IssueService extends BaseService<
 	): Promise<IssueDetails | undefined> {
 		const res: IssueDetails | undefined = await db.query.issues.findFirst({
 			where: eq(issues.id, id),
-			extras: {
-				...getExtraFields(user),
-			},
+			extras: (fields) => getExtraFields(user, fields.id),
 			with: {
 				category: true,
 				reporter: true,
@@ -182,9 +181,7 @@ class _IssueService extends BaseService<
 		const [data, count] = await Promise.all([
 			db.query.issues.findMany({
 				...dbFilters,
-				extras: {
-					...getExtraFields(user),
-				},
+				extras: (fields) => getExtraFields(user, fields.id),
 				with: {
 					category: true,
 					reporter: true,

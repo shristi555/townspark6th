@@ -1,12 +1,13 @@
 "use client";
 
+import { zLatLong } from "@api/generated/zod.gen";
 import { useId } from "react";
 import {
 	Controller,
 	type Control,
-	type FieldError as RHFFieldError,
 	type FieldPath,
 	type FieldValues,
+	type FieldError as RHFFieldError,
 } from "react-hook-form";
 
 import { LocationPicker } from "@/components/map/location-picker";
@@ -32,14 +33,9 @@ export interface LocationInputProps<
 }
 
 function isLatLong(value: unknown): value is LatLong {
-	return (
-		Array.isArray(value) &&
-		value.length === 2 &&
-		typeof value[0] === "number" &&
-		Number.isFinite(value[0]) &&
-		typeof value[1] === "number" &&
-		Number.isFinite(value[1])
-	);
+	zLatLong.parse(value);
+
+	return true; // it will anyway throw if failed
 }
 
 function coordsDiffer(a: LatLong, b: LatLong): boolean {

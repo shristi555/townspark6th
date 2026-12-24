@@ -18,16 +18,22 @@ import { and, eq, sql, type AnyColumn } from "drizzle-orm";
 import type { AppUser, AuthUser } from "@/auth/user_class";
 import { BadRequestError, ForbiddenError } from "@/error_handler";
 
-import { BaseService, type BaseTable, type InsertPrepare, type SqlQuery } from "../base_service";
+import {
+	BaseService,
+	qualifiedCol,
+	type BaseTable,
+	type InsertPrepare,
+	type SqlQuery,
+} from "../base_service";
 
 export function getCommentExtraFields(user: AppUser, commentIdCol: AnyColumn = issueComments.id) {
 	return {
 		totalLikes:
-			sql<number>`(select count(*) from ${issueCommentLikes} where ${issueCommentLikes.commentId} = ${commentIdCol})`
+			sql<number>`(select count(*) from ${issueCommentLikes} where ${qualifiedCol(issueCommentLikes.commentId)} = ${qualifiedCol(commentIdCol)})`
 				.mapWith(Number)
 				.as("totalLikes"),
 		isLiked: user.id
-			? sql<boolean>`exists(select 1 from ${issueCommentLikes} where ${issueCommentLikes.commentId} = ${commentIdCol} and ${issueCommentLikes.userId} = ${user.id})`
+			? sql<boolean>`exists(select 1 from ${issueCommentLikes} where ${qualifiedCol(issueCommentLikes.commentId)} = ${qualifiedCol(commentIdCol)} and ${qualifiedCol(issueCommentLikes.userId)} = ${user.id})`
 					.mapWith(Boolean)
 					.as("isLiked")
 			: sql<boolean>`false`.mapWith(Boolean).as("isLiked"),

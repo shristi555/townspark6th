@@ -63,11 +63,9 @@ export function imageSelect(forItem: string) {
 	});
 }
 
-export function multipleImageSelect(forItem: string, minimum: number = 1) {
+export function multipleImageSelect(forItem: string) {
 	const selectSchema = imageSelect(forItem);
 	return t.Array(selectSchema, {
 		description: `Array of storageKeys (bucket keys) of the images for ${cleanFor(forItem)}, relative to cdn/public bucket`,
-		error: `At least ${minimum} images are required`,
-		minContains: minimum,
 	});
 }
