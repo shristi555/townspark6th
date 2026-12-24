@@ -204,8 +204,8 @@ export abstract class LoggedInImageStorageService extends ImageStorageService<Ap
  * Public Image Storage (Requires login to upload & own; stored in public bucket)
  */
 export class PublicImageStorageService extends LoggedInImageStorageService {
-	constructor() {
-		super(publicS3, "public");
+	constructor(dir: string = "public") {
+		super(publicS3, dir);
 	}
 }
 

@@ -36,7 +36,7 @@ import {
 	NotFoundError,
 	type CallerErrorContext,
 } from "@/error_handler";
-import { PrivateImageStorageService } from "@/storage";
+import { PublicImageStorageService } from "@/storage";
 
 export type SqlQuery = SQL | undefined;
 
@@ -80,7 +80,7 @@ export abstract class BaseService<
 	TSearchResult extends BasePaginatedData,
 	TSearchFilterTSchema extends BaseSearchFilterTSchema,
 	TSearchFilter extends BaseSearchFilter,
-> extends PrivateImageStorageService {
+> extends PublicImageStorageService {
 	constructor(
 		protected readonly collectionName: string,
 		protected readonly searchFilterSchema: TSearchFilterTSchema,

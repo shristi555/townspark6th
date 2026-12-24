@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
+@custom-variant layout-list (&:where([data-layout-root]:has(> [data-layout-bar] input[data-layout="list"]:checked) *));
 
 :root {
 	color-scheme: light;

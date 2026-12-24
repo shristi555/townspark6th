@@ -3,7 +3,7 @@
 import * as z from 'zod';
 
 export const zStorageKeyParam = z.object({
-  storageKey: z.string()
+  '*': z.string().min(1)
 });
 
 /**
@@ -923,11 +923,11 @@ export const zUserProfileDetails = z.object({
 });
 
 export const zGetPublicMediaPath = z.object({
-  storageKey: z.string()
+  '*': z.string().min(1)
 });
 
 export const zGetPrivateMediaPath = z.object({
-  storageKey: z.string()
+  '*': z.string().min(1)
 });
 
 export const zSignUpBody = zSignupBody;

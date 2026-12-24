@@ -12,10 +12,32 @@ if (!cdnUrl) {
 	process.exit(1);
 }
 
+const normalizedCdnUrl = cdnUrl.replace(/\/+$/, "");
+
+export function normalizeStorageKey(rawKey: string): string | null {
+	let decoded: string;
+	try {
+		decoded = decodeURIComponent(rawKey);
+	} catch {
+		return null;
+	}
+
+	const normalized = decoded.replace(/\/+/g, "/").replace(/^\/|\/$/g, "");
+	if (!normalized) return null;
+
+	const segments = normalized.split("/");
+	if (segments.some((seg) => seg === "." || seg === "..")) {
+		return null;
+	}
+
+	return segments.join("/");
+}
+
 const storageKeySchema = t.Object({
-	storageKey: t.String({
-		description: "The storage key of the media file.",
-		examples: ["/images/abc123.jpg", "/user/avatars/123/xyz789.png"],
+	"*": t.String({
+		minLength: 1,
+		description: "The storage key of the media file (supports nested paths).",
+		examples: ["issues/abc123.webp", "users/avatars/123/xyz789.webp"],
 	}),
 });
 
@@ -26,10 +48,14 @@ export const mediaRoutes = new Elysia({
 	.use(optionalAuthPlugin)
 	.model("StorageKeyParam", storageKeySchema)
 	.get(
-		"/public/:storageKey",
+		"/public/*",
 		async ({ params, redirect }) => {
-			const storageKey = `${params.storageKey}`;
-			const url = `${cdnUrl}/${storageKey}`;
+			const storageKey = normalizeStorageKey(params["*"]);
+			if (!storageKey) {
+				return new Response("Invalid storage key", { status: 400 });
+			}
+
+			const url = `${normalizedCdnUrl}/${storageKey}`;
 
 			if (!(await publicImageStorage.exists(storageKey))) {
 				return new Response("Ohh no! File not found", { status: 404 });
@@ -48,9 +74,13 @@ export const mediaRoutes = new Elysia({
 		},
 	)
 	.get(
-		"/vault/:storageKey",
+		"/vault/*",
 		async ({ params, user, redirect, set }) => {
-			const storageKey = `${params.storageKey}`;
+			const storageKey = normalizeStorageKey(params["*"]);
+			if (!storageKey) {
+				return new Response("Invalid storage key", { status: 400 });
+			}
+
 			const url = privateImageStorage.getPresignedUrl(storageKey, user);
 			set.headers["Cache-Control"] = "private, max-age=3600";
 			return redirect(url, 302);

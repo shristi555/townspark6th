@@ -26,23 +26,11 @@ export function IssueCard({ issue }: { issue: Issue }) {
 	const createdLabel = new Date(issue.createdAt).toLocaleDateString();
 
 	return (
-		<article className="flex h-full flex-col gap-4 rounded-xl border border-border bg-card p-4 shadow-(--shadow-card) transition-all duration-200 hover:scale-[1.015]">
-			{/* Top Metadata Bar */}
-			<header className="flex flex-wrap items-center justify-between gap-2">
-				<span className="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">
-					{issue.category.name}
-				</span>
-
-				<span
-					className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusStyle.className}`}>
-					{statusStyle.label}
-				</span>
-			</header>
-
+		<article className="flex h-full min-h-125 flex-col gap-4 rounded-xl border border-border bg-card p-4 shadow-(--shadow-card) transition-all duration-200 hover:scale-[1.015] layout-list:hover:scale-100 layout-list:hover:border-primary/40 layout-list:sm:grid layout-list:sm:grid-cols-[14rem_minmax(0,1fr)] layout-list:md:grid-cols-[16rem_minmax(0,1fr)] layout-list:sm:grid-rows-[auto_1fr_auto] layout-list:sm:items-start layout-list:sm:gap-x-5 layout-list:sm:gap-y-2.5">
 			{/* Evidence Image Frame */}
 			<Link
 				href={`/issues/${issue.id}`}
-				className="group relative block aspect-[16/11] overflow-hidden rounded-lg border border-border bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+				className="group relative block aspect-[16/11] overflow-hidden rounded-lg border border-border bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring layout-list:sm:col-start-1 layout-list:sm:row-start-1 layout-list:sm:row-span-3 layout-list:sm:aspect-auto layout-list:sm:h-full layout-list:sm:min-h-[10rem]">
 				{coverImage ? (
 					<AppImage
 						src={coverImage}
@@ -59,7 +47,7 @@ export function IssueCard({ issue }: { issue: Issue }) {
 			</Link>
 
 			{/* Content Zone */}
-			<div className="flex flex-1 flex-col gap-1.5">
+			<div className="flex flex-1 flex-col gap-1.5 layout-list:sm:col-start-2 layout-list:sm:row-start-2">
 				<Link
 					href={`/issues/${issue.id}`}
 					className="focus-visible:outline-none focus-visible:underline">
@@ -70,8 +58,19 @@ export function IssueCard({ issue }: { issue: Issue }) {
 				<p className="line-clamp-2 text-sm text-muted-foreground">{issue.description}</p>
 			</div>
 
+			<header className="flex flex-wrap items-center justify-between gap-2 layout-list:sm:col-start-2 layout-list:sm:row-start-1">
+				<span className="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">
+					{issue.category.name}
+				</span>
+
+				<span
+					className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusStyle.className}`}>
+					{statusStyle.label}
+				</span>
+			</header>
+
 			{/* Footer */}
-			<footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+			<footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 layout-list:sm:col-start-2 layout-list:sm:row-start-3 layout-list:sm:pt-2.5">
 				<div className="flex min-w-0 items-center gap-2.5">
 					<UserAvatar user={issue.reporter} />
 					<div className="flex min-w-0 flex-col">
