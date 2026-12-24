@@ -1,6 +1,5 @@
 import { AppImage } from "../image/app-image";
-import { InlineGallery } from "./issue-gallery-interactive";
-
+import { InlineGallery } from "../image/inline-image-gallery";
 interface IssueGalleryProps {
 	images: string[]; // the storage keys of images since they will definately come from backend
 	className?: string;

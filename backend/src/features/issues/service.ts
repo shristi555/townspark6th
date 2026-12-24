@@ -14,7 +14,7 @@ import {
 import type { InferOrderByMap, InferSearchFieldMap } from "@schemas/search_filters";
 import { issueCategories } from "@tables/categories";
 import { issueComments, issueLikes, issues, type IssueDbInsert } from "@tables/issues";
-import { and, eq, sql, type AnyColumn } from "drizzle-orm";
+import { and, eq, isNull, sql, type AnyColumn } from "drizzle-orm";
 import type { ContentType } from "elysia/types";
 
 import type { AppUser, AuthUser } from "@/auth/user_class";
@@ -145,12 +145,17 @@ class _IssueService extends BaseService<
 			with: {
 				category: true,
 				reporter: true,
-				updates: true,
+				updates: {
+					orderBy: (updates, { desc }) => [desc(updates.createdAt)],
+				},
 				municipality: true,
 				comments: {
+					where: isNull(issueComments.parentId),
+					orderBy: (comments, { desc }) => [desc(comments.createdAt)],
 					extras: (fields) => getCommentExtraFields(user, fields.id),
 					with: {
 						replies: {
+							orderBy: (replies, { asc }) => [asc(replies.createdAt)],
 							extras: (fields) => getCommentExtraFields(user, fields.id),
 							with: {
 								author: true,

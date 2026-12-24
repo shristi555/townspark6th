@@ -138,6 +138,9 @@ describe("Relational query extras column qualification", () => {
 		expect(details.commentsCount).toBe(2);
 		expect(Boolean(details.isLiked)).toBe(true);
 
+		expect(details.comments).toHaveLength(1);
+		expect(details.comments.every((c) => c.parentId === null)).toBe(true);
+
 		const topComment = details.comments.find((c) => c.id === commentId);
 		expect(topComment).toBeDefined();
 		expect(topComment?.totalLikes).toBe(1);
@@ -155,6 +158,9 @@ describe("Relational query extras column qualification", () => {
 		expect(details.likesCount).toBe(1);
 		expect(details.commentsCount).toBe(2);
 		expect(Boolean(details.isLiked)).toBe(false);
+
+		expect(details.comments).toHaveLength(1);
+		expect(details.comments.every((c) => c.parentId === null)).toBe(true);
 
 		const topComment = details.comments.find((c) => c.id === commentId);
 		expect(topComment?.totalLikes).toBe(1);

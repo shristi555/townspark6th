@@ -7,23 +7,16 @@ import { formatRelativeTime } from "./comment-types";
 interface CommentThreadProps {
 	comments: IssueCommentDetails[];
 	currentUserId?: string | null;
-	// onToggleLike: (commentId: string) => Promise<void>;
-	onDeleteComment?: (commentId: string) => Promise<void>;
-	onCreateReply?: (parentId: string, issueId: string, body: string) => Promise<void>;
 }
 
-export function CommentThread({
-	comments,
-	currentUserId,
-	// onToggleLike,
-	onDeleteComment,
-	onCreateReply,
-}: CommentThreadProps) {
-	if (comments.length === 0) return null;
+export function CommentThread({ comments, currentUserId }: CommentThreadProps) {
+	const topLevelComments = comments.filter((comment) => !comment.parentId);
+
+	if (topLevelComments.length === 0) return null;
 
 	return (
 		<ol className="flex flex-col gap-5">
-			{comments.map((comment) => {
+			{topLevelComments.map((comment) => {
 				const hasReplies = comment.replies.length > 0;
 				const isOwner = currentUserId === comment.userId;
 
@@ -56,24 +49,20 @@ export function CommentThread({
 										</time>
 									</div>
 
-									{isOwner && (
-										<CommentDeleteButton
-											commentId={comment.id}
-											onDelete={onDeleteComment}
-										/>
-									)}
+									{isOwner && <CommentDeleteButton commentId={comment.id} />}
 								</header>
 
 								<p className="mt-1 whitespace-pre-wrap break-words text-sm text-foreground">
 									{comment.body}
 								</p>
 
-								{/* Action Bar: Like + Reply (opens inline input directly below) */}
-								<CommentReplyBar
-									parentId={comment.id}
-									issueId={comment.issueId}
-									onCreateReply={onCreateReply}
-								/>
+								{/* Action Bar: Reply (rendered only for authenticated users) */}
+								{currentUserId && (
+									<CommentReplyBar
+										parentId={comment.id}
+										issueId={comment.issueId}
+									/>
+								)}
 							</div>
 						</article>
 
@@ -148,7 +137,6 @@ export function CommentThread({
 														{isReplyOwner && (
 															<CommentDeleteButton
 																commentId={reply.id}
-																onDelete={onDeleteComment}
 															/>
 														)}
 													</header>

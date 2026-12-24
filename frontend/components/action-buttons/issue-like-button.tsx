@@ -1,8 +1,10 @@
 "use client";
 
 import { useEdenAction } from "@api/hooks/use-eden-action";
+import { useAuth } from "@providers/auth-provider";
 import { Heart } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 
 import { IssuesService } from "@/lib/services/issue-service";
 
@@ -19,6 +21,8 @@ export default function LikeButton({
 }: IssueLikeButtonProps) {
 	const [liked, setLiked] = useState(isLiked);
 	const [likes, setLikes] = useState(initialLikes);
+
+	const { user } = useAuth();
 
 	const { isPending, execute } = useEdenAction({
 		action: async () => {
@@ -37,6 +41,11 @@ export default function LikeButton({
 	});
 
 	const handleLikeClick = () => {
+		if (!user.isLoggedIn()) {
+			toast.warning(`You must be logged in, `);
+			return;
+		}
+
 		setLiked((prev) => !prev);
 		setLikes((prev) => (liked ? prev - 1 : prev + 1));
 

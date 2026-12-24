@@ -26,11 +26,11 @@ interface PhotonFeature {
 	};
 }
 
-interface PhotonResponse {
+export interface PhotonResponse {
 	features: PhotonFeature[];
 }
 
-function formatPhotonLabel(p: PhotonFeature["properties"]): string {
+export function formatPhotonLabel(p: PhotonFeature["properties"]): string {
 	const parts = [
 		p.name,
 		p.street,
