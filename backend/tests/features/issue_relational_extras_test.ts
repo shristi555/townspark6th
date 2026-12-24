@@ -2,8 +2,13 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 
 import { db } from "@orm/client";
 import { issueStatusSchema, reviewStatusSchema } from "@schemas/enums";
-import { issueSearchFilterSchema, type IssueSearchResult } from "@schemas/issue_models";
-import { userProfileDetailsSchema } from "@schemas/profile_models";
+import type { IssueCommentDetails } from "@schemas/issue_comment_models";
+import {
+	issueSearchFilterSchema,
+	type IssueDetails,
+	type IssueSearchResult,
+} from "@schemas/issue_models";
+import { userProfileDetailsSchema, type UserProfileDetails } from "@schemas/profile_models";
 import {
 	earthRadiusSchema,
 	latitudeSchema,
@@ -22,6 +27,7 @@ import { IssueCommentService } from "@/features/comments/service";
 import { issueRoutes } from "@/features/issues/routes";
 import { IssueService } from "@/features/issues/service";
 import { ProfileService } from "@/features/profile/service";
+import { app } from "@/index";
 
 describe("Relational query extras column qualification", () => {
 	const suffix = Bun.randomUUIDv7();
@@ -271,5 +277,51 @@ describe("Relational query extras column qualification", () => {
 		};
 		expect(locationRef.$ref).toBe("MultiPointGis");
 		expect(statusRef.$ref).toBe("IssueStatus");
+	});
+
+	test("GET /issues/:id returns 200 with cleaned fields, encoded booleans, and nested comments", async () => {
+		const res = await app.handle(new Request(`http://localhost/issues/${issueId}`));
+		expect(res.status).toBe(200);
+
+		const body = (await res.json()) as IssueDetails;
+		expect(body.id).toBe(issueId);
+		expect(body.likesCount).toBe(1);
+		expect(body.commentsCount).toBe(2);
+		expect(body.isLiked).toBe(false);
+		expect("email" in body.reporter).toBe(false);
+
+		const topComment = body.comments.find((c) => c.id === commentId);
+		expect(topComment).toBeDefined();
+		expect(topComment?.totalLikes).toBe(1);
+		expect(topComment?.isLiked).toBe(false);
+
+		const reply = topComment?.replies.find((r) => r.id === replyId);
+		expect(reply).toBeDefined();
+		expect(reply?.totalLikes).toBe(1);
+		expect(reply?.isLiked).toBe(false);
+	});
+
+	test("GET /comments/:id returns 200 with nested replies", async () => {
+		const res = await app.handle(new Request(`http://localhost/comments/${commentId}`));
+		expect(res.status).toBe(200);
+
+		const body = (await res.json()) as IssueCommentDetails;
+		expect(body.id).toBe(commentId);
+		expect(body.totalLikes).toBe(1);
+		expect(body.isLiked).toBe(false);
+
+		const reply = body.replies.find((r) => r.id === replyId);
+		expect(reply).toBeDefined();
+		expect(reply?.totalLikes).toBe(1);
+		expect(reply?.isLiked).toBe(false);
+	});
+
+	test("GET /profile/:id returns 200 with reportedIssues", async () => {
+		const res = await app.handle(new Request(`http://localhost/profile/${userId}`));
+		expect(res.status).toBe(200);
+
+		const body = (await res.json()) as UserProfileDetails;
+		expect(body.totalIssueReported).toBe(1);
+		expect(body.reportedIssues.some((item) => item.id === issueId)).toBe(true);
 	});
 });

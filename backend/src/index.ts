@@ -16,7 +16,11 @@ if (process.env.SKIP_S3_CHECK !== "true") {
 	await validateS3Connection();
 }
 
-export const app = new Elysia()
+// Use TypeBox's Value.Clean instead of exact-mirror (exact-mirror@0.2.9 miscompiles
+// Array(Ref(...)) nested optional cleanup into invalid property access on the array).
+export const app = new Elysia({
+	normalize: "typebox",
+})
 	.use(
 		cors({
 			origin: trustedOrigins,
