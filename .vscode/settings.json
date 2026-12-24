@@ -2,8 +2,8 @@
 	// --- TS Language Server Performance & Single-Project Configuration ---
 	"typescript.tsserver.useSyntaxServer": "never",
 	"typescript.tsserver.maxTsServerMemory": 2048,
-	"typescript.tsserver.experimental.enableProjectDiagnostics": true,
-	"typescript.tsserver.enableRegionDiagnostics": true,
+	"typescript.tsserver.experimental.enableProjectDiagnostics": false,
+	"typescript.tsserver.enableRegionDiagnostics": false,
 	"typescript.preferences.preferTypeOnlyAutoImports": true,
 	"javascript.updateImportsOnFileMove.enabled": "always",
 	"typescript.updateImportsOnFileMove.enabled": "always",

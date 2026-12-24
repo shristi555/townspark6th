@@ -279,6 +279,16 @@ function normalizeFiles(node: SchemaObject): void {
 		delete node.elysiaMeta;
 		node.type = "string";
 		node.format = "binary";
+
+		if (node.maxSize) {
+			node["x-max-file-size"] = node.maxSize;
+		}
+
+		if (node.allowedTypes) {
+			node["x-allowed-types"] = node.allowedTypes;
+			delete node.allowedTypes;
+		}
+
 		return;
 	}
 
@@ -481,6 +491,7 @@ async function main(): Promise<void> {
 	const backendUrl = process.env.BACKEND_URL || "http://localhost:3000";
 	const swaggerUrl = new URL("/openapi/json", backendUrl).toString();
 	const savePath = path.join(findGitRoot(), "swagger_clean.json");
+	const originalSavePath = path.join(findGitRoot(), "swagger_original.json");
 
 	process.env.SKIP_S3_CHECK = "true";
 	const { app } = await import(".");
@@ -492,7 +503,10 @@ async function main(): Promise<void> {
 		);
 	}
 
-	const spec = normalizeOpenApiSpec(await response.json());
+	const original = await response.json();
+	fs.writeFileSync(originalSavePath, `${JSON.stringify(original, null, 2)}\n`, "utf-8");
+
+	const spec = normalizeOpenApiSpec(original);
 	fs.writeFileSync(savePath, `${JSON.stringify(spec, null, 2)}\n`, "utf-8");
 
 	console.log(`Normalized OpenAPI spec saved to ${savePath}`);

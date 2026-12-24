@@ -1,7 +1,8 @@
+import cors from "@elysia/cors";
 import openapi from "@elysia/openapi";
 import { Elysia } from "elysia";
 
-import { auth } from "./auth/better-auth-config";
+import { auth, trustedOrigins } from "./auth/better-auth-config";
 import { authModule } from "./auth/routes";
 import { IssueCategorysRoutes } from "./features/categories/routes";
 import { issueCommentsRoutes } from "./features/comments/routes";
@@ -16,6 +17,14 @@ if (process.env.SKIP_S3_CHECK !== "true") {
 }
 
 export const app = new Elysia()
+	.use(
+		cors({
+			origin: trustedOrigins,
+			credentials: true,
+			allowedHeaders: ["Content-Type", "Authorization", "Cookie"],
+			methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+		}),
+	)
 	.use(
 		openapi({
 			openapiVersion: "3.0.3",

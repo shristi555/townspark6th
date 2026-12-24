@@ -40,7 +40,7 @@
 				"./lib/*" // for backward compaitibility
 			],
 
-			"@models/*": ["./src/lib/api/generated/zod.gen.ts"],
+			"@models/*": ["./src/lib/api/generated/zod.ts"],
 			"@services/*": ["./src/services/*"],
 			"@/components/*": ["./components/*"],
 			"@icons/*": ["./icons/*"],

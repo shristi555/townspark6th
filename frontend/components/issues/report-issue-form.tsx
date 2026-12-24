@@ -8,7 +8,6 @@ import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { toast } from "sonner";
-import type * as z from "zod";
 
 import { ImagePicker } from "@/components/inputs/image/image-picker";
 import TextInput from "@/components/inputs/keyboard-inputs/text-input";
@@ -19,8 +18,6 @@ import { IssuesService } from "@/lib/services/issue-service";
 import { cn } from "@/lib/utils";
 
 import RHFSelect from "../inputs/select-input/rhf-select";
-
-type ReportIssueFormValues = z.infer<typeof zIssueInsertBody>;
 
 export interface ReportIssueFormProps {
 	categories: readonly IssueCategory[];
@@ -52,7 +49,7 @@ export function ReportIssueForm({ categories, className }: ReportIssueFormProps)
 	const { execute, isPending, serverError } = useEdenForm({
 		form,
 		onSubmit: async (data) => {
-			return await IssuesService.create(payload);
+			return await IssuesService.create(data);
 		},
 		onSuccess: (created) => {
 			toast.success("Issue reported successfully!");

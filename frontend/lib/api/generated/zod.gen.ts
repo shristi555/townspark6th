@@ -231,8 +231,8 @@ export const zVerifyEmailQuery = z.object({
  * The request schema for pagination, to be given when requesting paginated data or any searchable data
  */
 export const zPaginationRequest = z.object({
-	page: z.coerce.number().gte(0).default(1),
-	limit: z.coerce.number().gte(0).default(20),
+	page: z.coerce.number<number>().gte(0).default(1),
+	limit: z.coerce.number<number>().gte(0).default(20),
 });
 
 /**
@@ -241,19 +241,19 @@ export const zPaginationRequest = z.object({
  * The meta schema for pagination, to be given when returning paginated data or any searchable data
  */
 export const zPaginationMeta = z.object({
-	page: z.coerce.number().gte(0).default(1),
-	limit: z.coerce.number().gte(0).default(20),
-	totalPages: z.coerce.number().default(1),
-	totalItems: z.coerce.number(),
+	page: z.coerce.number<number>().gte(0).default(1),
+	limit: z.coerce.number<number>().gte(0).default(20),
+	totalPages: z.coerce.number<number>().default(1),
+	totalItems: z.coerce.number<number>(),
 	hasPreviousPage: z.boolean(),
 	hasNextPage: z.boolean(),
 });
 
-export const zLatitude = z.coerce.number().gte(-90).lte(90);
+export const zLatitude = z.coerce.number<number>().gte(-90).lte(90);
 
-export const zLongitude = z.coerce.number().gte(-180).lte(180);
+export const zLongitude = z.coerce.number<number>().gte(-180).lte(180);
 
-export const zEarthRadius = z.coerce.number().gte(0).lte(6371008.8);
+export const zEarthRadius = z.coerce.number<number>().gte(0).lte(6371008.8);
 
 export const zLatLong = z.tuple([zLatitude, zLongitude]);
 
@@ -342,10 +342,10 @@ export const zIssueCategoryDetails = z.object({
 	createdAt: z.iso.datetime(),
 	updatedAt: z.iso.datetime(),
 	name: z.string().max(100),
-	totalIssues: z.coerce.number(),
-	solvedIssues: z.coerce.number(),
-	pendingIssues: z.coerce.number(),
-	totalMunicipalities: z.coerce.number(),
+	totalIssues: z.coerce.number<number>(),
+	solvedIssues: z.coerce.number<number>(),
+	pendingIssues: z.coerce.number<number>(),
+	totalMunicipalities: z.coerce.number<number>(),
 });
 
 /**
@@ -369,8 +369,8 @@ export const zIssueCategorySearchFilter = z.object({
 	SortField: zIssueCategorySortField.nullish(),
 	orderByDirection: zSortDirection.nullish(),
 	timeRange: zTstzRange.nullish(),
-	page: z.coerce.number().gte(0).default(1),
-	limit: z.coerce.number().gte(0).default(20),
+	page: z.coerce.number<number>().gte(0).default(1),
+	limit: z.coerce.number<number>().gte(0).default(20),
 });
 
 /**
@@ -524,8 +524,8 @@ export const zMunicipalitySearchFilter = z.object({
 	SortField: zMunicipalitySortField.nullish(),
 	orderByDirection: zSortDirection.nullish(),
 	timeRange: zTstzRange.nullish(),
-	page: z.coerce.number().gte(0).default(1),
-	limit: z.coerce.number().gte(0).default(20),
+	page: z.coerce.number<number>().gte(0).default(1),
+	limit: z.coerce.number<number>().gte(0).default(20),
 });
 
 /**
@@ -549,8 +549,8 @@ export const zWardSearchFilter = z.object({
 	SortField: zWardSortField.nullish(),
 	orderByDirection: zSortDirection.nullish(),
 	timeRange: zTstzRange.nullish(),
-	page: z.coerce.number().gte(0).default(1),
-	limit: z.coerce.number().gte(0).default(20),
+	page: z.coerce.number<number>().gte(0).default(1),
+	limit: z.coerce.number<number>().gte(0).default(20),
 });
 
 /**
@@ -561,7 +561,27 @@ export const zIssueProgressInsertBody = z.object({
 	title: z.string().max(200),
 	description: z.string(),
 	newStatus: z.enum(["pending", "in_progress", "resolved"]).default("pending"),
-	proofImages: z.array(z.file()).nullish(),
+	proofImages: z
+		.array(
+			z
+				.file()
+				.max(10485760, "File must be smaller than 10 Mb")
+				.mime([
+					"image/jpeg",
+					"image/jpg",
+					"image/pjpeg",
+					"image/png",
+					"image/webp",
+					"image/avif",
+					"image/heic",
+					"image/heif",
+					"image/heic-sequence",
+					"image/heif-sequence",
+				]),
+		)
+		.max(10, "Maximum 10 proofImages allowed")
+		.min(1, "At least 1 proofImages are required")
+		.nullish(),
 });
 
 /**
@@ -608,8 +628,8 @@ export const zIssueProgressSearchFilter = z.object({
 	SortField: zIssueProgressSortField.nullish(),
 	orderByDirection: zSortDirection.nullish(),
 	timeRange: zTstzRange.nullish(),
-	page: z.coerce.number().gte(0).default(1),
-	limit: z.coerce.number().gte(0).default(20),
+	page: z.coerce.number<number>().gte(0).default(1),
+	limit: z.coerce.number<number>().gte(0).default(20),
 });
 
 /**
@@ -641,7 +661,7 @@ export const zIssueComment = z.object({
 	userId: z.string(),
 	parentId: z.uuid().nullish().default(null),
 	body: z.string().min(1),
-	totalLikes: z.coerce.number(),
+	totalLikes: z.coerce.number<number>(),
 	isLiked: z.boolean(),
 	author: zUserProfile,
 });
@@ -664,7 +684,7 @@ export const zIssueCommentDetails = z.object({
 	userId: z.string(),
 	parentId: z.uuid().nullish().default(null),
 	body: z.string().min(1),
-	totalLikes: z.coerce.number(),
+	totalLikes: z.coerce.number<number>(),
 	isLiked: z.boolean(),
 	author: zUserProfile,
 	replies: zIssueCommentList,
@@ -708,13 +728,13 @@ export const zIssueCommentSearchFilter = z.object({
 	SortField: zIssueCommentSortField.nullish(),
 	orderByDirection: zSortDirection.nullish(),
 	timeRange: zTstzRange.nullish(),
-	page: z.coerce.number().gte(0).default(1),
-	limit: z.coerce.number().gte(0).default(20),
+	page: z.coerce.number<number>().gte(0).default(1),
+	limit: z.coerce.number<number>().gte(0).default(20),
 });
 
 export const zIssueCommentLikeResponse = z.object({
 	isLiked: z.boolean(),
-	newLikes: z.coerce.number(),
+	newLikes: z.coerce.number<number>(),
 });
 
 /**
@@ -723,12 +743,12 @@ export const zIssueCommentLikeResponse = z.object({
 export const zIssueLikeStatus = z.object({
 	issueId: z.uuid(),
 	isLiked: z.boolean(),
-	likesCount: z.coerce.number(),
+	likesCount: z.coerce.number<number>(),
 });
 
 export const zIssueLikeResponse = z.object({
 	isLiked: z.boolean(),
-	newLikes: z.coerce.number(),
+	newLikes: z.coerce.number<number>(),
 });
 
 /**
@@ -739,7 +759,26 @@ export const zIssueInsertBody = z.object({
 	location: zLatLong,
 	name: z.string().max(200),
 	description: z.string().min(100),
-	images: z.array(z.file()),
+	images: z
+		.array(
+			z
+				.file()
+				.max(10485760, "File must be smaller than 10 Mb")
+				.mime([
+					"image/jpeg",
+					"image/jpg",
+					"image/pjpeg",
+					"image/png",
+					"image/webp",
+					"image/avif",
+					"image/heic",
+					"image/heif",
+					"image/heic-sequence",
+					"image/heif-sequence",
+				]),
+		)
+		.max(10, "Maximum 10 images allowed")
+		.min(1, "At least 1 images are required"),
 });
 
 /**
@@ -752,7 +791,27 @@ export const zIssueUpdateBody = z.object({
 	location: zLatLong.optional(),
 	name: z.string().max(200).optional(),
 	description: z.string().min(100).optional(),
-	images: z.array(z.file()).optional(),
+	images: z
+		.array(
+			z
+				.file()
+				.max(10485760, "File must be smaller than 10 Mb")
+				.mime([
+					"image/jpeg",
+					"image/jpg",
+					"image/pjpeg",
+					"image/png",
+					"image/webp",
+					"image/avif",
+					"image/heic",
+					"image/heif",
+					"image/heic-sequence",
+					"image/heif-sequence",
+				]),
+		)
+		.max(10, "Maximum 10 images allowed")
+		.min(1, "At least 1 images are required")
+		.optional(),
 });
 
 /**
@@ -769,8 +828,8 @@ export const zIssue = z.object({
 	reporterId: z.string(),
 	status: z.enum(["pending", "in_progress", "resolved"]).default("pending"),
 	images: z.array(z.string()),
-	likesCount: z.coerce.number(),
-	commentsCount: z.coerce.number(),
+	likesCount: z.coerce.number<number>(),
+	commentsCount: z.coerce.number<number>(),
 	isLiked: z.boolean(),
 	category: zIssueCategory,
 	reporter: zUserProfile,
@@ -797,8 +856,8 @@ export const zIssueDetails = z.object({
 	reporterId: z.string(),
 	status: z.enum(["pending", "in_progress", "resolved"]).default("pending"),
 	images: z.array(z.string()),
-	likesCount: z.coerce.number(),
-	commentsCount: z.coerce.number(),
+	likesCount: z.coerce.number<number>(),
+	commentsCount: z.coerce.number<number>(),
 	isLiked: z.boolean(),
 	category: zIssueCategory,
 	reporter: zUserProfile,
@@ -837,8 +896,8 @@ export const zIssueSearchFilter = z.object({
 	SortField: zIssueSortField.nullish(),
 	orderByDirection: zSortDirection.nullish(),
 	timeRange: zTstzRange.nullish(),
-	page: z.coerce.number().gte(0).default(1),
-	limit: z.coerce.number().gte(0).default(20),
+	page: z.coerce.number<number>().gte(0).default(1),
+	limit: z.coerce.number<number>().gte(0).default(20),
 	category: z.string().nullish().default(null),
 	location: zMultiPointGis.nullish(),
 	status: zIssueStatus.nullish(),
@@ -853,9 +912,9 @@ export const zUserProfileDetails = z.object({
 	role: z.string(),
 	createdAt: z.iso.datetime(),
 	updatedAt: z.iso.datetime(),
-	totalIssueReported: z.coerce.number().default(0),
-	totalIssueSolved: z.coerce.number().default(0),
-	totalIssueInProgress: z.coerce.number().default(0),
+	totalIssueReported: z.coerce.number<number>().default(0),
+	totalIssueSolved: z.coerce.number<number>().default(0),
+	totalIssueInProgress: z.coerce.number<number>().default(0),
 	reportedIssues: z.array(zIssue),
 });
 
@@ -967,8 +1026,8 @@ export const zSearchMunicipalityQuery = z.object({
 	SortField: zMunicipalitySortField.nullish(),
 	orderByDirection: zSortDirection.nullish(),
 	timeRange: zTstzRange.nullish(),
-	page: z.coerce.number().gte(0).default(1),
-	limit: z.coerce.number().gte(0).default(20),
+	page: z.coerce.number<number>().gte(0).default(1),
+	limit: z.coerce.number<number>().gte(0).default(20),
 });
 
 /**
@@ -1024,8 +1083,8 @@ export const zSearchCommentsQuery = z.object({
 	SortField: zIssueCommentSortField.nullish(),
 	orderByDirection: zSortDirection.nullish(),
 	timeRange: zTstzRange.nullish(),
-	page: z.coerce.number().gte(0).default(1),
-	limit: z.coerce.number().gte(0).default(20),
+	page: z.coerce.number<number>().gte(0).default(1),
+	limit: z.coerce.number<number>().gte(0).default(20),
 });
 
 /**
@@ -1090,8 +1149,8 @@ export const zSearchCategoriesQuery = z.object({
 	SortField: zIssueCategorySortField.nullish(),
 	orderByDirection: zSortDirection.nullish(),
 	timeRange: zTstzRange.nullish(),
-	page: z.coerce.number().gte(0).default(1),
-	limit: z.coerce.number().gte(0).default(20),
+	page: z.coerce.number<number>().gte(0).default(1),
+	limit: z.coerce.number<number>().gte(0).default(20),
 });
 
 /**
@@ -1147,8 +1206,8 @@ export const zSearchIssuesQuery = z.object({
 	SortField: zIssueSortField.nullish(),
 	orderByDirection: zSortDirection.nullish(),
 	timeRange: zTstzRange.nullish(),
-	page: z.coerce.number().gte(0).default(1),
-	limit: z.coerce.number().gte(0).default(20),
+	page: z.coerce.number<number>().gte(0).default(1),
+	limit: z.coerce.number<number>().gte(0).default(20),
 	category: z.string().nullish().default(null),
 	location: zMultiPointGis.nullish(),
 	status: zIssueStatus.nullish(),
