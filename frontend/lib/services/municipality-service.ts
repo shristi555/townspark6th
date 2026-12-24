@@ -1,6 +1,6 @@
 import { getEden } from "@api/client";
-import { zMunicipalitySearchField, zMunicipalitySortField } from "@api/generated/zod.gen";
 import { emptySearchData } from "@consts";
+import { zMunicipalitySearchField, zMunicipalitySortField } from "@models";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 

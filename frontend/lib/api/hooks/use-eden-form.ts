@@ -1,7 +1,7 @@
 "use client";
 
 import { type EdenResponseFormat } from "@api/client";
-import { zBackendErrorFormat } from "@api/generated/zod.gen";
+import { zBackendErrorFormat } from "@models";
 import { type BaseSyntheticEvent, useCallback, useRef } from "react";
 import type { FieldValues, Path, UseFormReturn } from "react-hook-form";
 import { toast } from "sonner";

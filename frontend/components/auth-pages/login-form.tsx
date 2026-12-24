@@ -1,8 +1,8 @@
 "use client";
 
-import { zLoginBody } from "@api/generated/zod.gen";
 import { useEdenForm } from "@api/hooks/use-eden-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { zLoginBody } from "@models";
 import { useAuth } from "@providers/auth-provider";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";

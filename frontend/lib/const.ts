@@ -1,4 +1,4 @@
-import { zSortDirection } from "@api/generated/zod.gen";
+import { zSortDirection } from "@models";
 import type zod from "zod";
 
 export const CDN_URL = process.env.NEXT_PUBLIC_CDN_URL!;

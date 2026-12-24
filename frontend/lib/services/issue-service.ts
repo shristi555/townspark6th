@@ -1,6 +1,6 @@
 import { getEden } from "@api/client";
-import { zIssueSearchField, zIssueSearchFilter, zIssueSortField } from "@api/generated/zod.gen";
 import { emptySearchData } from "@consts";
+import { zIssueSearchField, zIssueSearchFilter, zIssueSortField } from "@models";
 import { normalizeSearchFilters, type SearchParamsInput } from "@utils/url-helper";
 import { notFound } from "next/navigation";
 import { cache } from "react";
