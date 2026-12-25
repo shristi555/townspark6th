@@ -145,3 +145,7 @@ sharp-install/*
 !zscripts/*
 
 .agents
+
+# openapi docs auto generated 
+swagger_*.json
+backend.global.d.mts
