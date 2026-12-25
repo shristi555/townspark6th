@@ -1,5 +1,12 @@
 import { getServerUser } from "@auth/server_side_service";
-import { ArrowLeft, Calendar, ImageOff, LogIn, MessageSquare } from "lucide-react";
+import {
+	ArrowLeft,
+	Calendar,
+	ClipboardPenLine,
+	ImageOff,
+	LogIn,
+	MessageSquare,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -298,6 +305,27 @@ export default async function IssueDetailsPage({ params }: IssueDetailsPageProps
 					<Suspense fallback={<MapCardSkeleton />}>
 						<IssueLocationCard location={issue.location} />
 					</Suspense>
+
+					{/* Request Progress Update (0 KB JS Link) */}
+					<section
+						aria-label="Request progress update"
+						className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5 shadow-(--shadow-card)">
+						<div className="flex flex-col gap-1">
+							<h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+								Progress Updates
+							</h2>
+							<p className="text-xs leading-relaxed text-muted-foreground">
+								Have an update on this issue? Share the latest status and optional
+								proof photos.
+							</p>
+						</div>
+						<Link
+							href={`/issue-update/${issue.id}`}
+							className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+							<ClipboardPenLine className="size-4" aria-hidden="true" />
+							<span>Request Progress Update</span>
+						</Link>
+					</section>
 				</aside>
 			</div>
 		</div>
