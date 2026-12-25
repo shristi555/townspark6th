@@ -54,14 +54,14 @@ Create `backend/typebox_schemas/<domain>_models.ts` (reference: `backend/typebox
 
 Ensure the file exports the full set of schemas and PascalCase types required by `BaseService`'s 7 generics:
 
-| `BaseService` Generic | Schema | Type | Elysia Model Key |
-| :--- | :--- | :--- | :--- |
-| `TInsert` | `widgetInsertSchema` | `WidgetInsertBody` | `WidgetInsertBody` |
-| `TUpdate` | `widgetUpdateSchema` (`buildUpdateSchema(...)`) | `WidgetUpdateBody` | `WidgetUpdateBody` |
-| `TSelect` | `widgetSchema` | `Widget` | `Widget` (plus `WidgetList` if nested) |
-| `TDetails` | `widgetDetailsSchema` (distinct `$id`) | `WidgetDetails` | `WidgetDetails` |
-| `TSearchResult` | `widgetSearchResultSchema` (`withPagination(...)`) | `WidgetSearchResult` | `WidgetSearchResult` |
-| `TSearchFilterTSchema` / `TSearchFilter` | `widgetSearchFilterSchema` | `WidgetSearchFilterTSchema` / `WidgetSearchFilter` | `WidgetSearchFilter`, `WidgetSearchField`, `WidgetSortField` |
+| `BaseService` Generic                    | Schema                                             | Type                                               | Elysia Model Key                                             |
+| :--------------------------------------- | :------------------------------------------------- | :------------------------------------------------- | :----------------------------------------------------------- |
+| `TInsert`                                | `widgetInsertSchema`                               | `WidgetInsertBody`                                 | `WidgetInsertBody`                                           |
+| `TUpdate`                                | `widgetUpdateSchema` (`buildUpdateSchema(...)`)    | `WidgetUpdateBody`                                 | `WidgetUpdateBody`                                           |
+| `TSelect`                                | `widgetSchema`                                     | `Widget`                                           | `Widget` (plus `WidgetList` if nested)                       |
+| `TDetails`                               | `widgetDetailsSchema` (distinct `$id`)             | `WidgetDetails`                                    | `WidgetDetails`                                              |
+| `TSearchResult`                          | `widgetSearchResultSchema` (`withPagination(...)`) | `WidgetSearchResult`                               | `WidgetSearchResult`                                         |
+| `TSearchFilterTSchema` / `TSearchFilter` | `widgetSearchFilterSchema`                         | `WidgetSearchFilterTSchema` / `WidgetSearchFilter` | `WidgetSearchFilter`, `WidgetSearchField`, `WidgetSortField` |
 
 - Always define `<domain>UpdateSchema` via `buildUpdateSchema(...)` even if the service rejects updates in `updateImpl`.
 - Give `<domain>DetailsSchema` its own `t.Object(..., { $id: "<Domain>Details" })` rather than aliasing `<domain>Schema`.
