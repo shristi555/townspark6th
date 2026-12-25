@@ -5,6 +5,7 @@ declare global {
 	// this is needed or else the elysias date is inferred as Date$1 and will cause ts to complain.
 	// adding this only will fix all the issues with Date type in the frontend
 	type Date$1 = Date;
+	type AdminApproval = import("@townspark/backend/types").AdminApproval;
 	type AdminUser = import("@townspark/backend/types").AdminUser;
 	type AdminUserRole = import("@townspark/backend/types").AdminUserRole;
 	type App = import("@townspark/backend/types").App;
@@ -65,12 +66,15 @@ declare global {
 	type IssueInsertBody = import("@townspark/backend/types").IssueInsertBody;
 	type IssueOrderByFields = import("@townspark/backend/types").IssueOrderByFields;
 	type IssueProgress = import("@townspark/backend/types").IssueProgress;
+	type IssueProgressDetails = import("@townspark/backend/types").IssueProgressDetails;
 	type IssueProgressInsertBody = import("@townspark/backend/types").IssueProgressInsertBody;
 	type IssueProgressOrderByFields = import("@townspark/backend/types").IssueProgressOrderByFields;
 	type IssueProgressSearchFields = import("@townspark/backend/types").IssueProgressSearchFields;
 	type IssueProgressSearchFilter = import("@townspark/backend/types").IssueProgressSearchFilter;
 	type IssueProgressSearchFilterTSchema =
 		import("@townspark/backend/types").IssueProgressSearchFilterTSchema;
+	type IssueProgressSearchResult = import("@townspark/backend/types").IssueProgressSearchResult;
+	type IssueProgressUpdateBody = import("@townspark/backend/types").IssueProgressUpdateBody;
 	type IssueSearchFields = import("@townspark/backend/types").IssueSearchFields;
 	type IssueSearchFilter = import("@townspark/backend/types").IssueSearchFilter;
 	type IssueSearchFilterTSchema = import("@townspark/backend/types").IssueSearchFilterTSchema;
@@ -108,6 +112,7 @@ declare global {
 	type SignupBody = import("@townspark/backend/types").SignupBody;
 	type SortDirection = import("@townspark/backend/types").SortDirection;
 	type StripNeverProps = import("@townspark/backend/types").StripNeverProps;
+	type SuccessResponse = import("@townspark/backend/types").SuccessResponse;
 	type SuperUser = import("@townspark/backend/types").SuperUser;
 	type ToggleLikeResponse = import("@townspark/backend/types").ToggleLikeResponse;
 	type TstzRange = import("@townspark/backend/types").TstzRange;

@@ -285,6 +285,16 @@ export const zDeleteResponse = z.object({
   message: z.string()
 });
 
+export const zSuccessResponse = z.object({
+  success: z.boolean(),
+  message: z.string()
+});
+
+export const zAdminApproval = z.object({
+  isApproved: z.boolean(),
+  reason: z.string()
+});
+
 export const zIssueStatus = z.enum([
   'pending',
   'in_progress',
@@ -586,6 +596,34 @@ export const zIssueProgressInsertBody = z.object({
 });
 
 /**
+ * IssueProgressUpdateBody
+ *
+ * Model for updating a IssueProgress entity, all fields are optional
+ */
+export const zIssueProgressUpdateBody = z.object({
+  issueId: z.uuid().optional(),
+  title: z.string().max(200).optional(),
+  description: z.string().optional(),
+  newStatus: z.enum([
+    'pending',
+    'in_progress',
+    'resolved'
+  ]).optional().default('pending'),
+  proofImages: z.array(z.file().max(10485760, 'File must be smaller than 10 Mb').mime([
+    'image/jpeg',
+    'image/jpg',
+    'image/pjpeg',
+    'image/png',
+    'image/webp',
+    'image/avif',
+    'image/heic',
+    'image/heif',
+    'image/heic-sequence',
+    'image/heif-sequence'
+  ])).max(10, 'Maximum 10 proofImages allowed').min(1, 'At least 1 proofImages are required').nullish()
+});
+
+/**
  * A progress update of an issue
  */
 export const zIssueProgress = z.object({
@@ -606,6 +644,7 @@ export const zIssueProgress = z.object({
     'approved',
     'rejected'
   ]).default('pending'),
+  reviewReason: z.string().nullish().default(null),
   proofImages: z.array(z.string()).nullish().default(null)
 });
 
@@ -615,6 +654,42 @@ export const zIssueProgress = z.object({
  * The list of IssueProgress, with individual items of IssueProgress
  */
 export const zIssueProgressList = z.array(zIssueProgress);
+
+/**
+ * A progress update of an issue with its author details
+ */
+export const zIssueProgressDetails = z.object({
+  id: z.uuid(),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+  issueId: z.uuid(),
+  title: z.string().max(200),
+  description: z.string(),
+  newStatus: z.enum([
+    'pending',
+    'in_progress',
+    'resolved'
+  ]).default('pending'),
+  authorId: z.string(),
+  review: z.enum([
+    'pending',
+    'approved',
+    'rejected'
+  ]).default('pending'),
+  reviewReason: z.string().nullish().default(null),
+  proofImages: z.array(z.string()).nullish().default(null),
+  author: zUserProfile
+});
+
+/**
+ * IssueProgressSearchResult
+ *
+ * The search result of IssueProgress with pagination meta attached, its data field is the list of IssueProgress
+ */
+export const zIssueProgressSearchResult = z.object({
+  meta: zPaginationMeta,
+  data: z.array(zIssueProgress)
+});
 
 /**
  * The field to search the IssueProgress by, if given the result will be filtered according to this field, if not given all possible fields will be searched
@@ -638,7 +713,10 @@ export const zIssueProgressSearchFilter = z.object({
   orderByDirection: zSortDirection.nullish(),
   timeRange: zTstzRange.nullish(),
   page: z.coerce.number<number>().gte(0).default(1),
-  limit: z.coerce.number<number>().gte(0).default(20)
+  limit: z.coerce.number<number>().gte(0).default(20),
+  issueId: z.uuid().nullish().default(null),
+  review: zReviewStatus.nullish(),
+  newStatus: zIssueStatus.nullish()
 });
 
 /**
@@ -1272,6 +1350,36 @@ export const zToggleIssuesLikePath = z.object({
  * Response for status 200
  */
 export const zToggleIssuesLikeResponse = zIssueLikeResponse;
+
+/**
+ * The payload to give when submitting a progress update on an issue
+ */
+export const zInsertIssueProgressBody = zIssueProgressInsertBody;
+
+/**
+ * A progress update of an issue
+ */
+export const zInsertIssueProgressResponse = zIssueProgress;
+
+export const zGetIssueProgressByIdPath = z.object({
+  id: z.string()
+});
+
+/**
+ * A progress update of an issue with its author details
+ */
+export const zGetIssueProgressByIdResponse = zIssueProgressDetails;
+
+export const zApproveIssueProgressApplicationBody = zAdminApproval;
+
+export const zApproveIssueProgressApplicationPath = z.object({
+  progressId: z.string()
+});
+
+/**
+ * A progress update of an issue with its author details
+ */
+export const zApproveIssueProgressApplicationResponse = zIssueProgressDetails;
 
 /**
  * Response for status 200

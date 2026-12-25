@@ -5,6 +5,7 @@ import { globalErrorHandler } from "@/error_handler";
 import { optionalAuthPlugin } from "@/route-macros/auth-macro";
 
 import { getDetails } from "../open_api_helper";
+import { issueProgressRoutes } from "./progress_routes";
 import { IssueService } from "./service";
 
 const openApiDetails = getDetails("issues");
@@ -98,4 +99,5 @@ export const issueRoutes = new Elysia({
 				200: "IssueLikeResponse",
 			},
 		},
-	);
+	)
+	.use(issueProgressRoutes);

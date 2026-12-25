@@ -22,6 +22,13 @@
 			"when": 1798028445472,
 			"tag": "0002_curious_cassandra_nova",
 			"breakpoints": true
+		},
+		{
+			"idx": 3,
+			"version": "6",
+			"when": 1798179881897,
+			"tag": "0003_romantic_giant_man",
+			"breakpoints": true
 		}
 	]
 }

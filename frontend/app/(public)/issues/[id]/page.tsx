@@ -9,7 +9,7 @@ import { CommentForm } from "@/components/comments/comment-form";
 import { CommentThread } from "@/components/comments/comment-thread";
 import { formatRelativeTime } from "@/components/comments/comment-types";
 import UserAvatar from "@/components/image/avatar";
-import { IssueGallery } from "@/components/issues/issue-gallery";
+import ImageGallery from "@/components/image/image-gallery";
 import { ProgressTimeline, type TimelineEntry } from "@/components/issues/progress-timeline";
 import { MapViewOnly } from "@/components/map/map-only-view";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -137,7 +137,10 @@ export default async function IssueDetailsPage({ params }: IssueDetailsPageProps
 
 					{/* Media Gallery (0 KB JS: single AppImage or InlineGallery) */}
 					{validImages.length > 0 ? (
-						<IssueGallery images={validImages} priority />
+						<ImageGallery
+							additionalImages={validImages.slice(1)}
+							featuredImage={validImages[0]!}
+						/>
 					) : (
 						<div className="flex aspect-[16/10] w-full flex-col items-center justify-center gap-2 rounded-xl border border-border bg-card text-metadata">
 							<ImageOff className="size-8" aria-hidden="true" />

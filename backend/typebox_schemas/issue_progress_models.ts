@@ -9,11 +9,15 @@ import {
 import {
 	baseInsertSchemaProperties,
 	baseSelectSchemaProperties,
+	buildUpdateSchema,
 	listOfObject,
 	multipleImageInsert,
 	multipleImageSelect,
 	optional,
+	Ref,
+	userProfileSchema,
 	uuid,
+	withPagination,
 	type Infer,
 } from "./utility_types";
 
@@ -45,17 +49,43 @@ export const issueProgressInsertSchema = t.Object(
 );
 export type IssueProgressInsertBody = Infer<typeof issueProgressInsertSchema>;
 
+export const issueProgressUpdateSchema = buildUpdateSchema(issueProgressInsertSchema);
+export type IssueProgressUpdateBody = Infer<typeof issueProgressUpdateSchema>;
+
 export const issueProgressSchema = t.Object(
 	{
 		...baseSelectSchemaProperties,
 		...baseIssueProgressSchema.properties,
 		authorId: t.String({ description: "The id of the user who submitted this update" }),
 		review: reviewStatusSchema,
+		reviewReason: optional(
+			t.String({
+				description:
+					"The reason provided by the admin when approving or rejecting this progress update",
+			}),
+		),
 		proofImages: optional(multipleImageSelect("proof of progress")),
 	},
 	{ $id: "IssueProgress", description: "A progress update of an issue" },
 );
 export type IssueProgress = Infer<typeof issueProgressSchema>;
+
+export const issueProgressListSchema = listOfObject(issueProgressSchema);
+
+export const issueProgressSearchResultSchema = withPagination(issueProgressSchema);
+export type IssueProgressSearchResult = Infer<typeof issueProgressSearchResultSchema>;
+
+export const issueProgressDetailsSchema = t.Object(
+	{
+		...issueProgressSchema.properties,
+		author: Ref(userProfileSchema),
+	},
+	{
+		$id: "IssueProgressDetails",
+		description: "A progress update of an issue with its author details",
+	},
+);
+export type IssueProgressDetails = Infer<typeof issueProgressDetailsSchema>;
 
 export const issueProgressSearchFields = ["title", "description"] as const;
 export type IssueProgressSearchFields = (typeof issueProgressSearchFields)[number];
@@ -71,23 +101,38 @@ export const issueProgressOrderByFieldSchema = buildOrderByFieldEnum(issueProgre
 	itemName: "issueProgress",
 });
 
-export const issueProgressSearchFilterSchema = buildSearchFilterSchema({
+const _issueProgressSearchFilterSchema = buildSearchFilterSchema({
 	itemName: "issueProgress",
 	searchFields: issueProgressSearchFieldSchema,
 	orderByFields: issueProgressOrderByFieldSchema,
 	queryExamples: ["repair started"],
 });
+
+export const issueProgressSearchFilterSchema = t.Object(
+	{
+		..._issueProgressSearchFilterSchema.properties,
+		issueId: optional(uuid("issue to filter progress updates by")),
+		review: optional(Ref(reviewStatusSchema)),
+		newStatus: optional(Ref(issueStatusSchema)),
+	},
+	{
+		$id: "IssueProgressSearchFilter",
+		title: "IssueProgressSearchFilter",
+		description: "The search filter for IssueProgress",
+	},
+);
 export type IssueProgressSearchFilter = Infer<typeof issueProgressSearchFilterSchema>;
 export type IssueProgressSearchFilterTSchema = typeof issueProgressSearchFilterSchema;
-
-export const issueProgressListSchema = listOfObject(issueProgressSchema);
 
 export const issueProgressElysiaModels = new Elysia({
 	name: "issue-progress-models",
 }).model({
 	IssueProgressInsertBody: issueProgressInsertSchema,
+	IssueProgressUpdateBody: issueProgressUpdateSchema,
 	IssueProgress: issueProgressSchema,
 	IssueProgressList: issueProgressListSchema,
+	IssueProgressDetails: issueProgressDetailsSchema,
+	IssueProgressSearchResult: issueProgressSearchResultSchema,
 	// search filters
 	IssueProgressSearchFilter: issueProgressSearchFilterSchema,
 	IssueProgressSearchField: issueProgressSearchFieldSchema,

@@ -1,0 +1,1 @@
+ALTER TABLE `issue_updates` ADD `review_reason` text;

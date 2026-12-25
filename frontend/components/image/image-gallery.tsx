@@ -1,5 +1,5 @@
 // components/gallery/image-gallery.tsx
-import { Camera, Images } from "lucide-react";
+import { Images } from "lucide-react";
 import { useId } from "react";
 
 import { AppImage } from "@/components/image/app-image";
@@ -46,11 +46,6 @@ export function ImageGallery({
 						className="bg-muted object-cover transition-transform duration-700 group-hover/gallery:scale-[1.02]"
 					/>
 					<div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-60 transition-opacity group-hover/gallery:opacity-40" />
-
-					<div className="pointer-events-none absolute bottom-4 left-4 flex items-center gap-2 rounded-full border border-white/10 bg-black/60 px-3.5 py-1.5 text-xs font-semibold text-white backdrop-blur-md sm:bottom-5 sm:left-5">
-						<Camera className="size-3.5 text-primary" aria-hidden="true" />
-						<span>Destination Highlights</span>
-					</div>
 
 					{allImages.length > 1 && (
 						<div className="pointer-events-none absolute right-4 bottom-4 flex items-center gap-1.5 rounded-full border border-white/10 bg-black/60 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md sm:right-5 sm:bottom-5 md:hidden">

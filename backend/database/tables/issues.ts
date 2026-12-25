@@ -72,6 +72,7 @@ export const issueUpdates = pgTable(
 		proofImages: json("proof_images").$type<string[]>(),
 		newStatus: issueStatusEnum("new_status").notNull(),
 		review: updateReviewEnum("review").notNull().default("approved"),
+		reviewReason: text("review_reason"),
 	},
 	(t) => [index("idx_issue_updates_issue").on(t.issueId, t.createdAt)],
 );
