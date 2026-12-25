@@ -83,9 +83,11 @@ commit
 commit.ps1
 push
 
+*.md
+
 *.zip
 # sql/
-AGENTS.md
+!AGENTS.md
 GEMINI.md
 Gemini.md
 *.md
@@ -101,6 +103,9 @@ Gemini.md
 !about-us.md
 !changelog.md
 !api-docs.md
+
+!SKILL.md
+
 sql/full-*.sql
 build_log_*.txt
 tsc-*.txt
@@ -111,7 +116,6 @@ pnpm*
 .commit.ps1
 
 
-*.md
 .serena/
 .opencode/
 opencode.json
@@ -144,7 +148,7 @@ sharp-install/*
 .bruno
 !zscripts/*
 
-.agents
+# .agents
 
 # openapi docs auto generated 
 swagger_*.json
