@@ -4,6 +4,7 @@ import { Elysia } from "elysia";
 
 import { auth, trustedOrigins } from "./auth/better-auth-config";
 import { authModule } from "./auth/routes";
+import { adminRoutes } from "./features/admin/routes";
 import { IssueCategorysRoutes } from "./features/categories/routes";
 import { issueCommentsRoutes } from "./features/comments/routes";
 import { issueRoutes } from "./features/issues/routes";
@@ -49,7 +50,8 @@ export const app = new Elysia({
 	.use(issueCommentsRoutes)
 	.use(IssueCategorysRoutes)
 	.use(issueRoutes)
-	.use(profileRoutes);
+	.use(profileRoutes)
+	.use(adminRoutes);
 
 if (import.meta.main) {
 	const port = process.env.PORT ?? 6969;

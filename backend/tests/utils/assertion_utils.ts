@@ -1,10 +1,7 @@
 import { expect } from "bun:test";
 
-import {
-	type ToggleLikeResponse,
-	paginationProperties,
-	toggleLikeResponseSchema,
-} from "@database/typebox_types/utility_types";
+import { type ToggleLikeResponse, toggleLikeResponseSchema } from "@schemas/issue_like_models";
+import { paginationMetaSchema } from "@schemas/utility_types";
 import type { TSchema } from "@sinclair/typebox";
 import type { StatusMap } from "elysia";
 
@@ -83,7 +80,7 @@ function checkSearchData(
 		);
 	}
 
-	const metaCheck = checkSchema(payload.meta, paginationProperties.meta);
+	const metaCheck = checkSchema(payload.meta, paginationMetaSchema);
 	if (!metaCheck.pass) return metaCheck;
 
 	return ok(

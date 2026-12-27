@@ -96,6 +96,15 @@ Reference: `backend/src/features/issues/service.ts` and `backend/src/features/ba
 - In `search`: build `dbFilters = this.buildDbFilters(filters, conditions)`, run `findMany` and `db.$count(table, dbFilters.where)` in `Promise.all`, and return `{ data, meta: this.getMeta(filters, count) }`.
 - Throw errors via `@error` factories (`BadRequestError`, `NotFoundError`, `ForbiddenError`, etc.) with `CallerErrorContext`.
 
+### Non-`BaseService` Domains (e.g. `profile/`, `admin/`)
+
+For dashboard, aggregation, or cross-domain endpoints that do not map to a CRUD `BaseService`:
+
+- Create a standalone singleton (`class _AdminService` → `export const AdminService = new _AdminService()`) and enforce authorization at **both** the route level (`adminOnlyProtection` / `authPlugin`) and the service level (`user.ensureAdmin(...)` / `user.ensureLoggedIn(...)`).
+- Put standalone TypeBox schemas in `backend/typebox_schemas/<domain>_models.ts` (using `withPagination(...)` for paginated lists) and register the `.model(...)` plugin in `elysia_models.ts`.
+- **Reuse existing routes** rather than duplicating endpoints (e.g., reuse `PATCH /issues/progress/approve/:progressId` for admin progress approval/rejection).
+- **SQLite nested-relation `extras` gotcha**: Drizzle's `.mapWith(Boolean)` / `.mapWith(Number)` is not applied inside nested `with: { relation: { extras: ... } }` JSON aggregates in SQLite (`exists(...)` returns `0`/`1`). Explicitly coerce `Boolean(...)` / `Number(...)` on mapped nested relation fields so responses match TypeBox schemas in both SQLite and PostgreSQL.
+
 ## 4. Implement Routes & Mount in `src/index.ts`
 
 Create `backend/src/features/<domain>/routes.ts` (reference: `backend/src/features/issues/routes.ts`):

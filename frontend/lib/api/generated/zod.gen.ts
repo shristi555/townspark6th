@@ -993,6 +993,64 @@ export const zUserProfileDetails = z.object({
 	reportedIssues: z.array(zIssue),
 });
 
+/**
+ * Overall issue and update approval statistics for the admin dashboard
+ */
+export const zAdminStats = z.object({
+	totalIssues: z.coerce.number<number>().default(0),
+	pendingIssues: z.coerce.number<number>().default(0),
+	inProgressIssues: z.coerce.number<number>().default(0),
+	resolvedIssues: z.coerce.number<number>().default(0),
+	pendingUpdateApprovals: z.coerce.number<number>().default(0),
+});
+
+/**
+ * An issue progress update request joined with its author and parent issue
+ */
+export const zAdminUpdateApproval = z.object({
+	id: z.uuid(),
+	createdAt: z.iso.datetime(),
+	updatedAt: z.iso.datetime(),
+	issueId: z.uuid(),
+	title: z.string().max(200),
+	description: z.string(),
+	newStatus: z.enum(["pending", "in_progress", "resolved"]).default("pending"),
+	authorId: z.string(),
+	review: z.enum(["pending", "approved", "rejected"]).default("pending"),
+	reviewReason: z.string().nullish().default(null),
+	proofImages: z.array(z.string()).nullish().default(null),
+	author: zUserProfile,
+	issue: zIssue,
+});
+
+/**
+ * AdminUpdateApprovalList
+ *
+ * The list of AdminUpdateApproval, with individual items of AdminUpdateApproval
+ */
+export const zAdminUpdateApprovalList = z.array(zAdminUpdateApproval);
+
+/**
+ * AdminUpdateApprovalSearchResult
+ *
+ * The search result of AdminUpdateApproval with pagination meta attached, its data field is the list of AdminUpdateApproval
+ */
+export const zAdminUpdateApprovalSearchResult = z.object({
+	meta: zPaginationMeta,
+	data: z.array(zAdminUpdateApproval),
+});
+
+/**
+ * AdminUpdateApprovalQuery
+ *
+ * Query parameters for listing issue update approvals (defaults to pending review status)
+ */
+export const zAdminUpdateApprovalQuery = z.object({
+	page: z.coerce.number<number>().gte(0).default(1),
+	limit: z.coerce.number<number>().gte(0).default(20),
+	review: zReviewStatus.nullish(),
+});
+
 export const zGetPublicMediaPath = z.object({
 	"*": z.string().min(1),
 });
@@ -1387,3 +1445,19 @@ export const zGetProfileByIdPath = z.object({
  * Response for status 200
  */
 export const zGetProfileByIdResponse = zUserProfileDetails;
+
+/**
+ * Overall issue and update approval statistics for the admin dashboard
+ */
+export const zGetAdminStatsResponse = zAdminStats;
+
+export const zGetAdminUpdateApprovalsQuery = z.object({
+	page: z.coerce.number<number>().gte(0).default(1),
+	limit: z.coerce.number<number>().gte(0).default(20),
+	review: zReviewStatus.nullish(),
+});
+
+/**
+ * The search result of AdminUpdateApproval with pagination meta attached, its data field is the list of AdminUpdateApproval
+ */
+export const zGetAdminUpdateApprovalsResponse = zAdminUpdateApprovalSearchResult;

@@ -27,4 +27,4 @@ z.config({
 	},
 });
 
-export * from "./zod.gen";
+export * from "../api/generated/zod.gen";

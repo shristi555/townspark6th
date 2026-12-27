@@ -1,5 +1,6 @@
 import Elysia from "elysia";
 
+import { adminElysiaModels } from "./admin_models";
 import { categoryElysiaModels } from "./category_models";
 import { enumElysiaModels } from "./enums";
 import { issueCommentElysiaModels } from "./issue_comment_models";
@@ -21,4 +22,5 @@ export const elysiaModels = new Elysia({
 	.use(issueCommentElysiaModels)
 	.use(issueLikeElysiaModels)
 	.use(issueElysiaModels)
-	.use(profileElysiaModels);
+	.use(profileElysiaModels)
+	.use(adminElysiaModels);

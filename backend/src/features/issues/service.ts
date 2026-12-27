@@ -30,7 +30,7 @@ import {
 } from "../base_service";
 import { getCommentExtraFields } from "../comments/service";
 
-function getExtraFields(user: AppUser, issueIdCol: AnyColumn = issues.id) {
+export function getExtraFields(user: AppUser, issueIdCol: AnyColumn = issues.id) {
 	return {
 		likesCount:
 			sql<number>`(select count(*) from ${issueLikes} where ${qualifiedCol(issueLikes.issueId)} = ${qualifiedCol(issueIdCol)})`
