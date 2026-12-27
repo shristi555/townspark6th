@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 
 import { db } from "@orm/client";
+import type { AdminUpdateApproval, AdminUpdateApprovalSearchResult } from "@schemas/admin_models";
+import type { IssueProgressDetails } from "@schemas/issue_progress_models";
 import { user } from "@tables/auth";
 import { issueCategories } from "@tables/categories";
 import { issues, issueUpdates } from "@tables/issues";
@@ -10,6 +12,48 @@ import { AuthUser, OptionalUser } from "@/auth/user_class";
 import { AdminService } from "@/features/admin/service";
 import { IssueProgressService } from "@/features/issues/progress_service";
 import { app } from "@/index";
+
+function extractCookieHeader(response: Response): string {
+	const setCookies = response.headers.getSetCookie?.() ?? [];
+	const pairs: string[] = [];
+	for (const raw of setCookies) {
+		const pair = raw.split(";")[0]?.trim();
+		if (pair) pairs.push(pair);
+	}
+	return pairs.join("; ");
+}
+
+async function signupForCookie(
+	email: string,
+	name: string,
+	role: "user" | "admin",
+): Promise<{ userId: string; cookieHeader: string }> {
+	const formData = new FormData();
+	formData.append("name", name);
+	formData.append("email", email);
+	formData.append("password", "AdminTestPass123!");
+
+	const res = await app.handle(
+		new Request("http://localhost/auth/signup", {
+			method: "POST",
+			body: formData,
+		}),
+	);
+	if (res.status !== 200) {
+		const text = await res.text();
+		throw new Error(`Failed to signup HTTP test user (${email}): ${res.status} ${text}`);
+	}
+
+	const cookieHeader = extractCookieHeader(res);
+	const data = (await res.json()) as { user: { id: string } };
+	const userId = data.user.id;
+
+	if (role === "admin") {
+		await db.update(user).set({ role: "admin" }).where(eq(user.id, userId));
+	}
+
+	return { userId, cookieHeader };
+}
 
 function makeAuthUser(id: string, role: "user" | "admin", suffix: string): AuthUser {
 	const now = new Date();
@@ -66,6 +110,10 @@ describe("AdminService & /admin routes", () => {
 		pendingUpdateApprovals: number;
 	};
 	let pendingUpdateId = "";
+	let httpUserId = "";
+	let httpUserCookie = "";
+	let httpAdminId = "";
+	let httpAdminCookie = "";
 
 	beforeAll(async () => {
 		const now = new Date();
@@ -98,6 +146,22 @@ describe("AdminService & /admin routes", () => {
 				role: "admin",
 			},
 		]);
+
+		const httpUser = await signupForCookie(
+			`admin-http-user-${suffix}@example.com`,
+			`Admin HTTP User ${suffix}`,
+			"user",
+		);
+		httpUserId = httpUser.userId;
+		httpUserCookie = httpUser.cookieHeader;
+
+		const httpAdmin = await signupForCookie(
+			`admin-http-admin-${suffix}@example.com`,
+			`Admin HTTP Admin ${suffix}`,
+			"admin",
+		);
+		httpAdminId = httpAdmin.userId;
+		httpAdminCookie = httpAdmin.cookieHeader;
 
 		baselineStats = await AdminService.getStats(admin);
 
@@ -164,10 +228,17 @@ describe("AdminService & /admin routes", () => {
 		await db.delete(issueUpdates).where(inArray(issueUpdates.issueId, allIssueIds));
 		await db.delete(issues).where(inArray(issues.id, allIssueIds));
 		await db.delete(issueCategories).where(eq(issueCategories.id, categoryId));
-		await db.delete(user).where(inArray(user.id, [reporterId, contributorId, adminId]));
+		await db
+			.delete(user)
+			.where(
+				inArray(
+					user.id,
+					[reporterId, contributorId, adminId, httpUserId, httpAdminId].filter(Boolean),
+				),
+			);
 	});
 
-	test("blocks unauthenticated HTTP requests to /admin/stats and /admin/update-approvals", async () => {
+	test("blocks unauthenticated HTTP requests to /admin/stats, /admin/update-approvals, and /admin/update-approvals/:id", async () => {
 		const statsRes = await app.handle(new Request("http://localhost/admin/stats"));
 		expect(statsRes.status).toBe(401);
 
@@ -175,6 +246,20 @@ describe("AdminService & /admin routes", () => {
 			new Request("http://localhost/admin/update-approvals"),
 		);
 		expect(approvalsRes.status).toBe(401);
+
+		const detailRes = await app.handle(
+			new Request(`http://localhost/admin/update-approvals/${pendingUpdateId}`),
+		);
+		expect(detailRes.status).toBe(401);
+	});
+
+	test("blocks non-admin HTTP requests to /admin/update-approvals/:id with 401", async () => {
+		const detailRes = await app.handle(
+			new Request(`http://localhost/admin/update-approvals/${pendingUpdateId}`, {
+				headers: { Cookie: httpUserCookie },
+			}),
+		);
+		expect(detailRes.status).toBe(401);
 	});
 
 	test("blocks non-admin and guest users at the service layer", async () => {
@@ -183,6 +268,27 @@ describe("AdminService & /admin routes", () => {
 		await expect(
 			AdminService.getUpdateApprovals({ page: 1, limit: 20 }, contributor),
 		).rejects.toMatchObject({ status: 401 });
+		await expect(
+			AdminService.getUpdateApprovalById(pendingUpdateId, guest),
+		).rejects.toMatchObject({ status: 401 });
+		await expect(
+			AdminService.getUpdateApprovalById(pendingUpdateId, contributor),
+		).rejects.toMatchObject({ status: 401 });
+	});
+
+	test("returns 404 for non-existent update approval ID in service and HTTP route", async () => {
+		const nonExistentId = Bun.randomUUIDv7();
+
+		await expect(
+			AdminService.getUpdateApprovalById(nonExistentId, admin),
+		).rejects.toMatchObject({ status: 404 });
+
+		const res = await app.handle(
+			new Request(`http://localhost/admin/update-approvals/${nonExistentId}`, {
+				headers: { Cookie: httpAdminCookie },
+			}),
+		);
+		expect(res.status).toBe(404);
 	});
 
 	test("returns accurate overall issue and pending approval stats for admin", async () => {
@@ -215,6 +321,43 @@ describe("AdminService & /admin routes", () => {
 		expect(typeof match?.issue.isLiked).toBe("boolean");
 	});
 
+	test("returns full AdminUpdateApproval details with normalized extras by ID in service and HTTP route", async () => {
+		const item = await AdminService.getUpdateApprovalById(pendingUpdateId, admin);
+
+		expect(item.id).toBe(pendingUpdateId);
+		expect(item.title).toBe(`Community fix report ${suffix}`);
+		expect(item.description).toBe("Crew arrived and repaired the broken section");
+		expect(item.newStatus).toBe("resolved");
+		expect(item.review).toBe("pending");
+		expect(item.author.id).toBe(contributorId);
+		expect(item.issue.id).toBe(pendingIssueId);
+		expect(item.issue.category.id).toBe(categoryId);
+		expect(item.issue.reporter.id).toBe(reporterId);
+		expect(typeof item.issue.likesCount).toBe("number");
+		expect(typeof item.issue.commentsCount).toBe("number");
+		expect(typeof item.issue.isLiked).toBe("boolean");
+
+		const res = await app.handle(
+			new Request(`http://localhost/admin/update-approvals/${pendingUpdateId}`, {
+				headers: { Cookie: httpAdminCookie },
+			}),
+		);
+		expect(res.status).toBe(200);
+		const httpBody = (await res.json()) as AdminUpdateApproval;
+		expect(httpBody.id).toBe(pendingUpdateId);
+		expect(httpBody.title).toBe(`Community fix report ${suffix}`);
+		expect(httpBody.description).toBe("Crew arrived and repaired the broken section");
+		expect(httpBody.newStatus).toBe("resolved");
+		expect(httpBody.review).toBe("pending");
+		expect(httpBody.author.id).toBe(contributorId);
+		expect(httpBody.issue.id).toBe(pendingIssueId);
+		expect(httpBody.issue.category.id).toBe(categoryId);
+		expect(httpBody.issue.reporter.id).toBe(reporterId);
+		expect(typeof httpBody.issue.likesCount).toBe("number");
+		expect(typeof httpBody.issue.commentsCount).toBe("number");
+		expect(typeof httpBody.issue.isLiked).toBe("boolean");
+	});
+
 	test("approving via existing IssueProgressService updates stats and moves item out of pending queue", async () => {
 		await IssueProgressService.approve(
 			pendingUpdateId,
@@ -238,5 +381,141 @@ describe("AdminService & /admin routes", () => {
 		expect(approvedItem).toBeDefined();
 		expect(approvedItem?.review).toBe("approved");
 		expect(approvedItem?.issue.status).toBe("resolved");
+	});
+
+	test("rejecting via HTTP PATCH /issues/progress/approve/:progressId preserves parent issue status, lists under ?review=rejected, and blocks re-review with 400", async () => {
+		const pendingToReject = await IssueProgressService.insert(
+			{
+				issueId: inProgressIssueId,
+				title: `Reject candidate update ${suffix}`,
+				description: "Claiming issue is resolved without sufficient proof",
+				newStatus: "resolved",
+			},
+			contributor,
+		);
+		const rejectReason = "Insufficient photographic proof";
+
+		// Non-admin cannot reject via HTTP
+		const nonAdminRejectRes = await app.handle(
+			new Request(`http://localhost/issues/progress/approve/${pendingToReject.id}`, {
+				method: "PATCH",
+				headers: {
+					Cookie: httpUserCookie,
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({ isApproved: false, reason: rejectReason }),
+			}),
+		);
+		expect(nonAdminRejectRes.status).toBe(401);
+
+		// Admin rejects via HTTP
+		const rejectRes = await app.handle(
+			new Request(`http://localhost/issues/progress/approve/${pendingToReject.id}`, {
+				method: "PATCH",
+				headers: {
+					Cookie: httpAdminCookie,
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({ isApproved: false, reason: rejectReason }),
+			}),
+		);
+		expect(rejectRes.status).toBe(200);
+		const rejectBody = (await rejectRes.json()) as IssueProgressDetails;
+		expect(rejectBody.id).toBe(pendingToReject.id);
+		expect(rejectBody.review).toBe("rejected");
+		expect(rejectBody.reviewReason).toBe(rejectReason);
+
+		// GET /admin/update-approvals/:id reflects rejected review + reason and keeps parent issue.status unchanged
+		const detailRes = await app.handle(
+			new Request(`http://localhost/admin/update-approvals/${pendingToReject.id}`, {
+				headers: { Cookie: httpAdminCookie },
+			}),
+		);
+		expect(detailRes.status).toBe(200);
+		const detailBody = (await detailRes.json()) as AdminUpdateApproval;
+		expect(detailBody.id).toBe(pendingToReject.id);
+		expect(detailBody.review).toBe("rejected");
+		expect(detailBody.reviewReason).toBe(rejectReason);
+		expect(detailBody.issue.id).toBe(inProgressIssueId);
+		expect(detailBody.issue.status).toBe("in_progress");
+
+		// GET /admin/update-approvals?review=rejected includes the rejected item
+		const rejectedListRes = await app.handle(
+			new Request("http://localhost/admin/update-approvals?review=rejected&limit=50", {
+				headers: { Cookie: httpAdminCookie },
+			}),
+		);
+		expect(rejectedListRes.status).toBe(200);
+		const rejectedListBody = (await rejectedListRes.json()) as AdminUpdateApprovalSearchResult;
+		const listedRejected = rejectedListBody.data.find((item) => item.id === pendingToReject.id);
+		expect(listedRejected).toBeDefined();
+		expect(listedRejected?.review).toBe("rejected");
+		expect(listedRejected?.reviewReason).toBe(rejectReason);
+		expect(listedRejected?.issue.status).toBe("in_progress");
+
+		// Re-reviewing an already-reviewed item returns 400
+		const reReviewRejectedRes = await app.handle(
+			new Request(`http://localhost/issues/progress/approve/${pendingToReject.id}`, {
+				method: "PATCH",
+				headers: {
+					Cookie: httpAdminCookie,
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({ isApproved: true, reason: "Re-review attempt" }),
+			}),
+		);
+		expect(reReviewRejectedRes.status).toBe(400);
+
+		const reReviewApprovedRes = await app.handle(
+			new Request(`http://localhost/issues/progress/approve/${pendingUpdateId}`, {
+				method: "PATCH",
+				headers: {
+					Cookie: httpAdminCookie,
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({ isApproved: false, reason: "Re-review attempt" }),
+			}),
+		);
+		expect(reReviewApprovedRes.status).toBe(400);
+	});
+
+	test("normalizes fractional, overflowing, and out-of-bounds pagination query params on GET /admin/update-approvals", async () => {
+		const cases: ReadonlyArray<{
+			query: string;
+			expectedPage?: number;
+			expectedLimit?: number;
+			expectEmptyWithPrev?: boolean;
+		}> = [
+			{ query: "limit=2.5", expectedLimit: 2 },
+			{ query: "page=1.5", expectedPage: 1 },
+			{ query: "page=1e30", expectedPage: 1_000_000_000, expectEmptyWithPrev: true },
+			{
+				query: "page=99999999999999999999",
+				expectedPage: 1_000_000_000,
+				expectEmptyWithPrev: true,
+			},
+			{ query: "limit=1000", expectedLimit: 100 },
+		];
+
+		for (const testCase of cases) {
+			const res = await app.handle(
+				new Request(`http://localhost/admin/update-approvals?${testCase.query}`, {
+					headers: { Cookie: httpAdminCookie },
+				}),
+			);
+			expect(res.status).toBe(200);
+			const body = (await res.json()) as AdminUpdateApprovalSearchResult;
+
+			if (testCase.expectedPage !== undefined) {
+				expect(body.meta.page).toBe(testCase.expectedPage);
+			}
+			if (testCase.expectedLimit !== undefined) {
+				expect(body.meta.limit).toBe(testCase.expectedLimit);
+			}
+			if (testCase.expectEmptyWithPrev) {
+				expect(body.data).toEqual([]);
+				expect(body.meta.hasPreviousPage).toBe(true);
+			}
+		}
 	});
 });

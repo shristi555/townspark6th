@@ -54,4 +54,23 @@ export const adminRoutes = new Elysia({
 				200: "AdminUpdateApprovalSearchResult",
 			},
 		},
+	)
+	.get(
+		"/update-approvals/:id",
+		async ({ params, user, status }) => {
+			const data = await AdminService.getUpdateApprovalById(params.id, user);
+			return status(200, data);
+		},
+		{
+			detail: {
+				...openApiDetails.forAdminSelect,
+				summary: "Get issue update approval details for admin review",
+				description:
+					"Returns a single issue progress update request joined with its author and parent issue (Needs admin privileges)",
+				operationId: "getAdminUpdateApprovalById",
+			},
+			response: {
+				200: "AdminUpdateApproval",
+			},
+		},
 	);

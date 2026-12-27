@@ -10,10 +10,24 @@ import { issues, issueUpdates } from "@tables/issues";
 import { desc, eq } from "drizzle-orm";
 
 import type { AppUser } from "@/auth/user_class";
+import { NotFoundError } from "@/error_handler";
 
 import { getExtraFields as getIssueExtraFields } from "../issues/service";
 
 class _AdminService {
+	private normalizeUpdateApprovalRow(row: AdminUpdateApproval): AdminUpdateApproval {
+		// Normalize SQLite nested-relation extras (exists() -> 0/1, count() -> number)
+		return {
+			...row,
+			issue: {
+				...row.issue,
+				likesCount: Number(row.issue.likesCount),
+				commentsCount: Number(row.issue.commentsCount),
+				isLiked: Boolean(row.issue.isLiked),
+			},
+		};
+	}
+
 	async getStats(user: AppUser): Promise<AdminStats> {
 		user.ensureAdmin({
 			operation: "get admin stats",
@@ -52,8 +66,14 @@ class _AdminService {
 			user: user.errorContext,
 		});
 
-		const page = Math.max(1, query.page ?? 1);
-		const limit = Math.max(1, query.limit ?? 20);
+		const rawPage =
+			query.page !== undefined && Number.isFinite(query.page) ? Math.trunc(query.page) : 1;
+		const page = Math.min(1_000_000_000, Math.max(1, rawPage));
+		const rawLimit =
+			query.limit !== undefined && Number.isFinite(query.limit)
+				? Math.trunc(query.limit)
+				: 20;
+		const limit = Math.min(100, Math.max(1, rawLimit));
 		const offset = (page - 1) * limit;
 		const review = query.review ?? "pending";
 		const whereCondition = eq(issueUpdates.review, review);
@@ -78,16 +98,9 @@ class _AdminService {
 			db.$count(issueUpdates, whereCondition),
 		]);
 
-		// Normalize SQLite nested-relation extras (exists() -> 0/1, count() -> number)
-		const data: AdminUpdateApproval[] = rawRows.map((row) => ({
-			...row,
-			issue: {
-				...row.issue,
-				likesCount: Number(row.issue.likesCount),
-				commentsCount: Number(row.issue.commentsCount),
-				isLiked: Boolean(row.issue.isLiked),
-			},
-		}));
+		const data: AdminUpdateApproval[] = rawRows.map((row) =>
+			this.normalizeUpdateApprovalRow(row),
+		);
 
 		const totalPages = Math.max(1, Math.ceil(totalItems / limit));
 		const meta: PaginationMeta = {
@@ -103,6 +116,37 @@ class _AdminService {
 			data,
 			meta,
 		};
+	}
+
+	async getUpdateApprovalById(id: string, user: AppUser): Promise<AdminUpdateApproval> {
+		user.ensureAdmin({
+			operation: "get admin update approval by id",
+			user: user.errorContext,
+		});
+
+		const row = await db.query.issueUpdates.findFirst({
+			where: eq(issueUpdates.id, id),
+			with: {
+				author: true,
+				issue: {
+					extras: (fields) => getIssueExtraFields(user, fields.id),
+					with: {
+						category: true,
+						reporter: true,
+					},
+				},
+			},
+		});
+
+		if (!row) {
+			throw NotFoundError(`Update approval with id ${id} does not exist`, {
+				user: user.errorContext,
+				operation: "get admin update approval by id",
+				cause: `Issue update ${id} not found`,
+			});
+		}
+
+		return this.normalizeUpdateApprovalRow(row);
 	}
 }
 

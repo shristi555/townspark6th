@@ -1,21 +1,19 @@
 import { getServerUser } from "@auth/server_side_service";
 import type { AppUser } from "@auth/user_class";
 
-import { AppLayout } from "@/components/app-layout";
+import { AdminShell } from "@/components/admin/admin-shell";
 
-export default async function LoggedLayout({
+export default async function AdminLayout({
 	children,
 }: Readonly<{
 	children: React.ReactNode;
 }>) {
 	const user: AppUser = await getServerUser();
 
-	/**
-	 * For more better handling, and best security
-	 * ensure that this route group is hidden entirely with 404 for non logged users
-	 * or non admin users
-	 */
-	user.ensureAdmin();
+	user.ensureAdmin({
+		loginRedirect: "/login",
+		forbiddenRedirect: "/",
+	});
 
-	return <AppLayout>{children}</AppLayout>;
+	return <AdminShell user={user.user}>{children}</AdminShell>;
 }

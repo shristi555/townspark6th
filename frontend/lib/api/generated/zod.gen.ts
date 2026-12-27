@@ -1461,3 +1461,12 @@ export const zGetAdminUpdateApprovalsQuery = z.object({
  * The search result of AdminUpdateApproval with pagination meta attached, its data field is the list of AdminUpdateApproval
  */
 export const zGetAdminUpdateApprovalsResponse = zAdminUpdateApprovalSearchResult;
+
+export const zGetAdminUpdateApprovalByIdPath = z.object({
+	id: z.string(),
+});
+
+/**
+ * An issue progress update request joined with its author and parent issue
+ */
+export const zGetAdminUpdateApprovalByIdResponse = zAdminUpdateApproval;
