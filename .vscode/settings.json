@@ -1,15 +1,37 @@
 {
 	// --- TS Language Server Performance & Single-Project Configuration ---
+
 	"typescript.tsserver.useSyntaxServer": "never",
-	"typescript.tsserver.maxTsServerMemory": 2048,
+	"typescript.disableAutomaticTypeAcquisition": true,
+	"typescript.tsserver.maxTsServerMemory": 1536,
+	"typescript.tsserver.log": "off",
 	"typescript.tsserver.experimental.enableProjectDiagnostics": false,
-	"typescript.tsserver.enableRegionDiagnostics": false,
-	"typescript.preferences.preferTypeOnlyAutoImports": true,
-	"javascript.updateImportsOnFileMove.enabled": "always",
-	"typescript.updateImportsOnFileMove.enabled": "always",
-	// CRITICAL FIX 1: Re-enable validation so TypeScript can compute autocomplete tokens
-	"typescript.validate.enable": true,
-	"typescript.autoClosingTags": true,
+	"typescript.preferences.includePackageJsonAutoImports": "off",
+	"typescript.preferences.autoImportFileExcludePatterns": [
+		"**/dist/**",
+		"**/dist-types/**",
+		"**/components-old/**",
+		"**/.next/**"
+	],
+	"typescript.tsserver.watchOptions": {
+		"excludeDirectories": [
+			"**/node_modules",
+			"**/.next",
+			"**/dist",
+			"**/dist-types",
+			"**/components-old"
+		]
+	},
+	"files.watcherExclude": {
+		"**/.git/objects/**": true,
+		"**/.next/**": true,
+		"**/node_modules/**": true,
+		"**/dist/**": true,
+		"**/dist-types/**": true,
+		"**/components-old/**": true,
+		"**/.git/subtree-cache/**": true,
+		"**/.output/**": true
+	},
 	// dont use in antigravity since it dont support new tsgo better set explicit in global settings
 	// "typescript.tsdk": "./node_modules/typescript",
 
@@ -90,14 +112,7 @@
 	"editor.snippetSuggestions": "bottom",
 	"editor.tabCompletion": "on",
 	//
-	"files.watcherExclude": {
-		"**/.git/objects/**": true,
-		"**/.git/subtree-cache/**": true,
-		"**/node_modules/**": true,
-		"**/.output/**": true,
-		"**/dist/**": true,
-		"**/.next/**": true
-	},
+
 	"search.exclude": {
 		"**/node_modules": true,
 		"**/.output": true,
@@ -170,25 +185,6 @@
 			"source.fixAll.oxc": "always",
 			"source.format.oxc": "always"
 		}
-	},
-	"[vue]": {
-		"editor.defaultFormatter": "oxc.oxc-vscode",
-		"editor.formatOnSave": false,
-		"editor.codeActionsOnSave": {
-			"source.organizeImports": "always",
-			"source.fixAll.oxc": "always",
-			"source.format.oxc": "always"
-		}
-	},
-	//
-	//
-	// TOML CONFIGS
-	///
-	///
-	"[toml]": {
-		"editor.defaultFormatter": "tamasfe.even-better-toml",
-		"editor.formatOnSave": true,
-		"editor.semanticHighlighting.enabled": true
 	},
 	"json.schemas": [
 		{
