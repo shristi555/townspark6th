@@ -23,7 +23,8 @@
 		"use:pg": "bun x drizzle-bridge pg",
 		"use:sqlite": "bun x drizzle-bridge sqlite",
 		"drizzle:generate": "bun x drizzle-bridge generate",
-		"seed": "bun run database/seed.ts"
+		"seed": "bun run database/seed.ts",
+		"make:admin": "bun run database/seed/make-admin.ts"
 	},
 	"dependencies": {
 		"@elysia/cors": "^1.4.3",
