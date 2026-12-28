@@ -1,5 +1,6 @@
 import { getServerUser } from "@auth/server_side_service";
 import {
+	AlertTriangle,
 	ArrowLeft,
 	Calendar,
 	ClipboardPenLine,
@@ -17,6 +18,7 @@ import { CommentThread } from "@/components/comments/comment-thread";
 import { formatRelativeTime } from "@/components/comments/comment-types";
 import UserAvatar from "@/components/image/avatar";
 import ImageGallery from "@/components/image/image-gallery";
+import { DeleteIssueDialogButton } from "@/components/issues/delete-issue-dialog-button";
 import { ProgressTimeline, type TimelineEntry } from "@/components/issues/progress-timeline";
 import { MapViewOnly } from "@/components/map/map-only-view";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -87,6 +89,8 @@ export default async function IssueDetailsPage({ params }: IssueDetailsPageProps
 
 	const statusStyle = STATUS_STYLES[issue.status] ?? STATUS_STYLES.pending;
 	const createdDate = new Date(issue.createdAt);
+	const deletedDate = issue.deletedAt ? new Date(issue.deletedAt) : null;
+	const canDelete = !issue.isDeleted && (user.isAdmin() || user.id === issue.reporterId);
 	const validImages = issue.images.map((img) => img.trim()).filter(Boolean);
 
 	const timelineEntries: TimelineEntry[] = issue.updates
@@ -114,6 +118,34 @@ export default async function IssueDetailsPage({ params }: IssueDetailsPageProps
 					<span>Back to Issue Feed</span>
 				</Link>
 			</nav>
+
+			{issue.isDeleted && (
+				<section
+					role="status"
+					aria-label="Deleted issue notice"
+					className="flex items-start gap-3 rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-destructive shadow-(--shadow-card) sm:p-5">
+					<AlertTriangle className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+					<div className="flex min-w-0 flex-1 flex-col gap-1">
+						<div className="flex flex-wrap items-center justify-between gap-2">
+							<h2 className="text-sm font-bold tracking-tight">
+								Discarded / Deleted Issue
+							</h2>
+							{deletedDate && (
+								<time
+									dateTime={deletedDate.toISOString()}
+									className="font-mono text-xs font-medium text-destructive/80">
+									Deleted on {FULL_DATE_FMT.format(deletedDate)}
+								</time>
+							)}
+						</div>
+						{issue.deleteReason && (
+							<p className="whitespace-pre-wrap break-words text-sm text-destructive/90">
+								<span className="font-semibold">Reason:</span> {issue.deleteReason}
+							</p>
+						)}
+					</div>
+				</section>
+			)}
 
 			{/* 2-Column Responsive Layout */}
 			<div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
@@ -279,6 +311,16 @@ export default async function IssueDetailsPage({ params }: IssueDetailsPageProps
 								<span>{issue.commentsCount}</span>
 							</Link>
 						</div>
+
+						{canDelete && (
+							<div className="border-t border-border/70 pt-3">
+								<DeleteIssueDialogButton
+									issueId={issue.id}
+									issueTitle={issue.name}
+									className="w-full justify-center"
+								/>
+							</div>
+						)}
 					</section>
 
 					{/* Reporter Card */}

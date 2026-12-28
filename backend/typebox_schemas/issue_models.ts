@@ -65,6 +65,23 @@ export type IssueInsertBody = Infer<typeof issueInsertSchema>;
 export const issueUpdateSchema = buildUpdateSchema(issueInsertSchema);
 export type IssueUpdateBody = Infer<typeof issueUpdateSchema>;
 
+export const issueDeleteBodySchema = t.Object(
+	{
+		reason: t.String({
+			minLength: 3,
+			maxLength: 500,
+			description: "The reason for deleting this issue",
+			examples: ["Duplicate report of an already resolved pothole"],
+			error: "Deletion reason must be between 3 and 500 characters",
+		}),
+	},
+	{
+		$id: "IssueDeleteBody",
+		description: "The payload required when soft-deleting an issue",
+	},
+);
+export type IssueDeleteBody = Infer<typeof issueDeleteBodySchema>;
+
 export const issueSchema = t.Object(
 	{
 		...baseSelectSchemaProperties,
@@ -82,6 +99,14 @@ export const issueSchema = t.Object(
 		}),
 
 		isLiked: booleanIndicator("weather this particular issue is liked by current user or not"),
+		isDeleted: booleanIndicator("whether this issue has been soft-deleted"),
+		deleteReason: optional(
+			t.String({ description: "The reason provided when the issue was soft-deleted" }),
+		),
+		deletedAt: optional(t.Date({ description: "The time when this issue was soft-deleted" })),
+		deletedBy: optional(
+			t.String({ description: "The id of the user who soft-deleted this issue" }),
+		),
 		/// following are the fields obtained after joins
 		/// available for just select queries
 		category: Ref(issueCategorySchema),
@@ -163,6 +188,12 @@ export const issueSearchFilterSchema = t.Object(
 		),
 
 		status: optional(Ref(issueStatusSchema)),
+
+		mine: optional(
+			booleanIndicator(
+				"When true on /issues/deleted, filters deleted issues to only those reported by the current user",
+			),
+		),
 	},
 	{
 		$id: "IssueSearchFilter",
@@ -180,6 +211,7 @@ export const issueElysiaModels = new Elysia({
 }).model({
 	IssueInsertBody: issueInsertSchema,
 	IssueUpdateBody: issueUpdateSchema,
+	IssueDeleteBody: issueDeleteBodySchema,
 	Issue: issueSchema,
 	IssueList: issueListSchema,
 	IssueDetails: issueDetailsSchema,

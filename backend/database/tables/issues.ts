@@ -1,4 +1,5 @@
 import {
+	boolean,
 	getBaseColumns,
 	getTimeStampColumns,
 	index,
@@ -7,6 +8,7 @@ import {
 	pgTable,
 	primaryKey,
 	text,
+	timestamp,
 	uuid,
 	varchar,
 	type AnyColumn,
@@ -42,10 +44,17 @@ export const issues = pgTable(
 		// denormalized counters
 		likesCount: integer("likes_count").notNull().default(0),
 		commentsCount: integer("comments_count").notNull().default(0),
+
+		// soft-delete fields
+		isDeleted: boolean("is_deleted").notNull().default(false),
+		deleteReason: text("delete_reason"),
+		deletedAt: timestamp("deleted_at", { withTimezone: true }),
+		deletedBy: text("deleted_by").references(() => user.id, { onDelete: "set null" }),
 	},
 	(t) => [
 		index("idx_issues_feed").on(t.createdAt),
 		index("idx_issues_category").on(t.categoryId),
+		index("idx_issues_is_deleted").on(t.isDeleted),
 	],
 );
 

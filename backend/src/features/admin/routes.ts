@@ -27,7 +27,7 @@ export const adminRoutes = new Elysia({
 				...openApiDetails.forAdminSelect,
 				summary: "Get admin dashboard statistics",
 				description:
-					"Returns overall issue counts (total, pending, in progress, resolved) and pending update approval count (Needs admin privileges)",
+					"Returns overall active issue counts (total, pending, in progress, resolved), soft-deleted issue count, and pending update approval count (Needs admin privileges)",
 				operationId: "getAdminStats",
 			},
 			response: {
@@ -71,6 +71,26 @@ export const adminRoutes = new Elysia({
 			},
 			response: {
 				200: "AdminUpdateApproval",
+			},
+		},
+	)
+	.patch(
+		"/issues/:id/status",
+		async ({ params, body, user, status }) => {
+			const data = await AdminService.updateIssueStatus(params.id, body.status, user);
+			return status(200, data);
+		},
+		{
+			detail: {
+				...openApiDetails.forUpdate,
+				summary: "Update issue status as admin",
+				description:
+					"Allows an admin to directly change any non-deleted issue's status (Needs admin privileges)",
+				operationId: "adminUpdateIssueStatus",
+			},
+			body: "AdminIssueStatusBody",
+			response: {
+				200: "Issue",
 			},
 		},
 	);

@@ -1,4 +1,4 @@
-import { ArrowLeft, ClipboardCheck, LayoutDashboard, Shield, X } from "lucide-react";
+import { AlertCircle, ArrowLeft, ClipboardCheck, LayoutDashboard, Shield, X } from "lucide-react";
 import Link from "next/link";
 
 import UserAvatar from "@/components/image/avatar";
@@ -13,6 +13,11 @@ const ADMIN_NAV_ITEMS = [
 		href: "/admin",
 		label: "Dashboard",
 		icon: LayoutDashboard,
+	},
+	{
+		href: "/admin/issues",
+		label: "Issues",
+		icon: AlertCircle,
 	},
 	{
 		href: "/admin/update-approvals",

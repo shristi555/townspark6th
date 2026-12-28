@@ -16,6 +16,16 @@ export const IssuesService = {
 		return result;
 	},
 
+	async searchDeleted(searchFilters: IssueSearchFilter) {
+		const eden = await getEden();
+
+		const result = await eden.issues.deleted.get({
+			query: searchFilters,
+		});
+
+		return result;
+	},
+
 	async getById(id: string) {
 		const eden = await getEden();
 		const result = await eden
@@ -45,13 +55,13 @@ export const IssuesService = {
 		return result;
 	},
 
-	async delete(id: string) {
+	async delete(id: string, reason: string) {
 		const eden = await getEden();
 		const result = await eden
 			.issues({
 				id,
 			})
-			.delete();
+			.delete({ reason });
 		return result;
 	},
 
@@ -73,7 +83,12 @@ export { sortDirectionOptions } from "@consts";
 export async function normalizeIssueSearchFilters(
 	searchParamsInput: SearchParamsInput,
 ): Promise<IssueSearchFilter> {
-	const parsed = await normalizeSearchFilters(searchParamsInput, zIssueSearchFilter);
+	const searchParams = await searchParamsInput;
+	const parsed = await normalizeSearchFilters(searchParams, zIssueSearchFilter);
+
+	const rawMine = Array.isArray(searchParams.mine) ? searchParams.mine[0] : searchParams.mine;
+	const mine =
+		parsed.mine ?? (rawMine === "true" ? true : rawMine === "false" ? false : undefined);
 
 	return {
 		page: Math.max(1, parsed.page),
@@ -83,6 +98,8 @@ export async function normalizeIssueSearchFilters(
 		SortField: parsed.SortField ?? undefined,
 		orderByDirection: parsed.orderByDirection ?? undefined,
 		category: parsed.category ?? undefined,
+		status: parsed.status ?? undefined,
+		mine,
 		timeRange: parsed.timeRange
 			? {
 					start: new Date(parsed.timeRange.start),
@@ -125,5 +142,29 @@ export const searchIssues = cache(async (searchFilters: IssueSearchFilter) => {
 		);
 		return emptySearchData;
 	}
+	return data;
+});
+
+export const fetchDeletedIssues = cache(async (searchFilters: IssueSearchFilter) => {
+	const { data, error } = await IssuesService.searchDeleted(searchFilters);
+	if (error) {
+		console.error(
+			"Error when fetching deleted issues with filters: " +
+				JSON.stringify(searchFilters) +
+				": ",
+			error,
+		);
+		return emptySearchData;
+	}
+
+	if (!data) {
+		console.error(
+			"No data found for deleted issues with filters: " +
+				JSON.stringify(searchFilters) +
+				": ",
+		);
+		return emptySearchData;
+	}
+
 	return data;
 });

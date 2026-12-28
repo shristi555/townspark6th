@@ -31,22 +31,23 @@ class _ProfileService {
 			where: eq(user.id, userId),
 			extras: {
 				totalIssueReported:
-					sql<number>`(select count(*) from ${issues} where ${qualifiedCol(issues.reporterId)} = ${userId})`
+					sql<number>`(select count(*) from ${issues} where ${qualifiedCol(issues.reporterId)} = ${userId} and ${qualifiedCol(issues.isDeleted)} = false)`
 						.mapWith(Number)
 						.as("totalIssueReported"),
 
 				totalIssueSolved:
-					sql<number>`(select count(*) from ${issues} where ${qualifiedCol(issues.reporterId)} = ${userId} and ${qualifiedCol(issues.status)} = ${"resolved"})`
+					sql<number>`(select count(*) from ${issues} where ${qualifiedCol(issues.reporterId)} = ${userId} and ${qualifiedCol(issues.isDeleted)} = false and ${qualifiedCol(issues.status)} = ${"resolved"})`
 						.mapWith(Number)
 						.as("totalIssueSolved"),
 
 				totalIssueInProgress:
-					sql<number>`(select count(*) from ${issues} where ${qualifiedCol(issues.reporterId)} = ${userId} and ${qualifiedCol(issues.status)} = ${"pending"})`
+					sql<number>`(select count(*) from ${issues} where ${qualifiedCol(issues.reporterId)} = ${userId} and ${qualifiedCol(issues.isDeleted)} = false and ${qualifiedCol(issues.status)} = ${"pending"})`
 						.mapWith(Number)
 						.as("totalIssueInProgress"),
 			},
 			with: {
 				reportedIssues: {
+					where: eq(issues.isDeleted, false),
 					extras: (fields) => ({
 						isLiked:
 							sql<boolean>`exists(select 1 from ${issueLikes} where ${qualifiedCol(issueLikes.issueId)} = ${qualifiedCol(fields.id)} and ${qualifiedCol(issueLikes.userId)} = ${userId})`

@@ -5,12 +5,14 @@ import type {
 	AdminUpdateApprovalQuery,
 	AdminUpdateApprovalSearchResult,
 } from "@schemas/admin_models";
+import type { IssueStatus } from "@schemas/enums";
+import type { Issue } from "@schemas/issue_models";
 import type { PaginationMeta } from "@schemas/utility_types";
 import { issues, issueUpdates } from "@tables/issues";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 
 import type { AppUser } from "@/auth/user_class";
-import { NotFoundError } from "@/error_handler";
+import { BadRequestError, NotFoundError } from "@/error_handler";
 
 import { getExtraFields as getIssueExtraFields } from "../issues/service";
 
@@ -24,6 +26,7 @@ class _AdminService {
 				likesCount: Number(row.issue.likesCount),
 				commentsCount: Number(row.issue.commentsCount),
 				isLiked: Boolean(row.issue.isLiked),
+				isDeleted: Boolean(row.issue.isDeleted),
 			},
 		};
 	}
@@ -34,17 +37,21 @@ class _AdminService {
 			user: user.errorContext,
 		});
 
+		const activeCondition = eq(issues.isDeleted, false);
+
 		const [
 			totalIssues,
 			pendingIssues,
 			inProgressIssues,
 			resolvedIssues,
+			deletedIssues,
 			pendingUpdateApprovals,
 		] = await Promise.all([
-			db.$count(issues),
-			db.$count(issues, eq(issues.status, "pending")),
-			db.$count(issues, eq(issues.status, "in_progress")),
-			db.$count(issues, eq(issues.status, "resolved")),
+			db.$count(issues, activeCondition),
+			db.$count(issues, and(activeCondition, eq(issues.status, "pending"))),
+			db.$count(issues, and(activeCondition, eq(issues.status, "in_progress"))),
+			db.$count(issues, and(activeCondition, eq(issues.status, "resolved"))),
+			db.$count(issues, eq(issues.isDeleted, true)),
 			db.$count(issueUpdates, eq(issueUpdates.review, "pending")),
 		]);
 
@@ -53,6 +60,7 @@ class _AdminService {
 			pendingIssues,
 			inProgressIssues,
 			resolvedIssues,
+			deletedIssues,
 			pendingUpdateApprovals,
 		};
 	}
@@ -147,6 +155,70 @@ class _AdminService {
 		}
 
 		return this.normalizeUpdateApprovalRow(row);
+	}
+
+	async updateIssueStatus(issueId: string, status: IssueStatus, user: AppUser): Promise<Issue> {
+		user.ensureAdmin({
+			operation: "admin update issue status",
+			user: user.errorContext,
+		});
+
+		const existing = await db.query.issues.findFirst({
+			where: eq(issues.id, issueId),
+			columns: {
+				id: true,
+				isDeleted: true,
+			},
+		});
+
+		if (!existing) {
+			throw NotFoundError(`Issue with id ${issueId} does not exist`, {
+				user: user.errorContext,
+				operation: "admin update issue status",
+				cause: `Issue ${issueId} not found`,
+			});
+		}
+
+		if (existing.isDeleted) {
+			throw BadRequestError("Cannot update status of a deleted issue", {
+				user: user.errorContext,
+				operation: "admin update issue status",
+				cause: `Issue ${issueId} is soft-deleted`,
+			});
+		}
+
+		await db
+			.update(issues)
+			.set({
+				status,
+				updatedAt: new Date(),
+			})
+			.where(eq(issues.id, issueId));
+
+		const updated = await db.query.issues.findFirst({
+			where: eq(issues.id, issueId),
+			extras: (fields) => getIssueExtraFields(user, fields.id),
+			with: {
+				category: true,
+				reporter: true,
+			},
+		});
+
+		if (!updated) {
+			throw NotFoundError(`Issue with id ${issueId} does not exist`, {
+				user: user.errorContext,
+				operation: "admin update issue status",
+				cause: `Updated issue ${issueId} not found`,
+			});
+		}
+
+		return {
+			...updated,
+			likesCount: Number(updated.likesCount),
+			commentsCount: Number(updated.commentsCount),
+			isLiked: Boolean(updated.isLiked),
+			isDeleted: Boolean(updated.isDeleted),
+		};
 	}
 }
 

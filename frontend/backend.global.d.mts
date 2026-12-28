@@ -6,6 +6,7 @@ declare global {
 // adding this only will fix all the issues with Date type in the frontend
 type Date$1 = Date; 
   type AdminApproval = import("@townspark/backend/types").AdminApproval;
+  type AdminIssueStatusBody = import("@townspark/backend/types").AdminIssueStatusBody;
   type AdminStats = import("@townspark/backend/types").AdminStats;
   type AdminUpdateApproval = import("@townspark/backend/types").AdminUpdateApproval;
   type AdminUpdateApprovalQuery = import("@townspark/backend/types").AdminUpdateApprovalQuery;
@@ -64,6 +65,7 @@ type Date$1 = Date;
   type IssueCommentSearchFilterTSchema = import("@townspark/backend/types").IssueCommentSearchFilterTSchema;
   type IssueCommentSearchResult = import("@townspark/backend/types").IssueCommentSearchResult;
   type IssueCommentUpdateBody = import("@townspark/backend/types").IssueCommentUpdateBody;
+  type IssueDeleteBody = import("@townspark/backend/types").IssueDeleteBody;
   type IssueDetails = import("@townspark/backend/types").IssueDetails;
   type IssueInsertBody = import("@townspark/backend/types").IssueInsertBody;
   type IssueOrderByFields = import("@townspark/backend/types").IssueOrderByFields;

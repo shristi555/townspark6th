@@ -1,4 +1,4 @@
-import { CheckCircle2, ClipboardCheck, Clock, FileText, Wrench } from "lucide-react";
+import { CheckCircle2, ClipboardCheck, Clock, FileText, Trash2, Wrench } from "lucide-react";
 
 import { AdminStatCard } from "./admin-stat-card";
 
@@ -50,6 +50,16 @@ export function AdminStatsGrid({ stats }: AdminStatsGridProps) {
 				linkLabel="Review queue"
 				iconClassName="bg-status-verification text-status-verification-foreground"
 				icon={<ClipboardCheck className="size-5" aria-hidden="true" />}
+			/>
+
+			<AdminStatCard
+				label="Deleted Issues"
+				value={stats.deletedIssues}
+				description="Soft-deleted civic issue reports"
+				href="/admin/issues?view=deleted"
+				linkLabel="View deleted"
+				iconClassName="bg-destructive/15 text-destructive"
+				icon={<Trash2 className="size-5" aria-hidden="true" />}
 			/>
 		</section>
 	);

@@ -890,6 +890,13 @@ export const zIssueUpdateBody = z.object({
 });
 
 /**
+ * The payload required when soft-deleting an issue
+ */
+export const zIssueDeleteBody = z.object({
+	reason: z.string().min(3).max(500),
+});
+
+/**
  * An issue reported by a citizen
  */
 export const zIssue = z.object({
@@ -906,6 +913,10 @@ export const zIssue = z.object({
 	likesCount: z.coerce.number<number>(),
 	commentsCount: z.coerce.number<number>(),
 	isLiked: z.boolean(),
+	isDeleted: z.boolean(),
+	deleteReason: z.string().nullish().default(null),
+	deletedAt: z.iso.datetime().nullish().default(null),
+	deletedBy: z.string().nullish().default(null),
 	category: zIssueCategory,
 	reporter: zUserProfile,
 });
@@ -934,6 +945,10 @@ export const zIssueDetails = z.object({
 	likesCount: z.coerce.number<number>(),
 	commentsCount: z.coerce.number<number>(),
 	isLiked: z.boolean(),
+	isDeleted: z.boolean(),
+	deleteReason: z.string().nullish().default(null),
+	deletedAt: z.iso.datetime().nullish().default(null),
+	deletedBy: z.string().nullish().default(null),
 	category: zIssueCategory,
 	reporter: zUserProfile,
 	updates: zIssueProgressList,
@@ -976,6 +991,7 @@ export const zIssueSearchFilter = z.object({
 	category: z.string().nullish().default(null),
 	location: zMultiPointGis.nullish(),
 	status: zIssueStatus.nullish(),
+	mine: z.boolean().nullish(),
 });
 
 export const zUserProfileDetails = z.object({
@@ -1001,6 +1017,7 @@ export const zAdminStats = z.object({
 	pendingIssues: z.coerce.number<number>().default(0),
 	inProgressIssues: z.coerce.number<number>().default(0),
 	resolvedIssues: z.coerce.number<number>().default(0),
+	deletedIssues: z.coerce.number<number>().default(0),
 	pendingUpdateApprovals: z.coerce.number<number>().default(0),
 });
 
@@ -1049,6 +1066,13 @@ export const zAdminUpdateApprovalQuery = z.object({
 	page: z.coerce.number<number>().gte(0).default(1),
 	limit: z.coerce.number<number>().gte(0).default(20),
 	review: zReviewStatus.nullish(),
+});
+
+/**
+ * Payload for an admin to directly update an issue's status
+ */
+export const zAdminIssueStatusBody = z.object({
+	status: z.enum(["pending", "in_progress", "resolved"]).default("pending"),
 });
 
 export const zGetPublicMediaPath = z.object({
@@ -1344,6 +1368,7 @@ export const zSearchIssuesQuery = z.object({
 	category: z.string().nullish().default(null),
 	location: zMultiPointGis.nullish(),
 	status: zIssueStatus.nullish(),
+	mine: z.boolean().nullish(),
 });
 
 /**
@@ -1360,6 +1385,30 @@ export const zInsertIssuesBody = zIssueInsertBody;
  * An issue reported by a citizen
  */
 export const zInsertIssuesResponse = zIssue;
+
+export const zSearchDeletedIssuesQuery = z.object({
+	searchQuery: z.string().nullish().default(null),
+	searchField: zIssueSearchField.nullish(),
+	SortField: zIssueSortField.nullish(),
+	orderByDirection: zSortDirection.nullish(),
+	timeRange: zTstzRange.nullish(),
+	page: z.coerce.number<number>().gte(0).default(1),
+	limit: z.coerce.number<number>().gte(0).default(20),
+	category: z.string().nullish().default(null),
+	location: zMultiPointGis.nullish(),
+	status: zIssueStatus.nullish(),
+	mine: z.boolean().nullish(),
+});
+
+/**
+ * The search result of Issue with pagination meta attached, its data field is the list of Issue
+ */
+export const zSearchDeletedIssuesResponse = zIssueSearchResult;
+
+/**
+ * The payload required when soft-deleting an issue
+ */
+export const zDeleteIssuesBody = zIssueDeleteBody;
 
 export const zDeleteIssuesPath = z.object({
 	id: z.string(),
@@ -1470,3 +1519,17 @@ export const zGetAdminUpdateApprovalByIdPath = z.object({
  * An issue progress update request joined with its author and parent issue
  */
 export const zGetAdminUpdateApprovalByIdResponse = zAdminUpdateApproval;
+
+/**
+ * Payload for an admin to directly update an issue's status
+ */
+export const zAdminUpdateIssueStatusBody = zAdminIssueStatusBody;
+
+export const zAdminUpdateIssueStatusPath = z.object({
+	id: z.string(),
+});
+
+/**
+ * An issue reported by a citizen
+ */
+export const zAdminUpdateIssueStatusResponse = zIssue;

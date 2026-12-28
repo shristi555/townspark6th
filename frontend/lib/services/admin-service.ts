@@ -42,6 +42,17 @@ export const AdminService = {
 	async rejectUpdate(progressId: string, reason: string) {
 		return await IssueProgressService.rejectProgress(progressId, reason);
 	},
+
+	async updateIssueStatus(id: string, status: IssueStatus) {
+		const eden = await getEden();
+		const result = await eden.admin
+			.issues({
+				id,
+			})
+			.status.patch({ status });
+
+		return result;
+	},
 };
 
 export async function normalizeAdminUpdateApprovalQuery(

@@ -13,6 +13,8 @@ import Link from "next/link";
 import { LogoutButton } from "@/components/auth/logout-button";
 import UserAvatar from "@/components/image/avatar";
 import { IssueResultTab } from "@/components/issues/issue-feed-section";
+import { DiscardedIssuesList } from "@/components/profile/discarded-issues-list";
+import { ProfileIssuesTabs, type ProfileIssuesTab } from "@/components/profile/profile-issues-tabs";
 
 const JOINED_DATE_FMT = new Intl.DateTimeFormat("en-US", {
 	year: "numeric",
@@ -23,11 +25,23 @@ const JOINED_DATE_FMT = new Intl.DateTimeFormat("en-US", {
 export interface ProfileViewProps {
 	profile: UserProfileDetails;
 	isOwnProfile: boolean;
+	activeTab?: ProfileIssuesTab;
+	discardedIssues?: Issue[];
+	discardedCount?: number;
 }
 
-export function ProfileView({ profile, isOwnProfile }: ProfileViewProps) {
+export function ProfileView({
+	profile,
+	isOwnProfile,
+	activeTab = "active",
+	discardedIssues,
+	discardedCount,
+}: ProfileViewProps) {
 	const joinedDate = new Date(profile.createdAt);
 	const isAdmin = profile.role === "admin";
+	const resolvedDiscardedIssues = discardedIssues ?? [];
+	const resolvedDiscardedCount = discardedCount ?? resolvedDiscardedIssues.length;
+	const showDiscardedTab = isOwnProfile && activeTab === "discarded";
 
 	const sortedIssues = [...profile.reportedIssues].sort(
 		(a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
@@ -155,24 +169,36 @@ export function ProfileView({ profile, isOwnProfile }: ProfileViewProps) {
 				</div>
 			</section>
 
-			{/* Reported Issues Section (0 KB JS CSS category tabs + IssueCard with LikeButton island) */}
-			<section aria-labelledby="reported-issues-heading" className="flex flex-col gap-4">
+			{/* Issues Section (0 KB JS tabs + Reported / Discarded views) */}
+			<section aria-labelledby="profile-issues-heading" className="flex flex-col gap-4">
+				{isOwnProfile && (
+					<ProfileIssuesTabs
+						activeTab={activeTab}
+						activeCount={sortedIssues.length}
+						discardedCount={resolvedDiscardedCount}
+					/>
+				)}
+
 				<div className="flex items-center justify-between gap-3">
 					<div className="flex items-center gap-2">
 						<h2
-							id="reported-issues-heading"
+							id="profile-issues-heading"
 							className="text-lg font-semibold tracking-tight text-foreground">
-							{isOwnProfile
-								? "Your Reported Issues"
-								: `Issues Reported by ${profile.name}`}
+							{showDiscardedTab
+								? "Your Discarded Issues"
+								: isOwnProfile
+									? "Your Reported Issues"
+									: `Issues Reported by ${profile.name}`}
 						</h2>
 						<span className="rounded-full bg-secondary px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-secondary-foreground">
-							{sortedIssues.length}
+							{showDiscardedTab ? resolvedDiscardedCount : sortedIssues.length}
 						</span>
 					</div>
 				</div>
 
-				{sortedIssues.length > 0 ? (
+				{showDiscardedTab ? (
+					<DiscardedIssuesList issues={resolvedDiscardedIssues} />
+				) : sortedIssues.length > 0 ? (
 					<IssueResultTab issues={sortedIssues} />
 				) : (
 					<div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-border bg-card px-6 py-12 text-center shadow-(--shadow-card)">

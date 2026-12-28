@@ -4,6 +4,7 @@ import type { ToggleLikeResponse } from "@schemas/issue_like_models";
 import {
 	issueSearchFilterSchema,
 	type Issue,
+	type IssueDeleteBody,
 	type IssueDetails,
 	type IssueInsertBody,
 	type IssueSearchFilter,
@@ -12,13 +13,14 @@ import {
 	type IssueUpdateBody,
 } from "@schemas/issue_models";
 import type { InferOrderByMap, InferSearchFieldMap } from "@schemas/search_filters";
+import type { DeleteResponse } from "@schemas/utility_types";
 import { issueCategories } from "@tables/categories";
 import { issueComments, issueLikes, issues, type IssueDbInsert } from "@tables/issues";
 import { and, eq, isNull, sql, type AnyColumn } from "drizzle-orm";
 import type { ContentType } from "elysia/types";
 
 import type { AppUser, AuthUser } from "@/auth/user_class";
-import { BadRequestError } from "@/error_handler";
+import { BadRequestError, ForbiddenError, NotFoundError } from "@/error_handler";
 
 import {
 	BaseService,
@@ -126,12 +128,74 @@ class _IssueService extends BaseService<
 		await this.deleteAllFiles(existing.images, user); // only delete the old if update was sucessful
 	}
 
-	async deleteImpl(id: string, user: AuthUser): Promise<void> {
-		const existing = await this.selectById(id, user);
+	async deleteImpl(_id: string, user: AuthUser): Promise<void> {
+		throw BadRequestError("Deletion reason is required to soft-delete an issue", {
+			user: user.errorContext,
+			operation: "delete issue",
+		});
+	}
 
-		// likes, comments and progress updates are removed by the `on delete cascade`
-		await db.delete(issues).where(eq(issues.id, id));
-		await this.deleteAllFiles(existing.images, user);
+	async softDelete(id: string, body: IssueDeleteBody, user: AppUser): Promise<DeleteResponse> {
+		user.ensureLoggedIn({
+			operation: "soft delete issue",
+			user: user.errorContext,
+		});
+
+		const trimmedReason = body.reason.trim();
+		if (trimmedReason.length < 3 || trimmedReason.length > 500) {
+			throw BadRequestError("Deletion reason must be between 3 and 500 characters", {
+				user: user.errorContext,
+				operation: "soft delete issue",
+				cause: "Empty or invalid deletion reason after trimming",
+			});
+		}
+
+		const existing = await db.query.issues.findFirst({
+			where: eq(issues.id, id),
+			columns: {
+				id: true,
+				reporterId: true,
+				isDeleted: true,
+			},
+		});
+
+		if (!existing) {
+			throw NotFoundError(`The ${this.collectionName} with ${id} does not exist`, {
+				user: user.errorContext,
+				cause: "Item not found in the database",
+				operation: "soft delete issue",
+			});
+		}
+
+		if (!user.isAdmin() && existing.reporterId !== user.id) {
+			throw ForbiddenError("You do not have permission to delete this issue", {
+				user: user.errorContext,
+				operation: "soft delete issue",
+				cause: `User ${user.id} is neither admin nor reporter ${existing.reporterId}`,
+			});
+		}
+
+		if (existing.isDeleted) {
+			throw BadRequestError("This issue has already been deleted", {
+				user: user.errorContext,
+				operation: "soft delete issue",
+				cause: `Issue ${id} is already soft-deleted`,
+			});
+		}
+
+		const now = new Date();
+		await db
+			.update(issues)
+			.set({
+				isDeleted: true,
+				deleteReason: trimmedReason,
+				deletedAt: now,
+				deletedBy: user.id,
+				updatedAt: now,
+			})
+			.where(eq(issues.id, id));
+
+		return { success: true, message: `${this.collectionName} deleted successfully` };
 	}
 
 	async selectByIdImpl(
@@ -140,7 +204,7 @@ class _IssueService extends BaseService<
 		baseConditions: SqlQuery[] = [],
 	): Promise<IssueDetails | undefined> {
 		const res: IssueDetails | undefined = await db.query.issues.findFirst({
-			where: eq(issues.id, id),
+			where: and(eq(issues.id, id), ...baseConditions),
 			extras: (fields) => getExtraFields(user, fields.id),
 			with: {
 				category: true,
@@ -167,16 +231,21 @@ class _IssueService extends BaseService<
 			},
 		});
 
+		if (!res) return undefined;
+		if (res.isDeleted && !user.isAdmin() && res.reporterId !== user.id) {
+			return undefined;
+		}
+
 		return res;
 	}
 
-	async search(
+	private async searchWithConditions(
 		filters: IssueSearchFilter,
 		user: AppUser,
-		baseConditions: SqlQuery[] = [],
+		extraConditions: SqlQuery[] = [],
 	): Promise<IssueSearchResult> {
-		const conditions = [
-			...baseConditions,
+		const conditions: SqlQuery[] = [
+			...extraConditions,
 			this.buildTimeRangeCondition(issues.createdAt, filters.timeRange),
 		];
 
@@ -198,6 +267,31 @@ class _IssueService extends BaseService<
 
 		const meta = this.getMeta(filters, count);
 		return { data, meta };
+	}
+
+	async search(
+		filters: IssueSearchFilter,
+		user: AppUser,
+		baseConditions: SqlQuery[] = [],
+	): Promise<IssueSearchResult> {
+		return await this.searchWithConditions(filters, user, [
+			eq(issues.isDeleted, false),
+			...baseConditions,
+		]);
+	}
+
+	async searchDeleted(filters: IssueSearchFilter, user: AppUser): Promise<IssueSearchResult> {
+		user.ensureLoggedIn({
+			operation: "search deleted issues",
+			user: user.errorContext,
+		});
+
+		const conditions: SqlQuery[] = [eq(issues.isDeleted, true)];
+		if (!user.isAdmin() || filters.mine === true) {
+			conditions.push(eq(issues.reporterId, user.id));
+		}
+
+		return await this.searchWithConditions(filters, user, conditions);
 	}
 
 	private async assertCategoryExists(categoryId: string, user: AppUser): Promise<void> {

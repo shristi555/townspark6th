@@ -32,6 +32,26 @@ export const issueRoutes = new Elysia({
 		},
 	)
 	.get(
+		"/deleted",
+		async ({ query, user, status }) => {
+			const data = await IssueService.searchDeleted(query, user);
+			return status(200, data);
+		},
+		{
+			detail: {
+				...openApiDetails.forSearch,
+				summary: "List soft-deleted issues",
+				description:
+					"Returns paginated soft-deleted issues. Regular users see only their own deleted issues; admins see all deleted issues (or only their own when mine=true).",
+				operationId: "searchDeletedIssues",
+			},
+			query: "IssueSearchFilter",
+			response: {
+				200: "IssueSearchResult",
+			},
+		},
+	)
+	.get(
 		"/:id",
 		async ({ params, user, status }) => {
 			const data = await IssueService.selectById(params.id, user);
@@ -76,12 +96,13 @@ export const issueRoutes = new Elysia({
 	)
 	.delete(
 		"/:id",
-		async ({ params, user, status }) => {
-			const res = await IssueService.delete(params.id, user);
+		async ({ params, body, user, status }) => {
+			const res = await IssueService.softDelete(params.id, body, user);
 			return status(200, res);
 		},
 		{
 			detail: openApiDetails.forDelete,
+			body: "IssueDeleteBody",
 			response: {
 				200: "DeleteResponse",
 			},

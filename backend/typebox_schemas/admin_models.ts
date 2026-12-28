@@ -1,6 +1,6 @@
 import Elysia, { t } from "elysia";
 
-import { reviewStatusSchema } from "./enums";
+import { issueStatusSchema, reviewStatusSchema } from "./enums";
 import { issueSchema } from "./issue_models";
 import { issueProgressSchema } from "./issue_progress_models";
 import {
@@ -30,6 +30,10 @@ export const adminStatsSchema = t.Object(
 		}),
 		resolvedIssues: numericValue({
 			description: "Number of issues that have been resolved",
+			default: 0,
+		}),
+		deletedIssues: numericValue({
+			description: "Number of issues that have been soft-deleted",
 			default: 0,
 		}),
 		pendingUpdateApprovals: numericValue({
@@ -76,6 +80,17 @@ export const adminUpdateApprovalQuerySchema = t.Object(
 );
 export type AdminUpdateApprovalQuery = Infer<typeof adminUpdateApprovalQuerySchema>;
 
+export const adminIssueStatusBodySchema = t.Object(
+	{
+		status: issueStatusSchema,
+	},
+	{
+		$id: "AdminIssueStatusBody",
+		description: "Payload for an admin to directly update an issue's status",
+	},
+);
+export type AdminIssueStatusBody = Infer<typeof adminIssueStatusBodySchema>;
+
 export const adminElysiaModels = new Elysia({
 	name: "admin-models",
 }).model({
@@ -84,4 +99,5 @@ export const adminElysiaModels = new Elysia({
 	AdminUpdateApprovalList: adminUpdateApprovalListSchema,
 	AdminUpdateApprovalSearchResult: adminUpdateApprovalSearchResultSchema,
 	AdminUpdateApprovalQuery: adminUpdateApprovalQuerySchema,
+	AdminIssueStatusBody: adminIssueStatusBodySchema,
 });
