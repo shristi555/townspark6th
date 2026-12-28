@@ -26,13 +26,17 @@ export const AuthService = {
 
 	async getAppUser(): Promise<AppUser> {
 		const res = await this.getSession();
-		if (!res) {
-			console.error(`Error fetching session, no response`);
+		if (res.error) {
+			if (res.error.status != 401) {
+				console.error(
+					`Error fetching session, ${JSON.stringify(res.error.value, null, 2)}`,
+				);
+			}
 			return createAppUser(null);
 		}
 
-		if (res.error) {
-			console.error(`Error fetching session, ${JSON.stringify(res.error.value, null, 2)}`);
+		if (!res.data) {
+			console.log("No session found");
 		}
 
 		return createAppUser(res.data);
