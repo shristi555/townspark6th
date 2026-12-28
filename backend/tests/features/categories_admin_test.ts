@@ -66,6 +66,7 @@ describe("Admin Category Management & Issue Filtering", () => {
 	const issueDeletedInCat1Id = Bun.randomUUIDv7();
 	const issueInCat2Id = Bun.randomUUIDv7();
 	const issueDeletedInCat2Id = Bun.randomUUIDv7();
+	const issueSoftDeletedOnlyCatId = Bun.randomUUIDv7();
 	const allIssueIds = [
 		issuePendingId,
 		issueInProgressId,
@@ -73,6 +74,7 @@ describe("Admin Category Management & Issue Filtering", () => {
 		issueDeletedInCat1Id,
 		issueInCat2Id,
 		issueDeletedInCat2Id,
+		issueSoftDeletedOnlyCatId,
 	];
 
 	let regularUserId = "";
@@ -406,5 +408,320 @@ describe("Admin Category Management & Issue Filtering", () => {
 		expect(combinedRes.status).toBe(200);
 		const combined = (await combinedRes.json()) as IssueSearchResult;
 		expect(combined.data.map((i) => i.id)).toEqual([issueResolvedId]);
+	});
+
+	test("PATCH /categories/:id enforces admin auth, validation, duplicate checks (409), case-only renames, and no-op updates (200)", async () => {
+		const unknownId = Bun.randomUUIDv7();
+
+		// Guest -> 401 (both existing and unknown IDs)
+		const guestRes = await app.handle(
+			new Request(`http://localhost/categories/${cat1Id}`, {
+				method: "PATCH",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ name: `Renamed ${suffix}` }),
+			}),
+		);
+		expect(guestRes.status).toBe(401);
+
+		const guestUnknownRes = await app.handle(
+			new Request(`http://localhost/categories/${unknownId}`, {
+				method: "PATCH",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ name: `Renamed ${suffix}` }),
+			}),
+		);
+		expect(guestUnknownRes.status).toBe(401);
+
+		// Regular non-admin user -> 401 (both existing and unknown IDs)
+		const userRes = await app.handle(
+			new Request(`http://localhost/categories/${cat1Id}`, {
+				method: "PATCH",
+				headers: {
+					Cookie: regularUserCookie,
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({ name: `Renamed ${suffix}` }),
+			}),
+		);
+		expect(userRes.status).toBe(401);
+
+		const userUnknownRes = await app.handle(
+			new Request(`http://localhost/categories/${unknownId}`, {
+				method: "PATCH",
+				headers: {
+					Cookie: regularUserCookie,
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({ name: `Renamed ${suffix}` }),
+			}),
+		);
+		expect(userUnknownRes.status).toBe(401);
+
+		// Admin with nonexistent ID -> 404
+		const notFoundRes = await app.handle(
+			new Request(`http://localhost/categories/${unknownId}`, {
+				method: "PATCH",
+				headers: {
+					Cookie: adminUserCookie,
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({ name: `Missing ${suffix}` }),
+			}),
+		);
+		expect(notFoundRes.status).toBe(404);
+
+		// Create dedicated category for edit tests
+		const editCatInitialName = `Parks ${suffix}`;
+		const createEditCatRes = await app.handle(
+			new Request("http://localhost/categories", {
+				method: "POST",
+				headers: {
+					Cookie: adminUserCookie,
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({ name: editCatInitialName }),
+			}),
+		);
+		expect(createEditCatRes.status).toBe(201);
+		const editCat = (await createEditCatRes.json()) as IssueCategory;
+		createdCategoryIds.push(editCat.id);
+
+		// Missing name ({}) -> 400
+		const missingNameRes = await app.handle(
+			new Request(`http://localhost/categories/${editCat.id}`, {
+				method: "PATCH",
+				headers: {
+					Cookie: adminUserCookie,
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({}),
+			}),
+		);
+		expect(missingNameRes.status).toBe(400);
+
+		// Whitespace-only -> 400
+		const whitespaceRes = await app.handle(
+			new Request(`http://localhost/categories/${editCat.id}`, {
+				method: "PATCH",
+				headers: {
+					Cookie: adminUserCookie,
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({ name: "   " }),
+			}),
+		);
+		expect(whitespaceRes.status).toBe(400);
+
+		// Too short (< 2 chars) -> 422
+		const shortRes = await app.handle(
+			new Request(`http://localhost/categories/${editCat.id}`, {
+				method: "PATCH",
+				headers: {
+					Cookie: adminUserCookie,
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({ name: "A" }),
+			}),
+		);
+		expect(shortRes.status).toBe(422);
+
+		// Duplicate of another category (exact) -> 409
+		const dupExactRes = await app.handle(
+			new Request(`http://localhost/categories/${editCat.id}`, {
+				method: "PATCH",
+				headers: {
+					Cookie: adminUserCookie,
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({ name: cat1Name }),
+			}),
+		);
+		expect(dupExactRes.status).toBe(409);
+
+		// Duplicate of another category (different case) -> 409
+		const dupCaseRes = await app.handle(
+			new Request(`http://localhost/categories/${editCat.id}`, {
+				method: "PATCH",
+				headers: {
+					Cookie: adminUserCookie,
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({ name: cat1Name.toUpperCase() }),
+			}),
+		);
+		expect(dupCaseRes.status).toBe(409);
+
+		// Same name (no-op) -> 200
+		const noopRes = await app.handle(
+			new Request(`http://localhost/categories/${editCat.id}`, {
+				method: "PATCH",
+				headers: {
+					Cookie: adminUserCookie,
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({ name: editCatInitialName }),
+			}),
+		);
+		expect(noopRes.status).toBe(200);
+		const noopData = (await noopRes.json()) as IssueCategory;
+		expect(noopData.name).toBe(editCatInitialName);
+
+		// Case-only rename with surrounding whitespace -> 200 and trimmed
+		const caseRenamed = `PARKS ${suffix}`;
+		const caseRenameRes = await app.handle(
+			new Request(`http://localhost/categories/${editCat.id}`, {
+				method: "PATCH",
+				headers: {
+					Cookie: adminUserCookie,
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({ name: `  ${caseRenamed}  ` }),
+			}),
+		);
+		expect(caseRenameRes.status).toBe(200);
+		const caseRenamedData = (await caseRenameRes.json()) as IssueCategory;
+		expect(caseRenamedData.name).toBe(caseRenamed);
+	});
+
+	test("DELETE /categories/:id enforces admin auth, blocks when active or soft-deleted issues exist (409), and deletes unattached categories (200)", async () => {
+		const unknownId = Bun.randomUUIDv7();
+
+		// Guest -> 401 (both existing and unknown IDs)
+		const guestRes = await app.handle(
+			new Request(`http://localhost/categories/${cat1Id}`, {
+				method: "DELETE",
+			}),
+		);
+		expect(guestRes.status).toBe(401);
+
+		const guestUnknownRes = await app.handle(
+			new Request(`http://localhost/categories/${unknownId}`, {
+				method: "DELETE",
+			}),
+		);
+		expect(guestUnknownRes.status).toBe(401);
+
+		// Regular non-admin user -> 401 (both existing and unknown IDs)
+		const userRes = await app.handle(
+			new Request(`http://localhost/categories/${cat1Id}`, {
+				method: "DELETE",
+				headers: { Cookie: regularUserCookie },
+			}),
+		);
+		expect(userRes.status).toBe(401);
+
+		const userUnknownRes = await app.handle(
+			new Request(`http://localhost/categories/${unknownId}`, {
+				method: "DELETE",
+				headers: { Cookie: regularUserCookie },
+			}),
+		);
+		expect(userUnknownRes.status).toBe(401);
+
+		// Admin with nonexistent ID -> 404
+		const notFoundRes = await app.handle(
+			new Request(`http://localhost/categories/${unknownId}`, {
+				method: "DELETE",
+				headers: { Cookie: adminUserCookie },
+			}),
+		);
+		expect(notFoundRes.status).toBe(404);
+
+		// Admin deleting category with active + soft-deleted issues -> 409
+		const attachedRes = await app.handle(
+			new Request(`http://localhost/categories/${cat1Id}`, {
+				method: "DELETE",
+				headers: { Cookie: adminUserCookie },
+			}),
+		);
+		expect(attachedRes.status).toBe(409);
+		const attachedErr = (await attachedRes.json()) as { message: string };
+		expect(attachedErr.message).toContain("still attached");
+
+		// Verify cat1 still exists
+		const cat1StillExists = await app.handle(
+			new Request(`http://localhost/categories/${cat1Id}`),
+		);
+		expect(cat1StillExists.status).toBe(200);
+
+		// Create a category with ONLY a soft-deleted issue -> 409 mentioning archived issue(s)
+		const softOnlyCatRes = await app.handle(
+			new Request("http://localhost/categories", {
+				method: "POST",
+				headers: {
+					Cookie: adminUserCookie,
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({ name: `Archived Only ${suffix}` }),
+			}),
+		);
+		expect(softOnlyCatRes.status).toBe(201);
+		const softOnlyCat = (await softOnlyCatRes.json()) as IssueCategory;
+		createdCategoryIds.push(softOnlyCat.id);
+
+		const now = new Date();
+		await db.insert(issues).values({
+			id: issueSoftDeletedOnlyCatId,
+			reporterId: regularUserId,
+			categoryId: softOnlyCat.id,
+			municipalityId: muni1Id,
+			name: `Soft-deleted only issue ${suffix}`,
+			description: "S".repeat(120),
+			images: [],
+			location: [26.66, 87.27],
+			status: "pending",
+			isDeleted: true,
+			deleteReason: "Test archived",
+			deletedAt: now,
+			deletedBy: adminUserId,
+			createdAt: now,
+			updatedAt: now,
+		});
+
+		const softOnlyDeleteRes = await app.handle(
+			new Request(`http://localhost/categories/${softOnlyCat.id}`, {
+				method: "DELETE",
+				headers: { Cookie: adminUserCookie },
+			}),
+		);
+		expect(softOnlyDeleteRes.status).toBe(409);
+		const softOnlyErr = (await softOnlyDeleteRes.json()) as { message: string };
+		expect(softOnlyErr.message).toContain("archived");
+
+		const softOnlyStillExists = await app.handle(
+			new Request(`http://localhost/categories/${softOnlyCat.id}`),
+		);
+		expect(softOnlyStillExists.status).toBe(200);
+
+		// Create an unattached category and delete it -> 200
+		const emptyCatRes = await app.handle(
+			new Request("http://localhost/categories", {
+				method: "POST",
+				headers: {
+					Cookie: adminUserCookie,
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({ name: `Deletable ${suffix}` }),
+			}),
+		);
+		expect(emptyCatRes.status).toBe(201);
+		const emptyCat = (await emptyCatRes.json()) as IssueCategory;
+		createdCategoryIds.push(emptyCat.id);
+
+		const deleteRes = await app.handle(
+			new Request(`http://localhost/categories/${emptyCat.id}`, {
+				method: "DELETE",
+				headers: { Cookie: adminUserCookie },
+			}),
+		);
+		expect(deleteRes.status).toBe(200);
+		const deleteBody = (await deleteRes.json()) as { success: boolean; message: string };
+		expect(deleteBody.success).toBe(true);
+
+		// Verify deleted category returns 404
+		const afterDeleteGet = await app.handle(
+			new Request(`http://localhost/categories/${emptyCat.id}`),
+		);
+		expect(afterDeleteGet.status).toBe(404);
 	});
 });

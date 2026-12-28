@@ -7,6 +7,8 @@ import { parseAdminCategoryIssuesQuery } from "@/components/admin/admin-categori
 import { AdminCategoryStatsStrip } from "@/components/admin/admin-category-stats-strip";
 import { AdminIssuesList } from "@/components/admin/admin-issues-list";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
+import { DeleteCategoryDialogButton } from "@/components/admin/delete-category-dialog-button";
+import { EditCategoryDialogButton } from "@/components/admin/edit-category-dialog-button";
 import { fetchCategoriesById } from "@/lib/services/categories-service";
 import { searchIssues } from "@/lib/services/issue-service";
 
@@ -51,6 +53,19 @@ export default async function AdminCategoryDetailPage({
 				backLabel="Back to Categories"
 				title={category.name}
 				description="Active civic issues and summary metrics for this category."
+				actions={
+					<div className="flex flex-wrap items-center gap-2">
+						<EditCategoryDialogButton
+							categoryId={category.id}
+							currentName={category.name}
+						/>
+						<DeleteCategoryDialogButton
+							categoryId={category.id}
+							categoryName={category.name}
+							redirectTo="/admin/categories"
+						/>
+					</div>
+				}
 			/>
 
 			<AdminCategoryStatsStrip category={category} />

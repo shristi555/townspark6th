@@ -40,6 +40,7 @@ Choose the right route group under `frontend/app/`:
 Page guidelines:
 
 - Keep pages 100% **Server Components** with native HTML/CSS (`<Link>` for navigation buttons, `<details>` for disclosures) and export `metadata: Metadata`. Never mark a whole page `"use client"` — mount only minimal `"use client"` leaf islands (e.g., `<IssueProgressForm />`).
+- Decompose pages into small, single-responsibility components (e.g., separate list shell, row/item component, and standalone `"use client"` form/dialog islands) rather than putting an entire feature into one monolithic file.
 - Parallelize independent async calls with `Promise.all([...])`.
 - Wrap async/search-param sections in `<Suspense key={suspenseKey} fallback={<SectionSkeleton />}>`.
 

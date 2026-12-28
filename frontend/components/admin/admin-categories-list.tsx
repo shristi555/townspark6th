@@ -1,11 +1,7 @@
-import { Calendar, Eye, Plus, Tags } from "lucide-react";
+import { Plus, Tags } from "lucide-react";
 import Link from "next/link";
 
-const DATE_FMT = new Intl.DateTimeFormat("en-US", {
-	year: "numeric",
-	month: "short",
-	day: "numeric",
-});
+import { AdminCategoryRow } from "@/components/admin/admin-category-row";
 
 export interface AdminCategoriesListProps {
 	items: IssueCategory[];
@@ -40,49 +36,13 @@ export function AdminCategoriesList({ items }: AdminCategoriesListProps) {
 			<div className="hidden border-b border-border bg-muted/40 px-5 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:grid sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto] sm:items-center sm:gap-4">
 				<span>Category</span>
 				<span>Created</span>
-				<span className="text-right">Issues</span>
+				<span className="text-right">Actions</span>
 			</div>
 
 			<ul className="divide-y divide-border">
-				{items.map((category) => {
-					const createdDate = new Date(category.createdAt);
-
-					return (
-						<li
-							key={category.id}
-							className="flex flex-col gap-3 px-4 py-4 transition-colors hover:bg-muted/30 sm:grid sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto] sm:items-center sm:gap-4 sm:px-5">
-							<div className="flex min-w-0 items-center gap-3">
-								<span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary text-secondary-foreground">
-									<Tags className="size-4" aria-hidden="true" />
-								</span>
-								<Link
-									href={`/admin/categories/${category.id}`}
-									className="truncate text-sm font-semibold text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:underline">
-									{category.name}
-								</Link>
-							</div>
-
-							<div className="flex items-center">
-								<span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-									<Calendar className="size-3.5" aria-hidden="true" />
-									<time dateTime={createdDate.toISOString()}>
-										{DATE_FMT.format(createdDate)}
-									</time>
-								</span>
-							</div>
-
-							<div className="flex items-center justify-end">
-								<Link
-									href={`/admin/categories/${category.id}`}
-									aria-label={`View issues in ${category.name}`}
-									className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:bg-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-									<Eye className="size-3.5" aria-hidden="true" />
-									<span>View Issues</span>
-								</Link>
-							</div>
-						</li>
-					);
-				})}
+				{items.map((category) => (
+					<AdminCategoryRow key={category.id} category={category} />
+				))}
 			</ul>
 		</div>
 	);

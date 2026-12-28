@@ -43,6 +43,7 @@ Reference: `lib/services/issue-service.ts`.
 Reference: `app/page.tsx`, `app/(logged)/layout.tsx`.
 
 - **0-JS & Minimal-Client-Island Policy**: Default to **React Server Components** and native HTML/CSS (`<Link>`, `<details>`) for all pages, layouts, and navigation buttons. Never mark a whole page or parent container `"use client"` — isolate `"use client"` strictly to small interactive leaf islands (forms, action buttons).
+- **Small Single-Responsibility Components (No Monoliths)**: Never build a page or feature as a huge monolithic file. Decompose pages and new UI into small, focused, reusable components with a single responsibility (e.g., separate SSR list shells, row/card items, and individual `"use client"` action/dialog islands). Apply this to all new components without unnecessarily refactoring unrelated existing files.
 - Wrap async or search-param-dependent sections in `<Suspense key={...} fallback={<Skeleton />}>`.
 - **Auth route groups**:
     - Authenticated pages live in `app/(logged)/` (`layout.tsx` enforces `const user: AppUser = await getServerUser(); user.requireLoggedIn();`).
@@ -68,14 +69,15 @@ Reference: `components/issues/report-issue-form.tsx`, `components/image/app-imag
 
 ## Quick Do / Don't Reference
 
-| Do                                                                                  | Don't                                                                           |
-| :---------------------------------------------------------------------------------- | :------------------------------------------------------------------------------ |
-| Call backend via `getEden()` inside `lib/services/*-service.ts`                     | Never use raw `fetch` for backend endpoints                                     |
-| Use global types from `backend.global.d.mts` & `z*` from `@models`                  | Never duplicate backend DTOs or hand-write duplicate Zod schemas                |
-| Use `useEdenForm` + `@/components/inputs/*` for forms; `useEdenAction` for actions  | Never wire raw `<input>` elements or hand-parse `BackendErrorFormat`            |
-| Use `<AppImage>` and Next `<Link>`                                                  | Never use raw `<img>` or `<a href="/...">` for internal routes                  |
-| Compose `components/ui/*` with standard Tailwind semantic tokens from `globals.css` | Never edit `components/ui/*` primitives or use legacy `light-*`/`dark-*` tokens |
-| Run `bun run typecheck` and `bun run fmt`                                           | Never rely on `next build` alone for typechecking                               |
+| Do                                                                                        | Don't                                                                           |
+| :---------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------ |
+| Call backend via `getEden()` inside `lib/services/*-service.ts`                           | Never use raw `fetch` for backend endpoints                                     |
+| Use global types from `backend.global.d.mts` & `z*` from `@models`                        | Never duplicate backend DTOs or hand-write duplicate Zod schemas                |
+| Use `useEdenForm` + `@/components/inputs/*` for forms; `useEdenAction` for actions        | Never wire raw `<input>` elements or hand-parse `BackendErrorFormat`            |
+| Use `<AppImage>` and Next `<Link>`                                                        | Never use raw `<img>` or `<a href="/...">` for internal routes                  |
+| Compose `components/ui/*` with standard Tailwind semantic tokens from `globals.css`       | Never edit `components/ui/*` primitives or use legacy `light-*`/`dark-*` tokens |
+| Decompose pages into small, single-responsibility SSR components + minimal client islands | Never build monolithic pages/components or mark whole containers `"use client"` |
+| Run `bun run typecheck` and `bun run fmt`                                                 | Never rely on `next build` alone for typechecking                               |
 
 **Step-by-step How-To Guides**:
 
