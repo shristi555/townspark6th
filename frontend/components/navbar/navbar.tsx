@@ -15,13 +15,15 @@ interface NavbarProps {
 
 function filterMenusForAuth(menus: NavItem[], isLoggedIn: boolean): NavItem[] {
 	return menus
-		.filter((menu) => !(menu.needsLogin && !isLoggedIn))
+		.filter((menu) => !(menu.needsLogin && !isLoggedIn) && !(menu.guestOnly && isLoggedIn))
 		.map((menu) =>
 			menu.children
 				? {
 						...menu,
 						children: menu.children.filter(
-							(child) => !(child.needsLogin && !isLoggedIn),
+							(child) =>
+								!(child.needsLogin && !isLoggedIn) &&
+								!(child.guestOnly && isLoggedIn),
 						),
 					}
 				: menu,

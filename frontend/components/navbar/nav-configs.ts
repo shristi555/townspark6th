@@ -46,15 +46,29 @@ export type NavItem = {
 	children?: NavItem[];
 	role?: PossibleAuthRole;
 	needsLogin?: boolean;
+	guestOnly?: boolean;
 	exact?: boolean;
 };
 
 export const navMenus: NavItem[] = [
 	{
-		title: "Home",
+		title: "Issues",
 		href: "/",
 		icon: "Home",
+		needsLogin: true,
 		exact: true,
+	},
+	{
+		title: "Issues",
+		href: "/issues",
+		icon: "Compass",
+		guestOnly: true,
+	},
+	{
+		title: "About Us",
+		href: "/about",
+		icon: "Info",
+		guestOnly: true,
 	},
 	{
 		title: "Report Issue",

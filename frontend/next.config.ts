@@ -28,6 +28,7 @@ const nextConfig: NextConfig = {
 			{ protocol: "https", hostname: "lh3.googleusercontent.com" },
 			{ protocol: "http", hostname: "localhost" },
 			{ protocol: "https", hostname: "basemaps.cartocdn.com" },
+			{ protocol: "https", hostname: "images.unsplash.com" },
 		],
 	},
 
