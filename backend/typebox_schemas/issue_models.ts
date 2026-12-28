@@ -180,6 +180,8 @@ export const issueSearchFilterSchema = t.Object(
 			}),
 		),
 
+		categoryId: optional(uuid("identification of category to filter by")),
+
 		location: optional(
 			Ref(multiPointGisSchema, {
 				description:
@@ -187,7 +189,11 @@ export const issueSearchFilterSchema = t.Object(
 			}),
 		),
 
-		status: optional(Ref(issueStatusSchema)),
+		status: optional(
+			t.Union([t.Literal("pending"), t.Literal("in_progress"), t.Literal("resolved")], {
+				description: "Filter issues by status",
+			}),
+		),
 
 		mine: optional(
 			booleanIndicator(

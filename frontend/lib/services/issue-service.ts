@@ -98,6 +98,7 @@ export async function normalizeIssueSearchFilters(
 		SortField: parsed.SortField ?? undefined,
 		orderByDirection: parsed.orderByDirection ?? undefined,
 		category: parsed.category ?? undefined,
+		categoryId: parsed.categoryId ?? undefined,
 		status: parsed.status ?? undefined,
 		mine,
 		timeRange: parsed.timeRange

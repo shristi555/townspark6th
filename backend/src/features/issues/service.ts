@@ -16,7 +16,7 @@ import type { InferOrderByMap, InferSearchFieldMap } from "@schemas/search_filte
 import type { DeleteResponse } from "@schemas/utility_types";
 import { issueCategories } from "@tables/categories";
 import { issueComments, issueLikes, issues, type IssueDbInsert } from "@tables/issues";
-import { and, eq, isNull, sql, type AnyColumn } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql, type AnyColumn } from "drizzle-orm";
 import type { ContentType } from "elysia/types";
 
 import type { AppUser, AuthUser } from "@/auth/user_class";
@@ -244,9 +244,26 @@ class _IssueService extends BaseService<
 		user: AppUser,
 		extraConditions: SqlQuery[] = [],
 	): Promise<IssueSearchResult> {
+		const trimmedCategory = filters.category?.trim();
 		const conditions: SqlQuery[] = [
 			...extraConditions,
 			this.buildTimeRangeCondition(issues.createdAt, filters.timeRange),
+			filters.categoryId ? eq(issues.categoryId, filters.categoryId) : undefined,
+			filters.status ? eq(issues.status, filters.status) : undefined,
+			trimmedCategory
+				? inArray(
+						issues.categoryId,
+						db
+							.select({ id: issueCategories.id })
+							.from(issueCategories)
+							.where(
+								eq(
+									sql`lower(${issueCategories.name})`,
+									trimmedCategory.toLowerCase(),
+								),
+							),
+					)
+				: undefined,
 		];
 
 		// count first, so a page past the end is clamped *before* the offset is computed

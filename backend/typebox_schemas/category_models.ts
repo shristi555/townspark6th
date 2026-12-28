@@ -16,6 +16,7 @@ import {
 
 const baseCategorySchema = t.Object({
 	name: t.String({
+		minLength: 2,
 		maxLength: 100,
 		description: "The name of the category",
 		examples: ["Plothole"],

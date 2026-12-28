@@ -12,7 +12,7 @@ import {
 	type IssueCategoryUpdateBody,
 } from "@schemas/category_models";
 import type { InferOrderByMap, InferSearchFieldMap } from "@schemas/search_filters";
-import { count, eq, sql } from "drizzle-orm";
+import { and, count, eq, sql } from "drizzle-orm";
 
 import type { AppUser, AuthUser } from "@/auth/user_class";
 import { BadRequestError } from "@/error_handler";
@@ -50,21 +50,44 @@ class _CategoryService extends BaseService<
 
 	override async insertImpl(
 		data: InsertPrepare<IssueCategoryInsertBody>,
-		_user: AuthUser,
+		user: AuthUser,
 	): Promise<void> {
+		user.ensureAdmin({
+			operation: "create issue category",
+			user: user.errorContext,
+		});
+
+		const trimmedName = data.name.trim();
+		if (trimmedName.length < 2) {
+			throw BadRequestError("Category name must be at least 2 characters long", {
+				user: user.errorContext,
+				operation: "create issue category",
+				cause: "Category name is empty or too short after trimming",
+			});
+		}
+
 		await db.transaction(async (trans) => {
 			const existing = await trans
-				.select()
+				.select({ id: issueCategories.id })
 				.from(issueCategories)
-				.where(eq(issueCategories.name, data.name));
+				.where(eq(sql`lower(${issueCategories.name})`, trimmedName.toLowerCase()))
+				.limit(1);
 
 			if (existing.length > 0) {
 				throw BadRequestError(
-					`The issue category with the name,  ${data.name} already exists`,
+					`The issue category with the name "${trimmedName}" already exists`,
+					{
+						user: user.errorContext,
+						operation: "create issue category",
+						cause: `Duplicate category name: ${trimmedName}`,
+					},
 				);
 			}
 
-			await trans.insert(issueCategories).values(data);
+			await trans.insert(issueCategories).values({
+				...data,
+				name: trimmedName,
+			});
 		});
 	}
 
@@ -81,13 +104,12 @@ class _CategoryService extends BaseService<
 	}
 
 	override async selectByIdImpl(
-		_id: string,
+		id: string,
 		_user: AppUser,
 		_baseConditions?: SqlQuery[],
 	): Promise<IssueCategoryDetails | undefined> {
-		// Single round trip; all counting happens in Postgres (no rows are loaded/decoded
-		// just to take their length). Issue counts use one pass with FILTER aggregates,
-		// municipalities are counted with an index-friendly spatial EXISTS-style join.
+		// Single round trip; all counting happens in SQL with FILTER aggregates
+		// excluding soft-deleted issues via the leftJoin condition.
 		const [row] = await db
 			.select({
 				id: issueCategories.id,
@@ -105,14 +127,14 @@ class _CategoryService extends BaseService<
 					sql`count(${issues.id}) filter (where ${issues.status} <> 'resolved')`.mapWith(
 						Number,
 					),
-				totalMunicipalities:
-					sql`count(distinct ${issues.municipalityId}) from ${issues} where ${issues.categoryId} = ${issueCategories.id}`.mapWith(
-						Number,
-					),
+				totalMunicipalities: sql`count(distinct ${issues.municipalityId})`.mapWith(Number),
 			})
 			.from(issueCategories)
-			.leftJoin(issues, eq(issues.categoryId, issueCategories.id))
-			.where(eq(issueCategories.id, _id))
+			.leftJoin(
+				issues,
+				and(eq(issues.categoryId, issueCategories.id), eq(issues.isDeleted, false)),
+			)
+			.where(eq(issueCategories.id, id))
 			.groupBy(issueCategories.id);
 
 		return row;

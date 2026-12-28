@@ -312,7 +312,7 @@ export const zSortDirection = z.enum(["ascending", "descending"]).default("desce
  * The payload to give when creating a new issue category
  */
 export const zIssueCategoryInsertBody = z.object({
-	name: z.string().max(100),
+	name: z.string().min(2).max(100),
 });
 
 /**
@@ -321,7 +321,7 @@ export const zIssueCategoryInsertBody = z.object({
  * Model for updating a IssueCategory entity, all fields are optional
  */
 export const zIssueCategoryUpdateBody = z.object({
-	name: z.string().max(100).optional(),
+	name: z.string().min(2).max(100).optional(),
 });
 
 /**
@@ -331,7 +331,7 @@ export const zIssueCategory = z.object({
 	id: z.uuid(),
 	createdAt: z.iso.datetime(),
 	updatedAt: z.iso.datetime(),
-	name: z.string().max(100),
+	name: z.string().min(2).max(100),
 });
 
 /**
@@ -351,7 +351,7 @@ export const zIssueCategoryDetails = z.object({
 	id: z.uuid(),
 	createdAt: z.iso.datetime(),
 	updatedAt: z.iso.datetime(),
-	name: z.string().max(100),
+	name: z.string().min(2).max(100),
 	totalIssues: z.coerce.number<number>(),
 	solvedIssues: z.coerce.number<number>(),
 	pendingIssues: z.coerce.number<number>(),
@@ -989,8 +989,9 @@ export const zIssueSearchFilter = z.object({
 	page: z.coerce.number<number>().gte(0).default(1),
 	limit: z.coerce.number<number>().gte(0).default(20),
 	category: z.string().nullish().default(null),
+	categoryId: z.uuid().nullish().default(null),
 	location: zMultiPointGis.nullish(),
-	status: zIssueStatus.nullish(),
+	status: z.enum(["pending", "in_progress", "resolved"]).optional().default(null),
 	mine: z.boolean().nullish(),
 });
 
@@ -1366,8 +1367,9 @@ export const zSearchIssuesQuery = z.object({
 	page: z.coerce.number<number>().gte(0).default(1),
 	limit: z.coerce.number<number>().gte(0).default(20),
 	category: z.string().nullish().default(null),
+	categoryId: z.uuid().nullish().default(null),
 	location: zMultiPointGis.nullish(),
-	status: zIssueStatus.nullish(),
+	status: z.enum(["pending", "in_progress", "resolved"]).optional().default(null),
 	mine: z.boolean().nullish(),
 });
 
@@ -1395,8 +1397,9 @@ export const zSearchDeletedIssuesQuery = z.object({
 	page: z.coerce.number<number>().gte(0).default(1),
 	limit: z.coerce.number<number>().gte(0).default(20),
 	category: z.string().nullish().default(null),
+	categoryId: z.uuid().nullish().default(null),
 	location: zMultiPointGis.nullish(),
-	status: zIssueStatus.nullish(),
+	status: z.enum(["pending", "in_progress", "resolved"]).optional().default(null),
 	mine: z.boolean().nullish(),
 });
 
